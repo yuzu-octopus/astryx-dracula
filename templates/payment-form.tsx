@@ -227,8 +227,8 @@ function OrderLineItem({
 							isIntegerOnly
 						/>
 						{/* Editing the order in place — an action, never a destination. */}
-						<Button label="Remove" variant="ghost" onClick={() => {}} />
-						<Button label="Save" variant="ghost" onClick={() => {}} />
+						<Button label="Remove" variant="ghost" />
+						<Button label="Save" variant="ghost" />
 					</HStack>
 				</VStack>
 			</StackItem>
@@ -483,7 +483,7 @@ export default function PaymentForm() {
 											<VStack gap={1}>
 												<HStack gap={2} hAlign="between" vAlign="center">
 													<Heading level={2}>Sign in to check out</Heading>
-													<Button label="Sign in" variant="secondary" onClick={() => {}} />
+													<Button label="Sign in" variant="secondary" />
 												</HStack>
 												<Text type="body" color="secondary">
 													Sign in to track your order and save your information for faster checkout.
@@ -653,19 +653,9 @@ export default function PaymentForm() {
 												<VStack gap={3}>
 													<Grid columns={isMobile ? 1 : 2} gap={3}>
 														{/* PayPal */}
-														<Button
-															label="PayPal"
-															variant="secondary"
-															size="lg"
-															onClick={() => {}}
-														/>
+														<Button label="PayPal" variant="secondary" size="lg" />
 														{/* Google Pay */}
-														<Button
-															label="Google Pay"
-															variant="secondary"
-															size="lg"
-															onClick={() => {}}
-														/>
+														<Button label="Google Pay" variant="secondary" size="lg" />
 													</Grid>
 												</VStack>
 
@@ -879,7 +869,7 @@ export default function PaymentForm() {
 															controlStyle={fullWidth}
 														/>
 													</StackItem>
-													<Button label="Apply" variant="secondary" size="lg" onClick={() => {}} />
+													<Button label="Apply" variant="secondary" size="lg" />
 												</HStack>
 											</VStack>
 
@@ -935,7 +925,6 @@ export default function PaymentForm() {
 														variant="secondary"
 														size="lg"
 														style={fullWidth}
-														onClick={() => {}}
 													/>
 												</VStack>
 												<Divider />
