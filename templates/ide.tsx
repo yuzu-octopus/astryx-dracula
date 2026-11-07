@@ -2,15 +2,23 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill] > LC[p=0] > (VH"Code editor" + L[h=fill] > (LP[w=256 p=4] > V[g=2] > TI"Search the night" + TrL) + RH + (LC[p=0] > L[h=fill] > (LC[p=0] > V > (SI[fill] > Cd) + RH + (V[h=300] > (TL[size=sm] > Tab"Terminal"! + Tab"Problems" + Tab"Output" + Tab"Debug") + (SI[fill] > Cd))) + (RH + (LP[w=320 p=4] > V[g=3] > (SG > SGI"Properties"! + SGI"History") + (V[g=3] > (V[g=1] > Hd"NightCounter.tsx"[level=3] + Tx"src/components/NightCounter.tsx"[t=supporting]) + ML + (V[g=2] > B.secondary"Format Document" + B.secondary"Go to Definition" + B.secondary"Find References")) + (V[g=1] > UL > LI*3)))))
+//   L[h=fill] > (LH[divider p=4 narrow] > (H[g=2] > B.secondary"Browse files" + B.secondary"File properties")) + LC[p=0] > (VH"Code editor" + L[h=fill] > (LP[w=256 p=4] > V[g=2] > TI"Search the night" + TrL) + RH + (LC[p=0] > L[h=fill] > (LC[p=0] > V > (SI[fill] > Cd) + RH + (V[h=300] > (TL[size=sm] > Tab"Terminal"! + Tab"Problems" + Tab"Output" + Tab"Debug") + (SI[fill] > Cd))) + (RH + (LP[w=320 p=4] > V[g=3] > (SG > SGI"Properties"! + SGI"History") + (V[g=3] > (V[g=1] > Hd"NightCounter.tsx"[level=3] + Tx"src/components/NightCounter.tsx"[t=supporting]) + ML + (V[g=2] > B.secondary"Format Document" + B.secondary"Go to Definition" + B.secondary"Find References")) + (V[g=1] > UL > LI*3))))) ;; Drawer"File tree"[side=start narrow] > (L[h=fill] > (DrawerHeader"File tree" + LC[p=4] > V[g=2] > TI"Search the night" + TrL)) + Drawer"File properties"[side=end narrow] > (L[h=fill] > (DrawerHeader"File properties" + LC[p=4] > V[g=3] > (SG > SGI"Properties" + SGI"History" + ML + (V[g=2] > B.secondary*3 + UL))))
 
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Layout, LayoutContent, LayoutPanel, Stack, StackItem } from "@astryxdesign/core/Layout";
+import {
+	Layout,
+	LayoutContent,
+	LayoutHeader,
+	LayoutPanel,
+	Stack,
+	StackItem,
+} from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
@@ -220,7 +228,20 @@ export default function IdeWorkspace() {
 	const [activeTermTab, setActiveTermTab] = useState("terminal");
 	const [activePropertiesTab, setActivePropertiesTab] = useState("properties");
 	const [query, setQuery] = useState("");
-	const fileTree = useMemo(() => buildFileTree(setActiveFile), []);
+	// Below 768 there is no room for a file tree and a properties rail beside
+	// the editor, so each panel becomes a Drawer opened from the header.
+	const [isFileTreeOpen, setFileTreeOpen] = useState(false);
+	const [isPropertiesOpen, setPropertiesOpen] = useState(false);
+	const fileTree = useMemo(
+		() =>
+			buildFileTree((name) => {
+				setActiveFile(name);
+				// A drawer covers the editor on a phone, so picking a file closes
+				// it; on the desktop column the setter is already false.
+				setFileTreeOpen(false);
+			}),
+		[],
+	);
 	const visibleTree = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return q ? filterFileTree(fileTree, q) : fileTree;
@@ -258,10 +279,117 @@ export default function IdeWorkspace() {
 
 	const isMobile = useMediaQuery("(max-width: 768px)");
 
+	// One render of each panel's body, shared by the desktop column and the
+	// narrow-viewport Drawer so the two cannot drift apart.
+	const fileExplorer = (
+		<Stack direction="vertical" style={styles.fileExplorer} gap={2}>
+			<TextInput
+				label="Search files"
+				isLabelHidden
+				value={query}
+				onChange={setQuery}
+				placeholder="Search the night"
+				size="md"
+				startIcon={Search}
+				hasClear
+			/>
+			{visibleTree.length > 0 ? (
+				<TreeList items={visibleTree} density="compact" />
+			) : (
+				<EmptyState
+					title="No files match"
+					description={`Nothing in the night answers to "${query.trim()}".`}
+					isCompact
+				/>
+			)}
+		</Stack>
+	);
+
+	const propertiesBody = (
+		<Stack direction="vertical" gap={3} style={styles.propertiesPanel}>
+			<SegmentedControl
+				label="Properties panel sections"
+				value={activePropertiesTab}
+				onChange={setActivePropertiesTab}
+				size="sm"
+				layout="fill"
+			>
+				<SegmentedControlItem label="Properties" value="properties" />
+				<SegmentedControlItem label="History" value="history" />
+			</SegmentedControl>
+			{activePropertiesTab === "properties" ? (
+				<Stack direction="vertical" gap={3} style={styles.propertiesContent}>
+					<Stack direction="vertical" gap={1}>
+						<Heading level={3} maxLines={1}>
+							{activeFile}
+						</Heading>
+						<Text color="secondary" type="supporting" maxLines={1}>
+							src/components/{activeFile}
+						</Text>
+					</Stack>
+					<MetadataList style={styles.metadataCompact}>
+						{PROPERTIES.map((prop) => (
+							<MetadataListItem key={prop.label} label={prop.label}>
+								{prop.value}
+							</MetadataListItem>
+						))}
+					</MetadataList>
+					<Stack direction="vertical" gap={2} style={styles.propertyActions}>
+						<Button label="Format Document" size="sm" variant="secondary" />
+						<Button label="Go to Definition" size="sm" variant="secondary" />
+						<Button label="Find References" size="sm" variant="secondary" />
+					</Stack>
+				</Stack>
+			) : (
+				<Stack direction="vertical" gap={1}>
+					<List>
+						{HISTORY_ITEMS.map((item) => (
+							<ListItem
+								key={item.label}
+								label={item.label}
+								endContent={
+									<Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>
+										{item.time}
+									</Text>
+								}
+								startContent={<StatusDot variant="neutral" label="Timeline marker" />}
+							/>
+						))}
+					</List>
+				</Stack>
+			)}
+		</Stack>
+	);
+
 	return (
 		<Layout
 			height="fill"
 			style={pageStyle}
+			// Below 768 the two side panels have no room beside the editor; these
+			// are the only controls that reach them there. Desktop keeps the
+			// resize handles and omits the header entirely.
+			header={
+				isMobile ? (
+					<LayoutHeader hasDivider padding={4}>
+						<Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
+							<Button
+								label="Browse files"
+								variant="secondary"
+								aria-haspopup="dialog"
+								aria-expanded={isFileTreeOpen}
+								onClick={() => setFileTreeOpen(true)}
+							/>
+							<Button
+								label="File properties"
+								variant="secondary"
+								aria-haspopup="dialog"
+								aria-expanded={isPropertiesOpen}
+								onClick={() => setPropertiesOpen(true)}
+							/>
+						</Stack>
+					</LayoutHeader>
+				) : undefined
+			}
 			content={
 				<LayoutContent padding={0}>
 					<VisuallyHidden as="h1">Code editor</VisuallyHidden>
@@ -272,27 +400,7 @@ export default function IdeWorkspace() {
 								<>
 									{!startPanel.isCollapsed && (
 										<LayoutPanel width={startPanel.size} hasDivider={false} padding={4}>
-											<Stack direction="vertical" style={styles.fileExplorer} gap={2}>
-												<TextInput
-													label="Search files"
-													isLabelHidden
-													value={query}
-													onChange={setQuery}
-													placeholder="Search the night"
-													size="md"
-													startIcon={Search}
-													hasClear
-												/>
-												{visibleTree.length > 0 ? (
-													<TreeList items={visibleTree} density="compact" />
-												) : (
-													<EmptyState
-														title="No files match"
-														description={`Nothing in the night answers to "${query.trim()}".`}
-														isCompact
-													/>
-												)}
-											</Stack>
+											{fileExplorer}
 										</LayoutPanel>
 									)}
 									<ResizeHandle
@@ -411,78 +519,7 @@ export default function IdeWorkspace() {
 												/>
 												{!endPanel.isCollapsed && (
 													<LayoutPanel width={endPanel.size} hasDivider={false} padding={4}>
-														<Stack direction="vertical" gap={3} style={styles.propertiesPanel}>
-															<SegmentedControl
-																label="Properties panel sections"
-																value={activePropertiesTab}
-																onChange={setActivePropertiesTab}
-																size="sm"
-																layout="fill"
-															>
-																<SegmentedControlItem label="Properties" value="properties" />
-																<SegmentedControlItem label="History" value="history" />
-															</SegmentedControl>
-															{activePropertiesTab === "properties" ? (
-																<Stack
-																	direction="vertical"
-																	gap={3}
-																	style={styles.propertiesContent}
-																>
-																	<Stack direction="vertical" gap={1}>
-																		<Heading level={3} maxLines={1}>
-																			{activeFile}
-																		</Heading>
-																		<Text color="secondary" type="supporting" maxLines={1}>
-																			src/components/{activeFile}
-																		</Text>
-																	</Stack>
-																	<MetadataList style={styles.metadataCompact}>
-																		{PROPERTIES.map((prop) => (
-																			<MetadataListItem key={prop.label} label={prop.label}>
-																				{prop.value}
-																			</MetadataListItem>
-																		))}
-																	</MetadataList>
-																	<Stack
-																		direction="vertical"
-																		gap={2}
-																		style={styles.propertyActions}
-																	>
-																		<Button label="Format Document" size="sm" variant="secondary" />
-																		<Button
-																			label="Go to Definition"
-																			size="sm"
-																			variant="secondary"
-																		/>
-																		<Button label="Find References" size="sm" variant="secondary" />
-																	</Stack>
-																</Stack>
-															) : (
-																<Stack direction="vertical" gap={1}>
-																	<List>
-																		{HISTORY_ITEMS.map((item) => (
-																			<ListItem
-																				key={item.label}
-																				label={item.label}
-																				endContent={
-																					<Text
-																						type="supporting"
-																						color="secondary"
-																						maxLines={1}
-																						hasTabularNumbers
-																					>
-																						{item.time}
-																					</Text>
-																				}
-																				startContent={
-																					<StatusDot variant="neutral" label="Timeline marker" />
-																				}
-																			/>
-																		))}
-																	</List>
-																</Stack>
-															)}
-														</Stack>
+														{propertiesBody}
 													</LayoutPanel>
 												)}
 											</>
@@ -492,6 +529,38 @@ export default function IdeWorkspace() {
 							</LayoutContent>
 						}
 					/>
+					{/* Below 768 the file tree and the properties rail are Drawers
+					    opened from the header: as columns they would leave the
+					    editor nothing. Both are gated on `isMobile`, so widening
+					    the viewport restores the desktop panes without leaving an
+					    overlay behind. DrawerHeader draws the close button only
+					    when it is given onOpenChange. */}
+					<Drawer
+						side="start"
+						label="File tree"
+						isOpen={isMobile && isFileTreeOpen}
+						onOpenChange={setFileTreeOpen}
+						width={startPanel.size}
+					>
+						<Layout
+							height="fill"
+							header={<DrawerHeader title="File tree" onOpenChange={setFileTreeOpen} />}
+							content={<LayoutContent padding={4}>{fileExplorer}</LayoutContent>}
+						/>
+					</Drawer>
+					<Drawer
+						side="end"
+						label="File properties"
+						isOpen={isMobile && isPropertiesOpen}
+						onOpenChange={setPropertiesOpen}
+						width={endPanel.size}
+					>
+						<Layout
+							height="fill"
+							header={<DrawerHeader title="File properties" onOpenChange={setPropertiesOpen} />}
+							content={<LayoutContent padding={4}>{propertiesBody}</LayoutContent>}
+						/>
+					</Drawer>
 				</LayoutContent>
 			}
 		/>
