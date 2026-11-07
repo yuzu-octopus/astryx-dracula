@@ -3,7 +3,7 @@
 Project-specific guidance for AI coding agents.
 
 <!-- ASTRYX:START -->
-Astryx v0.7.2 · 173 components
+Astryx v0.7.10 · 174 components
 CLI: run every command as `bunx astryx <cmd>` (shown below as `astryx ...`).
 
 SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
@@ -15,6 +15,7 @@ WORKFLOW — start every page from a template, never from scratch:
 2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
 3. `astryx template <Block>` for parts it lacks; `astryx component <Name>` to read props before using one.
 Changing an existing page? Keep it: skip step 2 and add blocks/components inside its sections.
+Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
 
 RULES:
 - No <div> — components handle all layout and spacing.
@@ -28,7 +29,8 @@ RULES:
   search "<query>"   find any component / hook / doc / template
   discover <words>   integrations you could add
   docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
-  docs cli           commands, API reference, integration authoring
+  docs cli           commands and API reference
+  docs authoring     build an integration package, and every field it holds
   upgrade --from <old version> --apply   run after a dependency bump
 <!-- ASTRYX:END -->
 
@@ -107,16 +109,18 @@ vocabulary before writing a header, and update the header with the file — neve
 against. It does not list the page's blocks and it holds no XLE — the XLE lives in the `.tsx`
 header, and only there.
 
-On the "173 components" line in the generated block above: that is the number of
+On the "174 components" line in the generated block above: that is the number of
 **exported component names** the CLI enumerates, not the number of component
-directories. The package ships **107** component directories — `find
-node_modules/@astryxdesign/core/src -maxdepth 1 -type d | tail -n +2 | wc -l` returns
-112, minus 5 infrastructure directories (`__tests__`, `hooks`, `i18n`, `theme`,
-`utils`) that are not components. The gap is compound parts the CLI lists
-individually (`AvatarGroup`, `AvatarStatusDot`, `ChatMessageBubble`,
-`CommandPaletteItem`, `DialogHeader`, `ToggleButtonGroup`, …), so the generated line is
-correct in its own terms and is not edited — but do not read it as a component count.
-Say which of the two you mean, and name the command.
+directories. The package has **120** top-level directories under `src` —
+`find node_modules/@astryxdesign/core/src -maxdepth 1 -type d | tail -n +2 | wc -l` —
+of which **14** are infrastructure that holds no component (`hooks`, `i18n`,
+`internal`, `keyboard`, `motion`, `animator`, `gestures`, `privateAttributes`,
+`theme`, `utils`, `dragToSnapPoints`, `SnapPaging`, `InteractiveRoleContext`,
+`SizeContext`), leaving **106** component directories. The gap to 174 is compound
+parts the CLI lists individually (`AvatarGroup`, `AvatarStatusDot`,
+`ChatMessageBubble`, `CommandPaletteItem`, `DialogHeader`, `ToggleButtonGroup`, …),
+so the generated line is correct in its own terms and is not edited — but do not
+read it as a component count. Say which of the two you mean, and name the command.
 
 The demo's own copy of this number is **derived, not written**: `vite.config.ts` counts
 the component directories of the installed core package and hands the result to

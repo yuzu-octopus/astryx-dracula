@@ -69,7 +69,12 @@ demo/             showcase source, deployed to GitHub Pages
 | `bun run fmt`        | Format the source (`bun fmt`; style in `bunfig.toml`) |
 | `bun run fmt:check`  | Fail if the source is not formatted        |
 | `bun run lint`       | Biome, lint only — the formatter is `bun fmt` |
+| `bun audit`          | Bun's builtin vulnerability scan — not this repo's `audit` script |
 | `bunx react-doctor@latest` | Component health scan (currently 100/100) |
+
+`bun audit` is a bun builtin and `bun run audit` is the kit gate. Bun's own
+command runs first, so the two never collide, but a bare `bun audit` checks
+dependencies and says nothing about the palette.
 
 ## Attribution & License
 

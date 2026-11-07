@@ -204,6 +204,12 @@ const tokens: Record<string, TokenValue> = {
 	"--color-text-secondary": pin("#9AA1BC"),
 	"--color-text-disabled": pin(DRA.comment),
 	"--color-text-accent": pin(DRA.purple),
+	// core 0.7.10 derives these two from --color-text-yellow and contrast-tunes the
+	// pair, which lands off-palette amber (#E9AF08/#F2C00B) with two different
+	// branches. Pinning them keeps the warning family on the Dracula accent and
+	// keeps the dark-only pair symmetric.
+	"--color-text-warning": pin(DRA.yellow),
+	"--color-on-warning-muted": pin(DRA.yellow),
 	"--color-icon-primary": pin(DRA.fg),
 	"--color-icon-secondary": pin("#9AA1BC"),
 	"--color-icon-disabled": pin(DRA.comment),

@@ -17,7 +17,22 @@ import { defineConfig } from "vite";
 // discovery to reproduce, so it is not used here. AGENTS.md names both and
 // says which is which.
 const CORE_SRC = join(process.cwd(), "node_modules", "@astryxdesign", "core", "src");
-const NOT_COMPONENTS = new Set(["__tests__", "hooks", "i18n", "theme", "utils"]);
+const NOT_COMPONENTS = new Set([
+	"hooks",
+	"i18n",
+	"internal",
+	"keyboard",
+	"motion",
+	"animator",
+	"gestures",
+	"privateAttributes",
+	"theme",
+	"utils",
+	"dragToSnapPoints",
+	"SnapPaging",
+	"InteractiveRoleContext",
+	"SizeContext",
+]);
 const componentCount = readdirSync(CORE_SRC, { withFileTypes: true }).filter(
 	(entry) => entry.isDirectory() && !NOT_COMPONENTS.has(entry.name),
 ).length;

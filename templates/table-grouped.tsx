@@ -41,7 +41,9 @@ import {
 	proportional,
 	resolveColumnWidths,
 	Table,
+	TableBody,
 	TableCell,
+	TableHeader,
 	TableHeaderCell,
 	TableRow,
 } from "@astryxdesign/core/Table";
@@ -884,149 +886,153 @@ export default function TableGrouped() {
                   `columns` so the labels and the widths cannot drift, and as
                   real <th scope="col"> cells so the association reaches
                   assistive tech. */}
-							<TableRow>
-								{columns.map((col) => (
-									<TableHeaderCell key={col.key} scope="col">
-										{col.header}
-									</TableHeaderCell>
-								))}
-							</TableRow>
-							{groupKeys.map((key) => {
-								const tasks = grouped.get(key);
-								if (!tasks || tasks.length === 0) {
-									return null;
-								}
-								const isExpanded = expandedGroups.has(key);
+							<TableHeader>
+								<TableRow>
+									{columns.map((col) => (
+										<TableHeaderCell key={col.key} scope="col">
+											{col.header}
+										</TableHeaderCell>
+									))}
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{groupKeys.map((key) => {
+									const tasks = grouped.get(key);
+									if (!tasks || tasks.length === 0) {
+										return null;
+									}
+									const isExpanded = expandedGroups.has(key);
 
-								return (
-									<React.Fragment key={key}>
-										{groupBy !== "none" && (
-											<TableRow
-												role="button"
-												tabIndex={0}
-												onClick={() => toggleGroup(key)}
-												onKeyDown={(e) => {
-													if (e.key === "Enter" || e.key === " ") {
-														e.preventDefault();
-														toggleGroup(key);
-													}
-												}}
-											>
-												<TableCell colSpan={columns.length} style={groupHeaderCell}>
-													<HStack gap={2} vAlign="center">
-														<Icon
-															icon={isExpanded ? ChevronDown : ChevronRight}
-															size="sm"
-															color="secondary"
-														/>
-														<Text type="body" weight="semibold">
-															{getGroupLabel(groupBy, key)}
-														</Text>
-														<Badge variant="neutral" label={String(tasks.length)} />
-													</HStack>
-												</TableCell>
-											</TableRow>
-										)}
-										{(groupBy === "none" || isExpanded) &&
-											tasks.map((task) => (
-												<TableRow key={task.id} onClick={() => setSelectedTask(task)}>
-													<TableCell>
-														{/* StatusDot paints nothing but an 8px dot — its
+									return (
+										<React.Fragment key={key}>
+											{groupBy !== "none" && (
+												<TableRow
+													role="button"
+													tabIndex={0}
+													onClick={() => toggleGroup(key)}
+													onKeyDown={(e) => {
+														if (e.key === "Enter" || e.key === " ") {
+															e.preventDefault();
+															toggleGroup(key);
+														}
+													}}
+												>
+													<TableCell colSpan={columns.length} style={groupHeaderCell}>
+														<HStack gap={2} vAlign="center">
+															<Icon
+																icon={isExpanded ? ChevronDown : ChevronRight}
+																size="sm"
+																color="secondary"
+															/>
+															<Text type="body" weight="semibold">
+																{getGroupLabel(groupBy, key)}
+															</Text>
+															<Badge variant="neutral" label={String(tasks.length)} />
+														</HStack>
+													</TableCell>
+												</TableRow>
+											)}
+											{(groupBy === "none" || isExpanded) &&
+												tasks.map((task) => (
+													<TableRow key={task.id} onClick={() => setSelectedTask(task)}>
+														<TableCell>
+															{/* StatusDot paints nothing but an 8px dot — its
                                 label is aria-label on a role="img" span — so
                                 four states here read as hue alone. Same
                                 dot-plus-word pairing as the Status entry in
                                 TaskDetailPanel's MetadataList. */}
-														<HStack gap={1} vAlign="center">
-															<StatusDot
-																variant={STATUS_DOT_VARIANT[task.status]}
-																label={STATUS_LABEL[task.status]}
-																isPulsing={task.status === "in_progress"}
-															/>
-															<Text type="supporting" color="secondary">
-																{STATUS_LABEL[task.status]}
-															</Text>
-														</HStack>
-													</TableCell>
-													<TableCell>
-														<HStack gap={3} vAlign="center" wrap="wrap">
-															<Icon
-																icon={ChartBar}
-																size="sm"
-																color={PRIORITY_COLOR[task.priority]}
-															/>
-															<Text type="supporting" color="secondary">
-																{task.taskId}
-															</Text>
-															<StackItem size="fill">
-																<Text type="body">
-																	{task.title}
-																	{task.subtitle && (
-																		<Text type="inherit" color="secondary">
-																			{" › "}
-																			{task.subtitle}
-																		</Text>
-																	)}
+															<HStack gap={1} vAlign="center">
+																<StatusDot
+																	variant={STATUS_DOT_VARIANT[task.status]}
+																	label={STATUS_LABEL[task.status]}
+																	isPulsing={task.status === "in_progress"}
+																/>
+																<Text type="supporting" color="secondary">
+																	{STATUS_LABEL[task.status]}
 																</Text>
-															</StackItem>
-														</HStack>
-													</TableCell>
-													<TableCell>
-														{task.project ? (
-															<Text type="body">{task.project}</Text>
-														) : (
+															</HStack>
+														</TableCell>
+														<TableCell>
+															<HStack gap={3} vAlign="center" wrap="wrap">
+																<Icon
+																	icon={ChartBar}
+																	size="sm"
+																	color={PRIORITY_COLOR[task.priority]}
+																/>
+																<Text type="supporting" color="secondary">
+																	{task.taskId}
+																</Text>
+																<StackItem size="fill">
+																	<Text type="body">
+																		{task.title}
+																		{task.subtitle && (
+																			<Text type="inherit" color="secondary">
+																				{" › "}
+																				{task.subtitle}
+																			</Text>
+																		)}
+																	</Text>
+																</StackItem>
+															</HStack>
+														</TableCell>
+														<TableCell>
+															{task.project ? (
+																<Text type="body">{task.project}</Text>
+															) : (
+																<Text type="supporting" color="secondary">
+																	None
+																</Text>
+															)}
+														</TableCell>
+														<TableCell>
 															<Text type="supporting" color="secondary">
-																None
+																{task.created}
 															</Text>
-														)}
-													</TableCell>
-													<TableCell>
-														<Text type="supporting" color="secondary">
-															{task.created}
-														</Text>
-													</TableCell>
-													<TableCell>
-														<Text type="supporting" color="secondary">
-															{task.updated}
-														</Text>
-													</TableCell>
-													<TableCell>
-														{/* Name beside the avatar: below 1024 the
+														</TableCell>
+														<TableCell>
+															<Text type="supporting" color="secondary">
+																{task.updated}
+															</Text>
+														</TableCell>
+														<TableCell>
+															{/* Name beside the avatar: below 1024 the
                                 inspector is gone, so the avatar alone would
                                 leave the assignee readable by screen reader
                                 but not by eye. */}
-														<HStack gap={2} vAlign="center">
-															<Avatar name={task.assignee} size="sm" />
-															<Text type="supporting" color="secondary">
-																{task.assignee}
-															</Text>
-														</HStack>
-													</TableCell>
-													<TableCell>
-														<DropdownMenu
-															button={{
-																label: "Actions",
-																variant: "ghost",
-																size: "sm",
-																icon: <Icon icon={Ellipsis} size="sm" />,
-																isIconOnly: true,
-															}}
-															hasChevron={false}
-															items={[
-																{ label: "Edit issue", icon: Pencil },
-																{ label: "Assign to...", icon: User },
-																{ label: "Add label", icon: Tag },
-																{ label: "Duplicate", icon: Copy },
-																{ label: "Move to project", icon: ArrowRight },
-																{ type: "divider" as const },
-																{ label: "Delete issue", icon: Trash },
-															]}
-														/>
-													</TableCell>
-												</TableRow>
-											))}
-									</React.Fragment>
-								);
-							})}
+															<HStack gap={2} vAlign="center">
+																<Avatar name={task.assignee} size="sm" />
+																<Text type="supporting" color="secondary">
+																	{task.assignee}
+																</Text>
+															</HStack>
+														</TableCell>
+														<TableCell>
+															<DropdownMenu
+																button={{
+																	label: "Actions",
+																	variant: "ghost",
+																	size: "sm",
+																	icon: <Icon icon={Ellipsis} size="sm" />,
+																	isIconOnly: true,
+																}}
+																hasChevron={false}
+																items={[
+																	{ label: "Edit issue", icon: Pencil },
+																	{ label: "Assign to...", icon: User },
+																	{ label: "Add label", icon: Tag },
+																	{ label: "Duplicate", icon: Copy },
+																	{ label: "Move to project", icon: ArrowRight },
+																	{ type: "divider" as const },
+																	{ label: "Delete issue", icon: Trash },
+																]}
+															/>
+														</TableCell>
+													</TableRow>
+												))}
+										</React.Fragment>
+									);
+								})}
+							</TableBody>
 						</Table>
 					</LayoutContent>
 				}
