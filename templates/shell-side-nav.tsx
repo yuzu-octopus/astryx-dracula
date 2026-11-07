@@ -15,6 +15,8 @@ import { NavIcon } from "@astryxdesign/core/NavIcon";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Heading } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { BookOpen, CircleUserRound, Plus, Search, Settings, Sparkles, User } from "lucide-react";
 import { useState } from "react";
@@ -61,93 +63,104 @@ export default function ShellSideNav() {
 	const [selectedChat, setSelectedChat] = useState(SELECTED_CHAT);
 	const [draft, setDraft] = useState("");
 	return (
-		<AppShell
-			contentPadding={0}
-			sideNav={
-				<SideNav
-					collapsible
-					resizable={{ defaultWidth: 300, minWidth: 220, maxWidth: 420 }}
-					header={
-						<SideNavHeading
-							heading="Night Owl"
-							icon={<NavIcon icon={<Icon icon={Sparkles} size="sm" />} />}
-							headingHref={SELF_HASH}
-						/>
-					}
-					footer={
-						<SideNavSection title="Account" isHeaderHidden>
-							<SideNavItem label="Settings" icon={Settings} href={SELF_HASH} />
-							<SideNavItem label="Sarah Chen" icon={CircleUserRound} href={SELF_HASH} />
+		<>
+			{/* Chrome and a skeleton preview render no heading of their own. */}
+			<VisuallyHidden>
+				<Heading level={1}>Side navigation shell</Heading>
+			</VisuallyHidden>
+			<AppShell
+				contentPadding={0}
+				sideNav={
+					<SideNav
+						collapsible
+						resizable={{ defaultWidth: 300, minWidth: 220, maxWidth: 420 }}
+						header={
+							<SideNavHeading
+								heading="Night Owl"
+								icon={<NavIcon icon={<Icon icon={Sparkles} size="sm" />} />}
+								headingHref={SELF_HASH}
+							/>
+						}
+						footer={
+							<SideNavSection title="Account" isHeaderHidden>
+								<SideNavItem label="Settings" icon={Settings} href={SELF_HASH} />
+								<SideNavItem label="Sarah Chen" icon={CircleUserRound} href={SELF_HASH} />
+							</SideNavSection>
+						}
+					>
+						<SideNavSection title="Menu" isHeaderHidden>
+							<SideNavItem label="New chat" icon={Plus} href={SELF_HASH} />
+							<SideNavItem label="Search" icon={Search} href={SELF_HASH} />
+							<SideNavItem label="Library" icon={BookOpen} href={SELF_HASH} />
 						</SideNavSection>
-					}
-				>
-					<SideNavSection title="Menu" isHeaderHidden>
-						<SideNavItem label="New chat" icon={Plus} href={SELF_HASH} />
-						<SideNavItem label="Search" icon={Search} href={SELF_HASH} />
-						<SideNavItem label="Library" icon={BookOpen} href={SELF_HASH} />
-					</SideNavSection>
-					<Divider />
-					<SideNavSection title="Workspaces" isHeaderHidden>
-						{WORKSPACES.map((workspace) => (
-							<SideNavItem
-								key={workspace.name}
-								label={workspace.name}
-								icon={workspace.icon}
-								collapsible={{ defaultIsCollapsed: false }}
-							>
-								{/* The nested rows are direct children, not wrapped in a
+						<Divider />
+						<SideNavSection title="Workspaces" isHeaderHidden>
+							{WORKSPACES.map((workspace) => (
+								<SideNavItem
+									key={workspace.name}
+									label={workspace.name}
+									icon={workspace.icon}
+									collapsible={{ defaultIsCollapsed: false }}
+								>
+									{/* The nested rows are direct children, not wrapped in a
                     VStack: core 0.7.2 made nested SideNavItems span the
                     full width of the nav list with the indent inside the row,
                     and any non-SideNavItem content in between (a VStack is
                     exactly that) takes the children out of that flow. */}
-								{workspace.chats.map((chat) => (
-									// The hover-only MoreMenu was four dead actions unreachable
-									// by keyboard and touch, so it goes: the status dot stays
-									// always visible (its label doubles as the tooltip), and
-									// selecting a conversation switches selection.
-									<SideNavItem
-										key={chat.label}
-										label={chat.label}
-										href={SELF_HASH}
-										isSelected={chat.label === selectedChat}
-										onClick={() => setSelectedChat(chat.label)}
-										endContent={<StatusDot variant={chat.status} label={chat.statusLabel} />}
-									/>
-								))}
-							</SideNavItem>
-						))}
-					</SideNavSection>
-				</SideNav>
-			}
-		>
-			<Layout
-				height="fill"
-				contentWidth={768}
-				content={
-					<LayoutContent padding={6}>
-						{/* Skeleton chrome only — the routed conversation supplies the h1. */}
-						<VStack gap={5}>
-							{MESSAGES.map((message) => (
-								<HStack key={message.id} hAlign={message.role === "assistant" ? "start" : "end"}>
-									<Card variant="muted" padding={0} width={message.width} height={message.height} />
-								</HStack>
+									{workspace.chats.map((chat) => (
+										// The hover-only MoreMenu was four dead actions unreachable
+										// by keyboard and touch, so it goes: the status dot stays
+										// always visible (its label doubles as the tooltip), and
+										// selecting a conversation switches selection.
+										<SideNavItem
+											key={chat.label}
+											label={chat.label}
+											href={SELF_HASH}
+											isSelected={chat.label === selectedChat}
+											onClick={() => setSelectedChat(chat.label)}
+											endContent={<StatusDot variant={chat.status} label={chat.statusLabel} />}
+										/>
+									))}
+								</SideNavItem>
 							))}
-						</VStack>
-					</LayoutContent>
+						</SideNavSection>
+					</SideNav>
 				}
-				footer={
-					<LayoutFooter>
-						<TextInput
-							label="Message Night Owl"
-							isLabelHidden
-							placeholder="Message Night Owl…"
-							value={draft}
-							onChange={setDraft}
-							width="100%"
-						/>
-					</LayoutFooter>
-				}
-			/>
-		</AppShell>
+			>
+				<Layout
+					height="fill"
+					contentWidth={768}
+					content={
+						<LayoutContent padding={6}>
+							{/* Skeleton chrome only — the routed conversation supplies the h1. */}
+							<VStack gap={5}>
+								{MESSAGES.map((message) => (
+									<HStack key={message.id} hAlign={message.role === "assistant" ? "start" : "end"}>
+										<Card
+											variant="muted"
+											padding={0}
+											width={message.width}
+											height={message.height}
+										/>
+									</HStack>
+								))}
+							</VStack>
+						</LayoutContent>
+					}
+					footer={
+						<LayoutFooter>
+							<TextInput
+								label="Message Night Owl"
+								isLabelHidden
+								placeholder="Message Night Owl…"
+								value={draft}
+								onChange={setDraft}
+								width="100%"
+							/>
+						</LayoutFooter>
+					}
+				/>
+			</AppShell>
+		</>
 	);
 }

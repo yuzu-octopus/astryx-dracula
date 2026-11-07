@@ -12,6 +12,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import {
@@ -160,6 +161,10 @@ export default function SettingsDialog() {
 
 	return (
 		<>
+			{/* The page is a dialog; the document still needs a top-level heading. */}
+			<VisuallyHidden>
+				<Heading level={1}>Settings</Heading>
+			</VisuallyHidden>
 			<Layout
 				height="auto"
 				content={

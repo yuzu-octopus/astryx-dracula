@@ -16,6 +16,8 @@ import { Kbd } from "@astryxdesign/core/Kbd";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
 import { SideNav } from "@astryxdesign/core/SideNav";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Heading } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
@@ -172,6 +174,11 @@ export default function ShellNav() {
 
 	return (
 		<>
+			{/* The page is chrome and a skeleton preview, so nothing on screen is a
+			    heading. A top-level heading still has to exist for the document. */}
+			<VisuallyHidden>
+				<Heading level={1}>Shell navigation</Heading>
+			</VisuallyHidden>
 			<AppShell
 				contentPadding={0}
 				topNav={
@@ -237,7 +244,8 @@ export default function ShellNav() {
 					}
 					content={
 						<LayoutContent padding={6}>
-							{/* Skeleton chrome only — the open file supplies the h1. */}
+							{/* Skeleton chrome only. The page-level h1 is the hidden one at the root;
+									the open file is a list row, not a heading. */}
 							<VStack gap={2}>
 								{CODE_LINES.map((line) =>
 									line.width === "0%" ? (

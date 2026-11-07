@@ -7,6 +7,8 @@
 // exemption) — routed pages supply the h1.
 
 import { AppShell } from "@astryxdesign/core/AppShell";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -141,91 +143,97 @@ export default function ShellTopNav() {
 	// button there restores room for search, checkout, and the toggle.
 	const isCompact = useMediaQuery("(max-width: 640px)");
 	return (
-		<AppShell
-			variant="surface"
-			contentPadding={6}
-			topNav={
-				<TopNav
-					label="Nocturne storefront navigation"
-					heading={
-						<TopNavHeading
-							heading="Nocturne"
-							logo={<NavIcon icon={<Icon icon={ShoppingBag} size="sm" />} />}
-						/>
-					}
-					centerContent={
-						<>
-							<TopNavMegaMenu
-								label="Shop"
-								items={<MegaItems items={SHOP_ITEMS} />}
-								featured={
-									<MegaFeatured
-										title="The Midnight Edit"
-										description="Layered staples in moonlit purples."
-										linkLabel="Shop the edit"
-										linkHref={SELF_HASH}
-									/>
-								}
+		<>
+			{/* A storefront chrome preview renders no heading of its own. */}
+			<VisuallyHidden>
+				<Heading level={1}>Top navigation shell</Heading>
+			</VisuallyHidden>
+			<AppShell
+				variant="surface"
+				contentPadding={6}
+				topNav={
+					<TopNav
+						label="Nocturne storefront navigation"
+						heading={
+							<TopNavHeading
+								heading="Nocturne"
+								logo={<NavIcon icon={<Icon icon={ShoppingBag} size="sm" />} />}
 							/>
-							<TopNavMegaMenu
-								label="Brands"
-								items={<MegaItems items={BRAND_ITEMS} />}
-								featured={
-									<MegaFeatured
-										title="Meet Studio Mara"
-										description="Modern tailoring, made to last."
-										linkLabel="Discover the label"
-										linkHref={SELF_HASH}
-									/>
-								}
-							/>
-							<TopNavItem label="Sale" href={SELF_HASH} />
-							<TopNavItem label="Service" href={SELF_HASH} />
-						</>
-					}
-					endContent={
-						<>
-							<IconButton
-								label="Search products"
-								tooltip="Search"
-								variant="ghost"
-								icon={<Icon icon={Search} size="sm" />}
-							/>
-							{!isCompact && <Button label="Sign in" variant="ghost" />}
-							<Button
-								label="Checkout"
-								variant="primary"
-								tooltip={`Cart, ${CART_ITEM_COUNT} items`}
-								icon={<Icon icon={ShoppingCart} size="sm" />}
-								endContent={<Badge label={CART_ITEM_COUNT} />}
-							/>
-						</>
-					}
-				/>
-			}
-		>
-			<Center axis="horizontal">
-				<Section variant="transparent" maxWidth={CONTENT_MAX_WIDTH} width="100%" padding={0}>
-					<VStack gap={10}>
-						{/* Skeleton shelves only — the routed collection supplies the h1. */}
-						<Card variant="muted" padding={0} width="100%" height={360} />
+						}
+						centerContent={
+							<>
+								<TopNavMegaMenu
+									label="Shop"
+									items={<MegaItems items={SHOP_ITEMS} />}
+									featured={
+										<MegaFeatured
+											title="The Midnight Edit"
+											description="Layered staples in moonlit purples."
+											linkLabel="Shop the edit"
+											linkHref={SELF_HASH}
+										/>
+									}
+								/>
+								<TopNavMegaMenu
+									label="Brands"
+									items={<MegaItems items={BRAND_ITEMS} />}
+									featured={
+										<MegaFeatured
+											title="Meet Studio Mara"
+											description="Modern tailoring, made to last."
+											linkLabel="Discover the label"
+											linkHref={SELF_HASH}
+										/>
+									}
+								/>
+								<TopNavItem label="Sale" href={SELF_HASH} />
+								<TopNavItem label="Service" href={SELF_HASH} />
+							</>
+						}
+						endContent={
+							<>
+								<IconButton
+									label="Search products"
+									tooltip="Search"
+									variant="ghost"
+									icon={<Icon icon={Search} size="sm" />}
+								/>
+								{!isCompact && <Button label="Sign in" variant="ghost" />}
+								<Button
+									label="Checkout"
+									variant="primary"
+									tooltip={`Cart, ${CART_ITEM_COUNT} items`}
+									icon={<Icon icon={ShoppingCart} size="sm" />}
+									endContent={<Badge label={CART_ITEM_COUNT} />}
+								/>
+							</>
+						}
+					/>
+				}
+			>
+				<Center axis="horizontal">
+					<Section variant="transparent" maxWidth={CONTENT_MAX_WIDTH} width="100%" padding={0}>
+						<VStack gap={10}>
+							{/* Skeleton shelves only — the routed collection supplies the h1. */}
+							<Card variant="muted" padding={0} width="100%" height={360} />
 
-						{SHELVES.map((shelf) => (
-							<VStack key={shelf} gap={4}>
-								<Card variant="muted" padding={0} width={200} height={24} />
-								<Grid columns={{ minWidth: 160, repeat: "fit" }} gap={4}>
-									{CATEGORY_TILES.map((tile) => (
-										<VStack key={tile} gap={2}>
-											<Card variant="muted" padding={0} width="100%" height={120} />
-											<Card variant="muted" padding={0} width="60%" height={14} />
-										</VStack>
-									))}
-								</Grid>
-							</VStack>
-						))}
-					</VStack>
-				</Section>
-			</Center>
-		</AppShell>
+							{SHELVES.map((shelf) => (
+								<VStack key={shelf} gap={4}>
+									<Card variant="muted" padding={0} width={200} height={24} />
+									<Grid columns={{ minWidth: 160, repeat: "fit" }} gap={4}>
+										{CATEGORY_TILES.map((tile) => (
+											<VStack key={tile} gap={2}>
+												<Card variant="muted" padding={0} width="100%" height={120} />
+												<Card variant="muted" padding={0} width="60%" height={14} />
+											</VStack>
+										))}
+									</Grid>
+								</VStack>
+							))}
+						</VStack>
+					</Section>
+				</Center>
+			</AppShell>
+		</>
 	);
 }
