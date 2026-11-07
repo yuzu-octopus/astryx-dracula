@@ -8,7 +8,6 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { AvatarGroup } from "@astryxdesign/core/AvatarGroup";
 import { Badge, type BadgeVariant } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { CheckboxListItem } from "@astryxdesign/core/CheckboxList";
@@ -17,6 +16,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import {
 	HStack,
 	Layout,

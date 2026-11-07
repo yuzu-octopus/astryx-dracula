@@ -113,7 +113,7 @@
 		"prepublishOnly": "bun audit && bun run theme:check && bun run icons:check && bun run entry:check && bun run audit && bun check && bun run fmt:check && bun run lint && bunx react-doctor@latest --score",
 		"fmt": "bun fmt '**/*.{ts,tsx,mjs,js,jsx,json,css}'",
 		"fmt:check": "bun fmt --check '**/*.{ts,tsx,mjs,js,jsx,json,css}'",
-		"lint": "biome lint"
+		"lint": "biome check"
 	},
 	"sideEffects": [
 		"**/*.css"

@@ -7,8 +7,6 @@
 // exemption) — routed pages supply the h1.
 
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { Heading } from "@astryxdesign/core/Text";
-import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -21,6 +19,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { NavIcon } from "@astryxdesign/core/NavIcon";
 import { Section } from "@astryxdesign/core/Section";
 import { Stack, VStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Text";
 import {
 	TopNav,
 	TopNavHeading,
@@ -30,6 +29,7 @@ import {
 	TopNavMegaMenuItem,
 	useTopNavRenderMode,
 } from "@astryxdesign/core/TopNav";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { House, Search, ShoppingBag, ShoppingCart, Sparkles, SwatchBook, Tag } from "lucide-react";
 
 // Cap + center the page body so wide screens show whitespace gutters.

@@ -16,14 +16,13 @@ import { Kbd } from "@astryxdesign/core/Kbd";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
 import { SideNav } from "@astryxdesign/core/SideNav";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Heading } from "@astryxdesign/core/Text";
-import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { Text } from "@astryxdesign/core/Text";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import type { TreeListItemData } from "@astryxdesign/core/TreeList";
 import { TreeList } from "@astryxdesign/core/TreeList";
 import { createStaticSource } from "@astryxdesign/core/Typeahead";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { FileText, Folder, Search } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 

@@ -70,7 +70,7 @@ demo/             showcase source, deployed to GitHub Pages
 | `bun run build`      | Typecheck plus showcase build              |
 | `bun run fmt`        | Format the source (`bun fmt`; style in `bunfig.toml`) |
 | `bun run fmt:check`  | Fail if the source is not formatted        |
-| `bun run lint`       | Biome, lint only — the formatter is `bun fmt` |
+| `bun run lint`       | `biome check`: lint plus import order. Formatting is `bun fmt` (Biome's formatter is off) |
 | `bun audit`          | Bun's builtin vulnerability scan — not this repo's `audit` script |
 | `bunx react-doctor@latest` | Component health scan (currently 100/100) |
 

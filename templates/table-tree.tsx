@@ -68,9 +68,9 @@ import {
 	Boxes,
 	FlaskConical,
 	Gem,
+	type LucideIcon,
 	Sword,
 	Telescope,
-	type LucideIcon,
 } from "lucide-react";
 import {
 	type CSSProperties,

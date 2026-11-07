@@ -1,7 +1,8 @@
 [fmt]
 # The repo's format style, owned by bun's formatter since 1.4. The old owner was
-# Biome; Biome still runs, but as the LINTER only (its formatter is off in
-# biome.json), so the two tools do not fight over the same bytes.
+# Biome; Biome still runs, and `bun run lint` is `biome check` — lint plus import
+# order — but its formatter is off in biome.json, so the two never fight over the
+# same bytes.
 #
 #   printWidth 100  — matches the width Biome was configured with
 #   useTabs        — the repo is tab-indented

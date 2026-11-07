@@ -49,6 +49,7 @@ import type { CSSProperties } from "react";
 // percentage min-height against an indefinite block computes to 0 — CSS 2.1
 // 10.5). Templates ship standalone, so the page owns this, not the host.
 const pageStyle: CSSProperties = { height: "100dvh" };
+
 import { useState } from "react";
 
 // The only custom CSS in this template is the sigil plate's shrink rule: the
