@@ -37,6 +37,10 @@ RULES:
 ## Astryx Dracula brand (this repo)
 
 Dark-only Dracula, no light mode exists or is planned. Never invent a color, token, font, or radius.
+The spec publishes **four palettes** — Syntax, ANSI, UI, Functional — and a hex that looks
+foreign is usually one of them. `#DE5735` reads like a stray Stone colour and is the spec's
+UI Functional Red; an agent "corrected" it to the syntax accent on that misreading. Check
+`draculatheme.com/spec` before calling a hex off-brand, and see BRAND.md's table of all four.
 Kit import order in the app entry: `@astryxdesign/core/reset.css`, then `@astryxdesign/core/astryx.css`,
 then `astryx-dracula/tokens.css`, then `astryx-dracula/theme.css` inside `<Theme theme={astryxDraculaTheme} mode="dark">`.
 Read `.agents/skills/astryx-dracula/SKILL.md` before styling anything (agent index: [AGENTS.snippet.md](AGENTS.snippet.md)).

@@ -52,11 +52,11 @@ Stock Vite config; no layer-order statement needed — core 0.7.x and this kit's
 
 ## Layout expressions
 
-New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 45 templates lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
+New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 46 templates lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
 
 ## Templates
 
-Forty-five themed pages ship in `templates/`,
+46 themed pages ship in `templates/`,
 each leading with its canonical structural XLE expression
 in a header comment (`// XLE (...)`).
 Also published as an Astryx integration pack (`astryx.integration.mjs`).
@@ -163,7 +163,7 @@ background, one at most inside a panel; and spacing comes from `Stack gap` or
 a kit layout prop, never a tuned pixel. `references/semantics.md` carries the
 detail and the citations.
 
-**The 45 templates in `templates/` are the reference implementations.** Each
+**The 46 templates in `templates/` are the reference implementations.** Each
 rule there is cited to a real file and line in this repo, so a rule with an
 exemplar can be checked and a rule without one cannot. Before writing a new
 template, read the closest existing one and copy its answer; do not invent a
@@ -277,7 +277,7 @@ The page `h1` takes **one value per surface class**, and the classifier is a pro
 
 ## What `check.ts` actually gates — and what it does not
 
-`bun run audit` runs 51 gate checks (`grep -c "fail(" scripts/check.ts`) — a count that moves whenever a gate is added, so re-run the command rather than trusting the number. That
+`bun run audit` runs 60 gate checks (`grep -c "fail(" scripts/check.ts`) — a count that moves whenever a gate is added, so re-run the command rather than trusting the number. That
 count is every `fail(` call site, not a tally of distinct gates, so treat it as
 an upper bound. Be precise about their reach either way, because a reader who
 over-trusts a gate file ships a defect it never claimed to catch.
@@ -290,7 +290,13 @@ in prose), plus a **two-directional gate that `package.json` `exports` agrees
 with `shared/`**, plus a gate that every `--color-data-*` fallback in source
 equals the theme's own pin, plus a gate that `tokens.css` and `theme.css` agree
 on the `--color-syntax-*` family, plus a gate that **no template's XLE header
-names a component the template does not import**.
+names a component the template does not import**, plus the two that police the
+palette from both ends: **every hex in `@layer astryx-theme` is one of the spec's
+four palettes or named with its reason in `DERIVED_HEXES`** (a symmetric wrong
+colour passes the symmetry gate and fails this one), and **`tokens.css` and
+`theme.css` agree on every `--color-*` they share**, with `var()` chains
+resolved — the two files are generated and hand-maintained respectively, and a
+surface changed in one and not the other paints two different products.
 
 The exports gate is worth knowing why it exists. The map is hand-maintained, so it
 drifts silently in both directions, and each direction has a different blast
@@ -446,9 +452,10 @@ Raw primitives: `--dracula-bg`, `--dracula-fg`, `--dracula-comment`,
 `--dracula-purple`, `--dracula-green`, `--dracula-red`, `--dracula-yellow`,
 `--dracula-cyan`, `--dracula-pink`, `--dracula-orange`,
 `--dracula-current-line`, plus `--dracula-selection`, `--dracula-bg-light`,
-`--dracula-bg-lighter`, `--dracula-bg-dark`, and
-`--dracula-functional-<red|orange|green|cyan|purple>` (9 extra Dracula vars
-for UI/palette completeness).
+`--dracula-bg-lighter`, `--dracula-bg-dark`,
+`--dracula-functional-<red|orange|green|cyan|purple>` (the spec's UI Functional
+palette — interactive elements, borders, indicators; not editor or terminal use)
+and `--dracula-ansi-bright-*` (the spec's ANSI bright row, unwired).
 Glance widget/text vars: `--color-widget-background`,
 `--color-widget-content-border`, `--color-widget-background-highlight`,
 `--color-separator`, `--color-popover-background`, `--color-popover-border`,
@@ -468,7 +475,7 @@ Overlays `--color-overlay` / `--color-overlay-hover` /
 10% categorical wash). State tints `--color-background-<blue|cyan|gray|green|orange|pink|purple|red|teal|yellow>`
 (10% washes) with matching `--color-border-<...>` (30%), `--color-icon-<...>`
 and `--color-text-<...>` accents. Spec fills `--color-functional-<red|orange|green|cyan|purple>`
-(token-compat pins for spec parity; shipped components consume the accent
+(the spec's UI Functional palette; shipped components consume the accent
 ring instead — never encode status in these). Tag accents
 `--color-tag-<orange|pink|cyan|yellow|green|purple>`. The purple tag was
 **renamed from `blue`** — the token always held `#BD93F9`, byte-identical to
@@ -489,7 +496,17 @@ palette does not supply; consumed by the error Toast). Skeleton/track
 `--color-skeleton` / `--color-track`.
 Charts: `--color-data-categorical-<blue|orange|green|pink|cyan|red|teal|indigo>`
 (blue goes comment; teal ANSI bright cyan `#A4FFFF`, indigo ANSI bright blue
-`#D6ACFF`, brown reuses orange), `--color-data-neutral` (`#8C939B` — **pinned by
+`#D6ACFF`, brown reuses orange),
+ANSI bright row: `--dracula-ansi-bright-<black|red|green|yellow|blue|magenta|cyan|white>`
+in `tokens.css` only (`#FF6E6E`, `#69FF94`, `#FFFFA5`, `#D6ACFF`, `#FF92DF`,
+`#A4FFFF`, `#FFFFFF`, `#6272A4`). Spec values, documented, wired to no semantic
+token: reach for one when a base hue is too quiet, or when a chart series must
+stay distinct past the base eight. `--color-text-error` is AnsiBrightRed lifted
+5% toward Foreground, because Bright Red is 4.33:1 on a surface.
+The spec publishes **four palettes** — Syntax, ANSI, UI, Functional — and
+`BRAND.md` names all four. Before calling a hex off-brand, check the spec: the
+UI Functional row (`#DE5735`, `#A39514`, `#089108`, `#0081D6`, `#815CD6`) looks
+like a foreign palette and is not. `--color-data-neutral` (`#8C939B` — **pinned by
 this theme**, and off-palette: since core 0.7.0 the canonical data-colour
 defaults live in core's `dataVars` group and a concrete theme emits only what it
 authors, so this value is ours to own rather than core's; it sits
@@ -523,8 +540,15 @@ NOT about deleting the weight tokens: core declares and consumes
 removing it from the mirror would leave Button, Kbd, TabList, FieldLabel,
 MetadataList and CodeBlock with an unresolvable
 `font-weight: var(--font-weight-medium)` — a visible typography regression. The token
-stays; the usage ban is the rule), motion `--duration-<fast|medium|slow>(-min|-max)?` +
-(core defaults), shadows `--shadow-<low|med|high>` /
+stays; the usage ban is the rule), motion `--duration-<fast|medium|slow>(-min|-max)?`
+(`motion: { fast: 175, medium: 410, slow: 975, ratio: 0.75 }` in `astryx-theme.ts`,
+plus the two knobs written out at their defaults so a fork has somewhere to turn
+them: `tempo: 1` scales every duration 0.75–1.5, and `character: "standard"`
+picks the entrance and move curve — `crisp` decelerates without overshoot,
+`expressive` overshoots slightly, and exits never overshoot at any character;
+`tempo: 1` also makes the animator's springs follow the knob, where a duration
+scale alone leaves them at 1; the durations themselves match core's defaults),
+shadows `--shadow-<low|med|high>` /
 `--shadow-inset-<hover|selected|success|warning|error>` (all five at **18.82%** alpha —
 `0x30` = 48/255, **not the 30% an earlier version of this line claimed**; see the
 contrast non-claim above, which is not optional).

@@ -6,6 +6,8 @@ Fixed vocabulary, no exceptions. Purple links, titles, and primary actions unvis
 
 Status surfaces resolve through muted tokens, never direct fills: each status scope redefines its muted token to the categorical tint (`--color-background-<hue>`, 10% accent wash) with a semantic accent border. Text on fills is always `#21222C`; the spec never uses raw black.
 
+Status **text** is a separate family, added in core 0.7.10 and pinned here because core inlines the source it derives from, so an unpinned role keeps Stone's colour: `--color-text-<info|success|warning|error>` and `--color-on-<info|success|warning|error>-muted`. Info, success and warning take the spec hues directly. Error takes `#FF7575`, the ANSI Bright Red lifted 5% toward Foreground — Bright Red alone reads 4.33:1 on a surface, under the 4.5 floor the spec itself sets.
+
 ## Charts
 
 **A chart mark takes a `--color-data-*` role token, never a `--dracula-*`

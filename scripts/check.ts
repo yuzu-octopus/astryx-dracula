@@ -1318,6 +1318,44 @@ for (const f of lintFiles.sort()) {
 		}
 	}
 }
+// The page count is written in four places — README, USAGE, the skill, and
+// product-tour's own copy — and nothing connected them to templates/. Adding
+// form-wizard left all four saying 45 until someone counted by hand, which is
+// the "twenty-eight components against 31 entries" trap this file already
+// documents twice. The number is read from the directory, never asserted.
+{
+	const onDisk = (await Array.fromAsync(new Bun.Glob("templates/*.tsx").scan("."))).length;
+	// Patterns are the sentences that ASSERT the inventory, not every phrase with
+	// a number near the word "template": the skill also says "no default React
+	// import in 44 templates", which is a different fact and must not be dragged
+	// to 46.
+	const claims: Array<[string, RegExp[]]> = [
+		["README.md", [/(\d+) themed pages/g]],
+		["USAGE.md", [/(\d+) themed pages/g]],
+		[
+			".agents/skills/astryx-dracula/SKILL.md",
+			[/(\d+) themed pages/g, /All (\d+) templates lead/g, /The (\d+) templates in `templates\/`/g],
+		],
+		["templates/product-tour.tsx", [/(\d+) themed pages/g, /(\d+) page ids/g]],
+	];
+	let checked = 0;
+	for (const [file, patterns] of claims) {
+		const src = await Bun.file(file).text();
+		for (const re of patterns) {
+			for (const m of src.matchAll(re)) {
+				const claimed = Number(m[1]);
+				checked++;
+				if (claimed !== onDisk)
+					fail(
+						`${file} says ${claimed} but templates/ holds ${onDisk} pages — the count is written by hand in four places, so move all of them or none`,
+					);
+			}
+		}
+	}
+	if (checked === 0) fail("no page-count claim found — the count gate verified nothing");
+	else console.log(`PASS page count ${onDisk} matches ${checked} claims across four files`);
+}
+
 // Chart vocabulary: the chart modules must speak in --color-data-* ROLE tokens
 // and never reach for a --dracula-* primitive.
 //

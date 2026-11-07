@@ -32,4 +32,4 @@ Use the links below to style a site with this theme or migrate a codebase to it.
 ## Optional
 
 - [Live showcase](https://yuzu-octopus.github.io/astryx-dracula/): Overview, component gallery, dashboard, and quickstart.
-- [Dracula spec](https://draculatheme.com/contribute): Official palette this theme freezes.
+- [Dracula spec](https://draculatheme.com/spec): Official palettes this theme freezes — four of them (Syntax, ANSI, UI, Functional), not one.
