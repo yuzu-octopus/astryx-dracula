@@ -23,7 +23,7 @@ import type { TreeListItemData } from "@astryxdesign/core/TreeList";
 import { TreeList } from "@astryxdesign/core/TreeList";
 import { createStaticSource } from "@astryxdesign/core/Typeahead";
 import { FileText, Folder, Search } from "lucide-react";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 
 const folder = (id: string, children: TreeListItemData[], isExpanded = true): TreeListItemData => ({
 	id,
@@ -156,6 +156,19 @@ const COMMANDS = [
 export default function ShellNav() {
 	const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 	const searchSource = useMemo(() => createStaticSource(COMMANDS), []);
+
+	// The trigger's tooltip advertises ⌘K, and CommandPalette binds no global
+	// shortcut of its own — without this the promise was only decorative.
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+				event.preventDefault();
+				setIsPaletteOpen(true);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, []);
 
 	return (
 		<>

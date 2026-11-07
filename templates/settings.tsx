@@ -40,7 +40,6 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import type { SearchableItem, SearchSource } from "@astryxdesign/core/Typeahead";
 import { Typeahead } from "@astryxdesign/core/Typeahead";
-import { inputAutoComplete } from "astryx-dracula/shared/auth-chrome-config";
 import { Search } from "lucide-react";
 import { useState } from "react";
 
@@ -216,7 +215,7 @@ function SettingsSection({
 								key={field.key}
 								label={field.label}
 								type={field.inputType}
-								{...(field.autoComplete ? inputAutoComplete(field.autoComplete) : {})}
+								autoComplete={field.autoComplete}
 								value={textValues[field.valueKey]}
 								onChange={(value) => onTextChange(field.valueKey, value)}
 							/>
@@ -254,6 +253,10 @@ export default function SettingsTemplate() {
 	return (
 		<Layout
 			height="fill"
+			// A `fill` Layout is height:100%, which resolves against a definite
+			// ancestor. A standalone page has none, so it anchors the viewport
+			// itself; LayoutContent then scrolls instead of the document.
+			style={{ height: "100dvh" }}
 			contentWidth={1200}
 			header={
 				<LayoutHeader hasDivider padding={6}>

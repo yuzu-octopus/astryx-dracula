@@ -45,6 +45,10 @@ const SELF_HASH = "#/templates/shell-top-nav";
 // Three identical shelves; the ids keep React keys stable if they reorder.
 const SHELVES = ["new-in", "featured", "sale"];
 
+// The cart badge and its tooltip are one fact stated twice, so they read the
+// same constant: a hardcoded numeral in each is how they drift apart.
+const CART_ITEM_COUNT = 3;
+
 type MegaItem = { name: string; tagline: string; icon: IconType };
 
 // Shop and Brands each render 4 items — the mega menu's built-in 2-column
@@ -99,7 +103,7 @@ function MegaItems({ items }: { items: MegaItem[] }) {
 		);
 	}
 	return (
-		<Stack style={{ gridColumn: "1 / -1", width: 520 }}>
+		<Stack width={520} style={{ gridColumn: "1 / -1" }}>
 			<Grid columns={2} gap={2}>
 				{items.map((item) => (
 					<TopNavMegaMenuItem
@@ -125,7 +129,7 @@ function MegaFeatured(props: {
 	const isDrawer = useTopNavRenderMode() === "drawer";
 	const isCompact = useMediaQuery("(max-width: 1024px)");
 	return (
-		<Stack style={isDrawer || isCompact ? undefined : { width: 240 }}>
+		<Stack width={isDrawer || isCompact ? undefined : 240}>
 			<TopNavMegaMenuFeaturedCard {...props} />
 		</Stack>
 	);
@@ -191,9 +195,9 @@ export default function ShellTopNav() {
 							<Button
 								label="Checkout"
 								variant="primary"
-								tooltip="Cart, 3 items"
+								tooltip={`Cart, ${CART_ITEM_COUNT} items`}
 								icon={<Icon icon={ShoppingCart} size="sm" />}
-								endContent={<Badge label={3} />}
+								endContent={<Badge label={CART_ITEM_COUNT} />}
 							/>
 						</>
 					}

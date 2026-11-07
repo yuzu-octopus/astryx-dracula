@@ -34,6 +34,11 @@ const stickyInfo: CSSProperties = {
 	top: "var(--spacing-8)",
 	alignSelf: "start",
 };
+// Definite ancestor for `Layout height="fill"`: 100dvh, not minHeight: '100%'
+// (a percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). LayoutContent is overflow:auto, so the height lands as a content-pane
+// scroller. Same shape as side-gallery.tsx and dashboard.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
 
 import type { SceneHue } from "astryx-dracula/shared/scene-hues";
 import { Minus, Plus } from "lucide-react";
@@ -62,6 +67,10 @@ const PRODUCT = {
 	name: "Midnight Ceremony Mug & Plate Set",
 	price: 89.0,
 	originalPrice: 119.0,
+	// The review count is data, so it lives with the product rather than as a
+	// numeral at the render site.
+	rating: 4.3,
+	reviewCount: 128,
 	description:
 		"A hand-thrown mug and plate set that brings quiet warmth to every midnight meal. The mug sits easy in the hand with a generous 12 oz capacity, while the 8-inch plate works for everything from toast to tapas. Each piece is kiln-fired at 2,300\u00B0F for a finish that resists chips and stains. Subtle variations in the reactive glaze pool like night mist, so no two sets are exactly alike. Dishwasher and microwave safe.",
 	composition:
@@ -87,7 +96,6 @@ const FINISHES = [
 // ─── Image Gallery ──────────────────────────────────────────────────────────
 function ImageGallery({ selected, onSelect }: { selected: number; onSelect: (i: number) => void }) {
 	const heroHue: SceneHue = IMAGES[selected];
-	const thumbnails = IMAGES;
 
 	return (
 		<VStack gap={3}>
@@ -95,7 +103,7 @@ function ImageGallery({ selected, onSelect }: { selected: number; onSelect: (i: 
 				<SceneTile label={PRODUCT.name} hue={heroHue} size="lg" />
 			</AspectRatio>
 			<Grid columns={3} gap={2}>
-				{thumbnails.map((hue, i) => (
+				{IMAGES.map((hue, i) => (
 					<AspectRatio key={hue} ratio={1}>
 						<SelectableCard
 							label={`Product image ${i + 1}`}
@@ -134,7 +142,7 @@ function ProductInfo() {
 				<Heading level={1} type="display-2">
 					{PRODUCT.name}
 				</Heading>
-				<StarRating rating={4.3} count={128} />
+				<StarRating rating={PRODUCT.rating} count={PRODUCT.reviewCount} />
 				<HStack gap={2} vAlign="center">
 					<Text type="large" hasTabularNumbers>
 						{formatMoney(PRODUCT.price)}
@@ -286,6 +294,7 @@ export default function ProductDetail() {
 
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			contentWidth={1200}
 			content={

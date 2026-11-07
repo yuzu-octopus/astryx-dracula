@@ -26,6 +26,7 @@ import type { TableColumn } from "@astryxdesign/core/Table";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Download, Filter, Plus } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
 
 interface FamiliarRow extends Record<string, unknown> {
@@ -358,6 +359,12 @@ const columns: TableColumn<FamiliarRow>[] = [
 	},
 ];
 
+// A definite ancestor for `Layout height="fill"`. 100dvh, not minHeight: '100%':
+// a percentage min-height against an indefinite containing block computes to 0
+// (CSS 2.1 10.5), so the document would keep the scroll instead of the content
+// pane. Same shape as dashboard.tsx and table-page-heatmap-status.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
+
 export default function TablePage() {
 	const [filters, setFilters] = useState<PowerSearchFilter[]>([]);
 	const { config, applyFilters } = usePowerSearchConfig(fieldDefs, "Familiars");
@@ -368,6 +375,7 @@ export default function TablePage() {
 
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			header={
 				<LayoutHeader hasDivider padding={6}>

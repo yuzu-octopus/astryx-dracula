@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   S[h=100dvh] > (L[h=fill] > (LH[divider p=6] > Tbar[g=2] > (Hd"Sprint Board"[level=1 t=display-2] + Bd.neutral"8") + (H[g=2 wrap] > SE"Sprint" + D.strong + (H[g=1 a=center wrap] > IB"Sort" + IB"Filter" + IB"Search") + B.primary"Add task")) + (LC[p=0 !scroll] > G[c={min:280,max:4} g=4] > (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"To-do"[level=2] + (Po > IB)) + Tx"2") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*2)) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"In progress"[level=2] + (Po > IB)) + Tx"2") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*2)) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"In review"[level=2] + (Po > IB)) + Tx"1") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx))) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"Done"[level=2] + (Po > IB)) + Tx"3") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*3))) + (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)
+//   S[h=100dvh] > VH + (L[h=fill] > (LH[divider p=6] > Tbar[g=2] > (Hd"Sprint Board"[level=1 t=display-2] + Bd.neutral"8") + (H[g=2 wrap] > SE"Sprint" + D.strong + (H[g=1 a=center wrap] > IB"Sort" + IB"Filter" + IB"Search") + B.primary"Add task")) + (LC[p=0 !scroll] > G[c={min:280,max:4} g=4] > (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"To-do"[level=2] + (Po > IB)) + Tx"2") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*2)) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"In progress"[level=2] + (Po > IB)) + Tx"2") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*2)) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"In review"[level=2] + (Po > IB)) + Tx"1") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx))) + (C.muted[p=0] > L[h=fill] > (LH[divider p=3] > H[j=between a=center] > (H[g=1 a=center] > SD + Hd"Done"[level=2] + (Po > IB)) + Tx"3") + (LC[p=3] > V[g=2] > (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)*3))) + (C[p=3] > V[g=2] > (H[j=between] > (H[g=2] > Tk + Bd) + MM) + (V[g=1] > Hd[level=3] + Tx) + Tx)
 
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
@@ -21,6 +21,7 @@ import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import {
 	ArrowUpDown,
 	CircleCheck,
@@ -312,6 +313,10 @@ function BoardCard({
 	// focused card across columns. The pointer DnD below stays quarantined and
 	// untouched; this only reuses its moveItem commit.
 	const onKeyDown = (e: ReactKeyboardEvent) => {
+		// Let the card's own controls (the actions menu) keep arrow keys.
+		if ((e.target as HTMLElement).closest('button, [role="menuitem"], [role="menu"]')) {
+			return;
+		}
 		const at = COLUMNS.findIndex((c) => c.id === item.column);
 		const to =
 			e.key === "ArrowRight"
@@ -333,7 +338,11 @@ function BoardCard({
 			// drag clone floats above the board with the high shadow token instead.
 			style={{ cursor: "grab", userSelect: "none", touchAction: "none" }}
 			tabIndex={0}
-			role="button"
+			// Not `button`: the card contains its own actions menu and a heading,
+			// and `button` makes every descendant presentational (ARIA
+			// "children presentational"), hiding both from assistive tech. The
+			// card is a member of the column list that happens to be focusable.
+			role="listitem"
 			aria-label={`${item.title}. In ${COLUMNS.find((c) => c.id === item.column)?.title}. Press left or right arrow to move across columns.`}
 			onPointerDown={(e) => onPointerDown(e, item.id)}
 			onKeyDown={onKeyDown}
@@ -357,7 +366,15 @@ function BoardColumn({
 	children: ReactNode;
 }) {
 	return (
-		<Card variant="muted" padding={0} style={{ minWidth: 0, height: "100%" }}>
+		<Card
+			variant="muted"
+			padding={0}
+			style={{ minWidth: 0, height: "100%" }}
+			// Each column is a landmark: the board region alone announces four
+			// undifferentiated lists of cards.
+			role="region"
+			aria-label={`${meta.title} column`}
+		>
 			<Layout
 				height="fill"
 				header={
@@ -421,6 +438,9 @@ export default function KanbanBoard() {
 	const [items, setItems] = useState<WorkItem[]>(INITIAL_ITEMS);
 	const [sprint, setSprint] = useState("003");
 	const [drag, setDrag] = useState<DragState | null>(null);
+	// Polite announcement for moves that have no visual follow (keyboard arrows,
+	// menu "Move to …"). Pointer drags show their own landing ghost.
+	const [announcement, setAnnouncement] = useState("");
 
 	// Live element registries for pointer hit-testing (kept out of render state).
 	const columnEls = useRef(new Map<ColumnId, HTMLElement>());
@@ -453,7 +473,18 @@ export default function KanbanBoard() {
 	const itemsByColumn = groupByColumn(items);
 
 	const moveItem = (id: string, to: ColumnId) => {
+		// A cross-column move remounts the card inside the destination list, so
+		// focus would fall to <body> and the next arrow press would be lost.
+		const hadFocus = cardEls.current.get(id)?.contains(document.activeElement) ?? false;
+		const moved = items.find((item) => item.id === id);
+		const column = COLUMNS.find((meta) => meta.id === to);
 		setItems((prev) => prev.map((item) => (item.id === id ? { ...item, column: to } : item)));
+		if (moved && column) {
+			setAnnouncement(`Moved ${moved.title} to ${column.title}`);
+		}
+		if (hadFocus) {
+			requestAnimationFrame(() => cardEls.current.get(id)?.focus());
+		}
 	};
 
 	// Resolve the pointer position to a column + insertion index, ignoring the
@@ -621,6 +652,8 @@ export default function KanbanBoard() {
 				<VStack
 					key="drag-ghost"
 					// Placeholder marking the landing slot; matches the dragged card's height.
+					// Hidden from assistive tech: it is a visual target, not a list member.
+					aria-hidden="true"
 					style={{
 						height: ghostTarget.height,
 						borderRadius: "var(--radius-element)",
@@ -630,11 +663,16 @@ export default function KanbanBoard() {
 			);
 		}
 
-		return <VStack gap={2}>{nodes}</VStack>;
+		return (
+			<VStack gap={2} role="list">
+				{nodes}
+			</VStack>
+		);
 	};
 
 	return (
 		<Section height="100dvh">
+			<VisuallyHidden role="status">{announcement}</VisuallyHidden>
 			<Layout
 				height="fill"
 				header={
@@ -718,6 +756,10 @@ export default function KanbanBoard() {
 				<Card
 					padding={3}
 					elevation="none"
+					// Visual proxy for the pointer drag: its contents duplicate the
+					// real card (including an actions menu), so keep it out of the
+					// accessibility tree and the tab order.
+					inert
 					style={{
 						position: "fixed",
 						insetBlockStart: 0,

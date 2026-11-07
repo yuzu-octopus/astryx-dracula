@@ -47,6 +47,12 @@ import { BellRing, Plus } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
 
 const styles: Record<string, CSSProperties> = {
+	// The page's definite height. `Layout height="fill"` is height:100%, which
+	// resolves to auto against a content-sized host and hands the scroll to the
+	// document; 100dvh is absolute and needs no ancestor.
+	page: {
+		height: "100dvh",
+	},
 	contentFill: {
 		height: "100%",
 		minHeight: 0,
@@ -56,7 +62,12 @@ const styles: Record<string, CSSProperties> = {
 	},
 	groupHeader: {
 		padding: "var(--spacing-2) var(--spacing-3)",
-		backgroundColor: "var(--color-background-muted)",
+		// A band sitting over its own rows, so it lifts off the page surface.
+		// It used to lean on --color-background-muted, which held Selection
+		// #44475A; that token is Background Dark #21222C now, a RECESS, and a
+		// header painted in it reads as a trough between the rows instead of a
+		// band above them.
+		backgroundColor: "var(--color-background-surface)",
 	},
 	// All FOUR edges, not block-only. With `overflowY: auto` and no `overflowX`,
 	// the inline axis computes to `auto` too, so this box clips horizontally as
@@ -360,10 +371,8 @@ function IncidentRows({
 			{groups.map((group) => (
 				<VStack gap={0} key={group.status}>
 					<HStack gap={2} vAlign="center" style={styles.groupHeader}>
-						{/* Primary, not secondary: --color-text-secondary #9AA1BC on
-                --color-background-muted #44475A is 3.57:1, under the 4.5:1
-                floor. The group heading is the string this sidebar is scanned
-                for. Hierarchy comes from the two type roles (principle 6),
+						{/* The group heading is the string this sidebar is scanned
+                for, so hierarchy comes from the two type roles (principle 6),
                 not from dimming the count. */}
 						<Text type="label">{STATUS[group.status].label}</Text>
 						<Text type="supporting" hasTabularNumbers>
@@ -547,6 +556,7 @@ export default function IncidentConsole() {
 		<>
 			<Layout
 				height="fill"
+				style={styles.page}
 				header={
 					<LayoutHeader hasDivider padding={6}>
 						{isNarrow ? (

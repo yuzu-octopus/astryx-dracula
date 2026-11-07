@@ -169,7 +169,7 @@ export function RevenueChart({
 									y1={y}
 									x2={CHART_W - CHART_PAD_RIGHT}
 									y2={y}
-									stroke="var(--color-separator)"
+									stroke="var(--color-graph-gridlines)"
 									strokeDasharray={tick === 0 ? undefined : "3 3"}
 									opacity={tick === 0 ? 1 : 0.5}
 								/>

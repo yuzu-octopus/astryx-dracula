@@ -121,6 +121,7 @@ export default function TwoColumnForm() {
 									label="Full name"
 									isRequired
 									placeholder="Full name"
+									autoComplete="name"
 									value={fullName}
 									onChange={setFullName}
 									status={errors.fullName ? { type: "error", message: errors.fullName } : undefined}
@@ -129,7 +130,9 @@ export default function TwoColumnForm() {
 									<TextInput
 										label="Email"
 										isRequired
+										type="email"
 										placeholder="Email"
+										autoComplete="email"
 										value={email}
 										onChange={setEmail}
 										status={errors.email ? { type: "error", message: errors.email } : undefined}
@@ -137,6 +140,7 @@ export default function TwoColumnForm() {
 									<TextInput
 										label="Company name"
 										placeholder="Company name"
+										autoComplete="organization"
 										value={company}
 										onChange={setCompany}
 									/>
@@ -145,20 +149,25 @@ export default function TwoColumnForm() {
 									<TextInput
 										label="Job title"
 										placeholder="Job title"
+										autoComplete="organization-title"
 										value={jobTitle}
 										onChange={setJobTitle}
 									/>
 									<TextInput
 										label="Phone number"
+										type="tel"
 										placeholder="Phone number"
+										autoComplete="tel"
 										value={phone}
 										onChange={setPhone}
 									/>
 								</Grid>
 
 								<VStack gap={2}>
-									<Text type="label">What are you reaching out about?</Text>
-									<HStack gap={2} wrap="wrap">
+									<Text type="label" id="inquiry-reasons-label">
+										What are you reaching out about?
+									</Text>
+									<HStack gap={2} wrap="wrap" role="group" aria-labelledby="inquiry-reasons-label">
 										{INQUIRY_REASONS.map((reason) => {
 											const isSelected = inquiryReason === reason;
 											return (

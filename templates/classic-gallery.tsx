@@ -31,6 +31,10 @@ const frameClip: CSSProperties = {
 const textCenter: CSSProperties = {
 	textAlign: "center",
 };
+// Definite ancestor for `Layout height="fill"`: 100dvh, not minHeight: '100%'
+// (a percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). Same shape as side-gallery.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
 
 // ─── Gallery Data ───────────────────────────────────────────────────────────
 
@@ -80,6 +84,7 @@ export default function ClassicGallery() {
 
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			content={
 				<LayoutContent padding={0}>

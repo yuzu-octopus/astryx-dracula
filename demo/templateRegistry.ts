@@ -32,6 +32,7 @@ const ORDER = [
 	"settings-sidebar",
 	"settings",
 	"payment-form",
+	"form-wizard",
 	"login-card",
 	"file-explorer",
 	"ai-chat-landing",

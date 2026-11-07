@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill] > (LH[divider p=6] > (V[g=1] > Hd"Library"[level=1] + Tx"30 components across 5 categories"[t=body])) + (LC[p=6] > V[g=8] > (V[g=4] > TI"Search" + (H[g=3 a=center] > (SI[fill] > V > TgG"Filter" > OFL > Tg"All"! + Tg"Layout" + Tg"Forms" + Tg"Navigation" + Tg"Feedback" + Tg"Data") + DD"A-Z")) + (V[g=8] > (D + (V[g=8] > (H[j=between a=center] > Hd"Layout"[level=2] + Tx"6 items"[t=body]) + (G[c={min:280} g=4] > (C[p=0] > AR[ratio=16/9] > Scene{SceneTile}) + (S.transparent[p=4] > V[g=1] > Hd"Card"[level=3] + Tx"Description"[t=body]))*6))*5))
+//   L[h=fill] > (LH[divider p=6] > (V[g=1] > Hd"Library"[level=1 t=display-2] + Tx"{ITEMS.length} components across {CATEGORIES.length - 1} categories"[t=body])) + (LC[p=6] > V[g=8] > (V[g=4] > TI"Search" + (H[g=3 a=center] > (SI[fill] > V > TgG"Filter" > OFL > Tg"All"! + Tg"Layout" + Tg"Forms" + Tg"Navigation" + Tg"Feedback" + Tg"Data") + DD"A-Z")) + (V[g=8] > (D + (V[g=8] > (H[j=between a=center] > Hd"Layout"[level=2] + Tx"{section.items.length} items"[t=body]) + (G[c={min:280} g=4] > (C[p=0] > AR[ratio=16/9] > Scene{SceneTile}) + (S.transparent[p=4] > V[g=1] > Hd"Card"[level=3] + Tx"Description"[t=body]))*{section.items.length}))*{CATEGORIES.length - 1}))
 
 /**
  * Library — a browsable grid of design-system entries grouped by category.  Frame: page header (title) | content column (search, filter row, s (Frame/responsive/container: see XLE header above.)
@@ -26,6 +26,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import type { SceneHue } from "astryx-dracula/shared/scene-hues";
 import { SceneTile } from "astryx-dracula/shared/scene-tile";
 import { Search } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useState } from "react";
 
 interface LibraryItem {
@@ -285,6 +286,11 @@ function LibraryCard({ item }: { item: LibraryItem }) {
 	);
 }
 
+// Definite ancestor for `height="fill"`: 100dvh, not minHeight: '100%' (a
+// percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). Templates ship standalone, so the page owns this, not the host.
+const pageStyle: CSSProperties = { height: "100dvh" };
+
 export default function LibraryGrid() {
 	const [activeTab, setActiveTab] = useState("All");
 	const [search, setSearch] = useState("");
@@ -329,12 +335,15 @@ export default function LibraryGrid() {
 	return (
 		<Layout
 			height="fill"
+			style={pageStyle}
 			header={
 				<LayoutHeader hasDivider padding={6}>
 					<VStack gap={1}>
-						<Heading level={1}>Library</Heading>
+						<Heading level={1} type="display-2">
+							Library
+						</Heading>
 						<Text type="body" color="secondary">
-							30 components across 5 categories
+							{ITEMS.length} components across {CATEGORIES.length - 1} categories
 						</Text>
 					</VStack>
 				</LayoutHeader>

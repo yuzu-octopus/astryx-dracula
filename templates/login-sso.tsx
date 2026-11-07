@@ -14,10 +14,7 @@ import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import {
-	inputAutoComplete,
-	authPageStyle as pageStyle,
-} from "astryx-dracula/shared/auth-chrome-config";
+import { authPageStyle as pageStyle } from "astryx-dracula/shared/auth-chrome-config";
 import {
 	AUTH_EMAIL_PLACEHOLDER,
 	AUTH_ERROR_MESSAGE,
@@ -41,14 +38,13 @@ import { useState, useTransition } from "react";
 
 type SSOProvider = {
 	name: string;
-	abbr: string;
 };
 const SSO_PROVIDERS: Record<string, SSOProvider> = {
-	"google.com": { name: "Google Workspace", abbr: "G" },
-	"microsoft.com": { name: "Microsoft Entra ID", abbr: "M" },
-	"okta.com": { name: "Okta", abbr: "O" },
-	"meta.com": { name: "Meta SSO", abbr: "M" },
-	"apple.com": { name: "Apple Business", abbr: "A" },
+	"google.com": { name: "Google Workspace" },
+	"microsoft.com": { name: "Microsoft Entra ID" },
+	"okta.com": { name: "Okta" },
+	"meta.com": { name: "Meta SSO" },
+	"apple.com": { name: "Apple Business" },
 };
 
 function getProvider(email: string) {
@@ -136,7 +132,7 @@ export default function LoginSso() {
 									label="Work email"
 									isLabelHidden
 									type="email"
-									{...inputAutoComplete("email")}
+									autoComplete="email"
 									placeholder={AUTH_EMAIL_PLACEHOLDER}
 									value={email}
 									onChange={(v: string) => {
@@ -144,11 +140,7 @@ export default function LoginSso() {
 										setError(null);
 									}}
 									size="lg"
-									onKeyDown={(e: React.KeyboardEvent) => {
-										if (e.key === "Enter") {
-											handleContinue();
-										}
-									}}
+									onEnter={handleContinue}
 									status={error ? { type: "error", message: error } : undefined}
 								/>
 
@@ -246,7 +238,7 @@ export default function LoginSso() {
 									<TextInput
 										label="Password"
 										type="password"
-										{...inputAutoComplete("current-password")}
+										autoComplete="current-password"
 										value={password}
 										size="lg"
 										onChange={(v: string) => {

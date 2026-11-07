@@ -24,6 +24,7 @@ import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { formatMoney } from "astryx-dracula/shared/format-money";
 import type { SceneHue } from "astryx-dracula/shared/scene-hues";
 import { SceneTile } from "astryx-dracula/shared/scene-tile";
 import { CircleCheck, Lock, ShieldCheck, Truck } from "lucide-react";
@@ -126,13 +127,20 @@ const ORDER_ITEMS = [
 
 const TAX_RATE = 0.08;
 const FREE_SHIPPING_THRESHOLD = 300;
-const fmt = (n: number) => `$${n.toFixed(2)}`;
+// The rates the summary and the RadioList labels both read.
+const SHIPPING_STANDARD = 4.95;
+const SHIPPING_EXPEDITED = 9.95;
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 // Plain inline styles using Astryx design-token CSS variables (declared at
 // :root by `@astryxdesign/core/astryx.css`). No StyleX compiler required.
 
 const fullWidth: CSSProperties = { width: "100%" };
+// Definite ancestor for `Layout height="fill"`: 100dvh, not minHeight: '100%'
+// (a percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). LayoutContent is overflow:auto, so the height lands as a content-pane
+// scroller. Same shape as side-gallery.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
 // Form column flex-basis so the two checkout columns share width evenly.
 const formColBasis: CSSProperties = { flexBasis: 0 };
 // Space the Order Summary content below its collapsible trigger title.
@@ -203,7 +211,7 @@ function OrderLineItem({
 							)}
 						</HStack>
 						<Text type="body" hasTabularNumbers>
-							{fmt(item.price)}
+							{formatMoney(item.price)}
 						</Text>
 					</HStack>
 					<Text type="supporting" color="secondary">
@@ -285,7 +293,7 @@ function OrderTotalSection({
 						Subtotal
 					</Text>
 					<Text type="body" hasTabularNumbers>
-						{fmt(subtotal)}
+						{formatMoney(subtotal)}
 					</Text>
 				</HStack>
 				<HStack hAlign="between" vAlign="center">
@@ -293,7 +301,7 @@ function OrderTotalSection({
 						Shipping
 					</Text>
 					<Text type="body" hasTabularNumbers>
-						{fmt(shipping)}
+						{formatMoney(shipping)}
 					</Text>
 				</HStack>
 				<HStack hAlign="between" vAlign="center">
@@ -301,7 +309,7 @@ function OrderTotalSection({
 						Tax
 					</Text>
 					<Text type="body" hasTabularNumbers>
-						{fmt(tax)}
+						{formatMoney(tax)}
 					</Text>
 				</HStack>
 			</VStack>
@@ -309,13 +317,13 @@ function OrderTotalSection({
 			<HStack hAlign="between" vAlign="center">
 				<Text type="large">Total</Text>
 				<Text type="large" hasTabularNumbers>
-					{fmt(total)}
+					{formatMoney(total)}
 				</Text>
 			</HStack>
 			<Banner
 				status="info"
 				icon={<Icon icon={Truck} size="sm" />}
-				title="Free shipping on orders over $300"
+				title={`Free shipping on orders over $${FREE_SHIPPING_THRESHOLD}`}
 			/>
 		</VStack>
 	);
@@ -410,8 +418,11 @@ export default function PaymentForm() {
 		(sum, item) => sum + item.price * (quantities[item.id] ?? item.qty),
 		0,
 	);
-	const shipping =
-		subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : deliveryMethod === "expedited" ? 9.95 : 4.95;
+	// The summary and the RadioList labels read the same rate constants, so a
+	// price change cannot leave the radio advertising a value the order does
+	// not charge.
+	const shippingRate = deliveryMethod === "expedited" ? SHIPPING_EXPEDITED : SHIPPING_STANDARD;
+	const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shippingRate;
 	const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
 	const total = subtotal + shipping + tax;
 
@@ -444,6 +455,7 @@ export default function PaymentForm() {
 
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			content={
 				<LayoutContent padding={0}>
@@ -612,7 +624,7 @@ export default function PaymentForm() {
 														label="Standard (3–7 business days)"
 														endContent={
 															<Text type="body" weight="semibold" hasTabularNumbers>
-																$4.95
+																{formatMoney(SHIPPING_STANDARD)}
 															</Text>
 														}
 													/>
@@ -621,7 +633,7 @@ export default function PaymentForm() {
 														label="Expedited (1–2 business days)"
 														endContent={
 															<Text type="body" weight="semibold" hasTabularNumbers>
-																$9.95
+																{formatMoney(SHIPPING_EXPEDITED)}
 															</Text>
 														}
 													/>

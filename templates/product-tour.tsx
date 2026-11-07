@@ -220,7 +220,7 @@ import {astryxDraculaTheme} from 'astryx-dracula';
 					{
 						key: "status-vocabulary",
 						heading: "Status has a fixed vocabulary",
-						body: "Green positive, red negative, yellow tags, cyan information, pink flair, orange warning. Status surfaces use a ten percent categorical wash with a semantic border rather than a direct fill.",
+						body: "Green positive, red negative, yellow tags and warnings, cyan information, pink flair, orange attention. Status surfaces use a ten percent categorical wash with a semantic border rather than a direct fill.",
 						code: {
 							language: "tsx",
 							title: "Status.tsx",
@@ -825,7 +825,9 @@ const PRODUCT_TOUR_SCENES: Record<string, ProductTourScene> = {
 	},
 	palette: {
 		node: (alt) => <PaletteScene alt={alt} />,
-		alt: "Fifteen palette swatches: six surfaces and neutrals, then the accent colours",
+		// Counted from PALETTE_ROWS, not written: the art and its accessible
+		// name cannot drift apart.
+		alt: `${PALETTE_ROWS.flat().length} palette swatches: six surfaces and neutrals, then the accent colours`,
 	},
 	"type-shape": {
 		node: (alt) => <TypeScene alt={alt} />,
@@ -833,7 +835,9 @@ const PRODUCT_TOUR_SCENES: Record<string, ProductTourScene> = {
 	},
 	templates: {
 		node: (alt) => <PagesScene alt={alt} />,
-		alt: "Eight page thumbnails in a grid, the first one highlighted",
+		// Counted from PAGE_CELLS: eight written by hand is the numeral that
+		// drifts the moment a ninth tile is added.
+		alt: `${PAGE_CELLS.length} page thumbnails in a grid, the first one highlighted`,
 	},
 };
 

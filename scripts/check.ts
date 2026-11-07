@@ -844,6 +844,13 @@ for (const f of lintFiles.sort()) {
 		SG: ["SegmentedControl"],
 		SGI: ["SegmentedControlItem"],
 		SE: ["SegmentedControl", "Selector"],
+		// Multi-step flows and the two inputs the wizard brought in. Written in
+		// full rather than abbreviated because the wizard's header already reads
+		// them as words, and a token nobody else uses is not worth a shorthand.
+		Stepper: ["Stepper"],
+		Step: ["Step"],
+		Switch: ["Switch"],
+		CheckboxList: ["CheckboxList"],
 		Tg: ["ToggleButton"],
 		TgG: ["ToggleButtonGroup"],
 		Col: ["Collapsible"],

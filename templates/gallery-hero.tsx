@@ -67,9 +67,15 @@ function BatFlightScene() {
 }
 
 const SCENES = [
-	{ alt: "Moonlit castle on midnight hills", scene: <SceneCastle variant="card" /> },
-	{ alt: "Harvest moon over midnight pines", scene: <SceneCastle variant="tall" /> },
-	{ alt: "Bats crossing a moonless night sky", scene: <BatFlightScene /> },
+	{
+		alt: "Moonlit castle on midnight hills",
+		render: (label: string) => <SceneCastle variant="card" label={label} />,
+	},
+	{
+		alt: "Harvest moon over midnight pines",
+		render: (label: string) => <SceneCastle variant="tall" label={label} />,
+	},
+	{ alt: "Bats crossing a moonless night sky", render: () => <BatFlightScene /> },
 ];
 
 export default function GalleryHero() {
@@ -100,7 +106,7 @@ export default function GalleryHero() {
 						<Grid columns={{ minWidth: 200, repeat: "fit" }} gap={4}>
 							{SCENES.map((item) => (
 								<AspectRatio key={item.alt} ratio={4 / 5} style={galleryImageClip}>
-									{item.scene}
+									{item.render(item.alt)}
 								</AspectRatio>
 							))}
 						</Grid>

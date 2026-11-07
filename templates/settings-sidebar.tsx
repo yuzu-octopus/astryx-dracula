@@ -50,10 +50,13 @@ import { ArrowLeft, ChevronRight, Lock, Monitor, ShieldCheck, Wrench } from "luc
 import { type CSSProperties, useState } from "react";
 
 // Anchor the page to the viewport height so the sidebar + content fill the
-// screen. Layout height="fill" is min-height:100% which collapses when the
-// host container is content-sized; Layout has no viewport-height prop.
+// screen. `Layout height="fill"` is height:100%, which collapses to auto
+// against a content-sized host; 100dvh is definite and needs no ancestor.
+// `height`, not `minHeight`: a min-height lets the Layout grow with its
+// content and hands the scroll back to the document, which is the failure
+// the fill is supposed to prevent.
 const fillViewport: CSSProperties = {
-	minHeight: "100dvh",
+	height: "100dvh",
 };
 const rowPadding: CSSProperties = {
 	paddingBlock: "var(--spacing-4)",
@@ -278,11 +281,13 @@ export default function SettingsSidebar() {
 														</VStack>
 													</StackItem>
 													{device.action && (
+														/* No handler: the showcase has no backend, and an
+														   empty onClick makes an unwired control look wired.
+														   The shared rows take the same stance. */
 														<Button
 															label={device.action}
 															variant="secondary"
 															size="sm"
-															onClick={() => {}}
 															style={actionNoWrap}
 														/>
 													)}
@@ -305,7 +310,6 @@ export default function SettingsSidebar() {
 													label="Deactivate"
 													variant="secondary"
 													size="sm"
-													onClick={() => {}}
 													style={actionNoWrap}
 												/>
 											</HStack>
@@ -654,7 +658,6 @@ export default function SettingsSidebar() {
 													label="Request"
 													variant="secondary"
 													size="sm"
-													onClick={() => {}}
 													style={actionNoWrap}
 												/>
 											</HStack>
@@ -670,13 +673,7 @@ export default function SettingsSidebar() {
 										<Card>
 											<HStack hAlign="between" vAlign="center">
 												<Text type="body">Delete my account</Text>
-												<Button
-													label="Delete"
-													variant="secondary"
-													size="sm"
-													onClick={() => {}}
-													style={actionNoWrap}
-												/>
+												<Button label="Delete" variant="secondary" size="sm" style={actionNoWrap} />
 											</HStack>
 										</Card>
 										<Card variant="muted">

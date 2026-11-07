@@ -25,7 +25,7 @@ const SELF_HASH = "#/templates/dashboard";
 
 // ============= ICONS =============
 
-import { CHART_HUES } from "astryx-dracula/shared/chart-hues";
+import { CHART_HUES, type DataColor } from "astryx-dracula/shared/chart-hues";
 import { ChartLegend } from "astryx-dracula/shared/chart-legend";
 import { CHART_PANEL_STYLE } from "astryx-dracula/shared/chart-panel-style";
 import { BarCell, CountCell, MetricCard, TableCard } from "astryx-dracula/shared/metric-card";
@@ -460,7 +460,7 @@ function ActiveUsersChart() {
 						y1="30"
 						x2="520"
 						y2="30"
-						stroke="var(--color-separator)"
+						stroke="var(--color-graph-gridlines)"
 						strokeDasharray="3 3"
 						opacity={0.5}
 					/>
@@ -469,11 +469,11 @@ function ActiveUsersChart() {
 						y1="80"
 						x2="520"
 						y2="80"
-						stroke="var(--color-separator)"
+						stroke="var(--color-graph-gridlines)"
 						strokeDasharray="3 3"
 						opacity={0.5}
 					/>
-					<line x1="20" y1="130" x2="520" y2="130" stroke="var(--color-separator)" />
+					<line x1="20" y1="130" x2="520" y2="130" stroke="var(--color-graph-gridlines)" />
 					{bars.map((d, i) => {
 						const hAll = (d.allUsers / max) * 110;
 						const hDesktop = (d.desktop / max) * 110;
@@ -548,7 +548,7 @@ function StackedBarCard({
 	data,
 }: {
 	title: string;
-	data: Array<{ label: string; value: number; color: string }>;
+	data: Array<{ label: string; value: number; color: DataColor }>;
 }) {
 	const total = data.reduce((sum, d) => sum + d.value, 0);
 	const clipId = `stacked-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;

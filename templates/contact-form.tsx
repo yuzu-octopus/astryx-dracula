@@ -146,6 +146,7 @@ export default function ContactForm() {
 									label="Full name"
 									isRequired
 									placeholder="Full name"
+									autoComplete="name"
 									value={fullName}
 									onChange={setFullName}
 									status={errors.fullName ? { type: "error", message: errors.fullName } : undefined}
@@ -153,7 +154,9 @@ export default function ContactForm() {
 								<TextInput
 									label="Email"
 									isRequired
+									type="email"
 									placeholder="you@company.com"
+									autoComplete="email"
 									value={email}
 									onChange={setEmail}
 									status={errors.email ? { type: "error", message: errors.email } : undefined}
@@ -164,6 +167,7 @@ export default function ContactForm() {
 									label="Company"
 									isRequired
 									placeholder="Company"
+									autoComplete="organization"
 									value={company}
 									onChange={setCompany}
 									status={errors.company ? { type: "error", message: errors.company } : undefined}
@@ -171,7 +175,9 @@ export default function ContactForm() {
 								<TextInput
 									label="Phone"
 									isRequired
+									type="tel"
 									placeholder="Phone number"
+									autoComplete="tel"
 									value={phone}
 									onChange={setPhone}
 									status={errors.phone ? { type: "error", message: errors.phone } : undefined}
@@ -190,6 +196,9 @@ export default function ContactForm() {
 								labelID="campaign-goals-label"
 								isGroupLabel
 								isRequired
+								// The token row is a custom, non-bordered control, so the
+								// message box must sit below it (attached overlaps the input).
+								statusVariant="detached"
 								status={errors.goals ? { type: "error", message: errors.goals } : undefined}
 							>
 								<HStack gap={2} wrap="wrap" role="group" aria-labelledby="campaign-goals-label">

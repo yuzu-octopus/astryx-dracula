@@ -11,10 +11,15 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { galleryImageClip } from "astryx-dracula/shared/gallery-image";
 import type { SceneHue } from "astryx-dracula/shared/scene-hues";
 import { SceneTile } from "astryx-dracula/shared/scene-tile";
+import type { CSSProperties } from "react";
 
 // ─── Styles ────────────────────────────────────────────────────────────────
 // Image fill + radius live in shared/gallery-image (no Image primitive in
 // Astryx, #2582). Tile art lives in shared/scene-tile (large fork).
+// Definite ancestor for `Layout height="fill"`: 100dvh, not minHeight: '100%'
+// (a percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). Same shape as side-gallery.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
 
 // ─── Gallery Data ───────────────────────────────────────────────────────────
 
@@ -57,6 +62,7 @@ function GalleryCard({ image, ratio }: { image: GalleryImage; ratio: number }) {
 export default function MixedGallery() {
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			contentWidth={1400}
 			content={

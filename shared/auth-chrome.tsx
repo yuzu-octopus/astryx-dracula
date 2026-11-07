@@ -8,7 +8,6 @@ import { VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { inputAutoComplete } from "astryx-dracula/shared/auth-chrome-config";
 import {
 	AUTH_BRAND_NAME,
 	AUTH_EMAIL_PLACEHOLDER,
@@ -116,7 +115,7 @@ export function AuthLoginFields({
 					onChange={onEmailChange}
 					placeholder={AUTH_EMAIL_PLACEHOLDER}
 					type="email"
-					{...inputAutoComplete("email")}
+					autoComplete="email"
 					size="lg"
 					onEnter={onSubmit}
 					status={error ? { type: "error", message: error } : undefined}
@@ -129,7 +128,7 @@ export function AuthLoginFields({
 						onChange={onPasswordChange}
 						placeholder={AUTH_PASSWORD_PLACEHOLDER}
 						type="password"
-						{...inputAutoComplete("current-password")}
+						autoComplete="current-password"
 						size="lg"
 						onEnter={onSubmit}
 						status={error ? { type: "error", message: error } : undefined}

@@ -18,11 +18,13 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import type { PixelWidth, TableColumn } from "@astryxdesign/core/Table";
 import { pixel, proportional } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { CHART_HUES } from "astryx-dracula/shared/chart-hues";
 import { ChartLabel } from "astryx-dracula/shared/chart-labels";
 import { CHART_PANEL_STYLE } from "astryx-dracula/shared/chart-panel-style";
 import { MetricCard, TableCard } from "astryx-dracula/shared/metric-card";
 import { MetricDelta } from "astryx-dracula/shared/metric-delta";
 import { Sparkline, type SparkPoint } from "astryx-dracula/shared/sparkline";
+import type { CSSProperties } from "react";
 
 // ============= DATA =============
 
@@ -530,6 +532,10 @@ const PORTFOLIO_STEP = PORTFOLIO_WIDTH / portfolioBars.length;
 const portfolioYFor = (v: number) =>
 	PORTFOLIO_BASE - ((v - PORTFOLIO_MIN) / (PORTFOLIO_MAX - PORTFOLIO_MIN)) * PORTFOLIO_PLOT;
 const PORTFOLIO_Y_TICKS = [200000, 240000, 280000, 320000];
+// The chart annotates its own last point. Reading it from the series rather
+// than restating the anchor keeps the label true when the generator's noise
+// moves the closing value off the 294,200 anchor it is interpolated toward.
+const PORTFOLIO_LAST = portfolioData[portfolioData.length - 1].value;
 
 function PortfolioChart() {
 	return (
@@ -548,7 +554,7 @@ function PortfolioChart() {
 								y1={portfolioYFor(t)}
 								x2={PORTFOLIO_LEFT + PORTFOLIO_WIDTH}
 								y2={portfolioYFor(t)}
-								stroke="var(--color-separator)"
+								stroke="var(--color-graph-gridlines)"
 								strokeDasharray="3 3"
 								opacity={0.5}
 							/>
@@ -567,7 +573,7 @@ function PortfolioChart() {
 								width={Math.max(2, PORTFOLIO_STEP - 2)}
 								height={h}
 								rx={4}
-								fill="var(--dracula-green)"
+								fill={CHART_HUES.green}
 							/>
 						);
 					})}
@@ -583,11 +589,11 @@ function PortfolioChart() {
 					))}
 					<ChartLabel
 						x={PORTFOLIO_LEFT + PORTFOLIO_WIDTH - 4}
-						y={portfolioYFor(294200) - 8}
+						y={portfolioYFor(PORTFOLIO_LAST) - 8}
 						textAnchor="end"
 						fill="var(--color-text-highlight)"
 					>
-						$294k
+						${Math.round(PORTFOLIO_LAST / 1000)}k
 					</ChartLabel>
 				</svg>
 			</Card>
@@ -732,11 +738,18 @@ function AssetRow({
 	);
 }
 
+// A definite ancestor for `Layout height="fill"`. 100dvh, not minHeight: '100%':
+// a percentage min-height against an indefinite containing block computes to 0
+// (CSS 2.1 10.5), so the document would keep the scroll instead of the content
+// pane. Same shape as dashboard.tsx and heatmap-status.
+const pageStyle: CSSProperties = { height: "100dvh" };
+
 // ============= MAIN COMPONENT =============
 
 export default function DashboardPortfolio() {
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			content={
 				<LayoutContent padding={6}>

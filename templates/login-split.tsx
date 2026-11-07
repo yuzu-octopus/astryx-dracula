@@ -15,7 +15,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Section } from "@astryxdesign/core/Section";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { authPageStyle, inputAutoComplete } from "astryx-dracula/shared/auth-chrome-config";
+import { authPageStyle } from "astryx-dracula/shared/auth-chrome-config";
 import {
 	AUTH_BRAND_NAME,
 	AUTH_EMAIL_PLACEHOLDER,
@@ -136,7 +136,7 @@ export default function LoginSplit() {
 														label="Email"
 														isLabelHidden
 														type="email"
-														{...inputAutoComplete("email")}
+														autoComplete="email"
 														placeholder={AUTH_EMAIL_PLACEHOLDER}
 														value={email}
 														onChange={(v: string) => {
@@ -153,7 +153,7 @@ export default function LoginSplit() {
 															isLabelHidden
 															placeholder={AUTH_PASSWORD_PLACEHOLDER}
 															type="password"
-															{...inputAutoComplete("current-password")}
+															autoComplete="current-password"
 															value={password}
 															onChange={(v: string) => {
 																setPassword(v);

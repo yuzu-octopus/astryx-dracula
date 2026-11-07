@@ -84,6 +84,13 @@ const codeBlockFlush: CSSProperties = {
 	borderRadius: 0,
 };
 
+// Three nested `Layout height="fill"`s resolve against their parent's definite
+// height, and a host's <html>/<body> set none — so without this the outermost
+// one computes to auto and the document scrolls instead of the editor panes.
+// 100dvh is absolute and needs no ancestor; minHeight: '100%' would compute to
+// 0 here and look like a fix while doing nothing.
+const pageStyle: CSSProperties = { height: "100dvh" };
+
 const EDITOR_CODE = `import {useState, useCallback} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Text} from '@astryxdesign/core/Text';
@@ -241,6 +248,10 @@ export default function IdeWorkspace() {
 		defaultSize: 300,
 		minSize: 80,
 		maxSize: 520,
+		// Must match the ResizeHandle's `direction`; the hook defaults to
+		// horizontal, and a mismatch makes core warn and picks the wrong
+		// percentage basis.
+		direction: "vertical",
 		collapsible: true,
 		collapsedSize: 40,
 	});
@@ -250,6 +261,7 @@ export default function IdeWorkspace() {
 	return (
 		<Layout
 			height="fill"
+			style={pageStyle}
 			content={
 				<LayoutContent padding={0}>
 					<VisuallyHidden as="h1">Code editor</VisuallyHidden>

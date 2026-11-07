@@ -231,7 +231,9 @@ function ArtifactCard({ onOpen }: { onOpen: () => void }) {
 		<ClickableCard
 			label={`Open ${ARTIFACT_TITLE}`}
 			onClick={onOpen}
-			variant="muted"
+			// A raised tappable chip, not a well: `muted` is #21222C since the
+			// 2026-11 token change and would sink this card below the chat body.
+			variant="default"
 			padding={3}
 			maxWidth={360}
 			style={artifactCard}
@@ -374,6 +376,7 @@ export default function AiChat() {
 											</ChatMessageBubble>
 											<ChatToolCalls
 												defaultIsExpanded
+												label="Explored the auth files"
 												calls={[
 													{
 														name: "read",
@@ -480,6 +483,7 @@ The fix is to catch \`TokenExpiredError\` specifically and attempt a refresh bef
 										<ChatMessage sender="assistant" avatar={<Avatar name="Agent" size="md" />}>
 											<ChatToolCalls
 												defaultIsExpanded
+												label="Added and ran the refresh test"
 												calls={[
 													{
 														name: "read",

@@ -817,10 +817,13 @@ function ArchitectureScene({ alt }: { alt: string }) {
 				<path d="M42 158 H197 M42 158 V163 M197 158 V163" />
 				<path d="M202 158 H359 M202 158 V163 M359 158 V163" />
 			</g>
+			{/* Scene text is paragraph, never comment: comment is 3.36:1 on this
+          backdrop, under the 4.5:1 text floor, and it belongs to the bracket
+          strokes above, not to the words that name them. */}
 			<g
 				fontFamily="var(--font-family-mono)"
 				fontSize="10"
-				fill="var(--dracula-comment)"
+				fill="var(--color-text-paragraph)"
 				textAnchor="middle"
 			>
 				<text x="119" y="178">
@@ -1295,7 +1298,7 @@ function Fp4Scene({ alt }: { alt: string }) {
 						fontFamily="var(--font-family-mono)"
 						fontSize="11"
 						textAnchor="middle"
-						fill={bar.fill}
+						fill="var(--color-text-highlight)"
 						fillOpacity={0.95}
 					>
 						{bar.value}
@@ -1305,7 +1308,7 @@ function Fp4Scene({ alt }: { alt: string }) {
 			<g
 				fontFamily="var(--font-family-mono)"
 				fontSize="10"
-				fill="var(--dracula-comment)"
+				fill="var(--color-text-paragraph)"
 				textAnchor="middle"
 			>
 				{FP4_BARS.map((bar) => (
@@ -1381,7 +1384,7 @@ function EvalScene({ alt }: { alt: string }) {
 						fontFamily="var(--font-family-mono)"
 						fontSize="11"
 						textAnchor="middle"
-						fill={bar.fill}
+						fill="var(--color-text-highlight)"
 						fillOpacity={0.95}
 					>
 						{bar.value}
@@ -1391,7 +1394,7 @@ function EvalScene({ alt }: { alt: string }) {
 			<g
 				fontFamily="var(--font-family-mono)"
 				fontSize="10"
-				fill="var(--dracula-comment)"
+				fill="var(--color-text-paragraph)"
 				textAnchor="middle"
 			>
 				{EVAL_BARS.map((bar) => (

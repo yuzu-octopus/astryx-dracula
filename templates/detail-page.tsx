@@ -2,10 +2,11 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill mw=1000] > (LH[divider p=6] > V[g=3] > ((H[g=4 a=start] > (SI[fill] > V[g=2] > (Lk"All orders" + (V[g=0] > Hd"#1001"[level=1] + (H[g=1 a=center wrap] > Tx"5 ordered items"[t=supporting] + (H[g=1 a=center] > Bu + Av"Vlad Dracul" + Tx"Vlad Dracul"[t=supporting]) + (H[g=1 a=center] > Bu + SD"Unfulfilled" + Tx"Unfulfilled"[t=supporting]) + (H[g=1 a=center] > Bu + Ic + Tx"02/23/2026"[t=supporting]) + (H[g=1 a=center] > Bu + Ic + Tx"Needs attention"[t=supporting]) + (H[g=1 a=center] > Bu + Lk"See all")))) + (H[g=2] > B.secondary"Restock" + B.secondary"Edit")) + (H[g=2] > (SI[fill] > V[a=stretch] > B.secondary"Restock") + (SI[fill] > V[a=stretch] > B.secondary"Edit")) + (H[a=center] > (SI[fill] > TL[size=lg] > (Tab"Details"! + Tab"Invoices" + Tab"Timeline" + TabMenu"More")) + B.ghost))) + (LC > V[g=4] > ((S > V[g=4] > ((H[g=2 a=center wrap] > (SI[fill] > (H[g=2 a=center] > Hd"Items"[level=2] + SD"Unfulfilled" + Tx"Unfulfilled"[t=supporting])) + (H[g=2] > B.ghost"Fulfill item" + B.secondary"Create label")) + (UL[density=spacious edge=outset] > LI*5)) + (S > V[g=4] > ((H[g=2 a=center wrap] > (SI[fill] > (H[g=2 a=center] > Hd"Invoice"[level=2] + SD"Paid" + Tx"Paid"[t=supporting])) + (H[g=2] > B.ghost"Refund" + B.secondary"Send Invoice")) + (ML > MLI*5) + D + (ML > MLI*1))) + (S > V[g=4] > ((H[g=2 a=center] > (SI[fill] > Hd"Timeline"[level=2]) + B.ghost"Filters") + (UL[density=spacious edge=outset] > LI*4)))) + (LP[w=320 p=4] > V[g=4] > Col"Notes" + Col"Customer" + Col"Fraud analysis")) ;; Dlg[variant=fullscreen] > L[h=auto] > (DH"Order details" + (LC[p=4] > V[g=4] > Col"Notes" + Col"Customer" + Col"Fraud analysis"))
+//   L[h=fill mw=1000] > (LH[divider p=6 pb=0] > V[g=3] > ((H[g=4 a=start] > (SI[fill] > V[g=2] > (Lk"All orders" + (V[g=0] > Hd"#1001"[level=1] + (H[g=1 a=center wrap] > Tx"5 ordered items"[t=supporting] + (H[g=1 a=center] > Bu + Av"Vlad Dracul" + Tx"Vlad Dracul"[t=supporting]) + (H[g=1 a=center] > Bu + SD"Unfulfilled" + Tx"Unfulfilled"[t=supporting]) + (H[g=1 a=center] > Bu + Ic + Tx"02/23/2026"[t=supporting]) + (H[g=1 a=center] > Bu + Ic + Tx"Needs attention"[t=supporting]) + (H[g=1 a=center] > Bu + Lk"See all")))) + (H[g=2] > B.secondary"Restock" + B.secondary"Edit")) + (H[g=2] > (SI[fill] > V[a=stretch] > B.secondary"Restock") + (SI[fill] > V[a=stretch] > B.secondary"Edit")) + (H[a=center] > (SI[fill] > TL[size=lg fullBleed] > (Tab"Details"! + Tab"Invoices" + Tab"Timeline" + TabMenu"More")) + B.ghost))) + (LC > V[g=4] > ((S > V[g=4] > ((H[g=2 a=center wrap] > (SI[fill] > (H[g=2 a=center] > Hd"Items"[level=2] + SD"Unfulfilled" + Tx"Unfulfilled"[t=supporting])) + (H[g=2] > B.ghost"Fulfill item" + B.secondary"Create label")) + (UL[density=spacious edge=outset] > LI*5)) + (S > V[g=4] > ((H[g=2 a=center wrap] > (SI[fill] > (H[g=2 a=center] > Hd"Invoice"[level=2] + SD"Paid" + Tx"Paid"[t=supporting])) + (H[g=2] > B.ghost"Refund" + B.secondary"Send Invoice")) + (ML > MLI*5) + D + (ML > MLI*1))) + (S > V[g=4] > ((H[g=2 a=center] > (SI[fill] > Hd"Timeline"[level=2]) + B.ghost"Filters") + (UL[density=spacious edge=outset] > LI*4)))) + (LP[w=320 p=4] > V[g=4] > Col"Notes" + Col"Customer" + Col"Fraud analysis")) ;; Dlg[variant=fullscreen] > L[h=auto] > (DH"Order details" + (LC[p=4] > V[g=4] > Col"Notes" + Col"Customer" + Col"Fraud analysis"))
 
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
+import { Center } from "@astryxdesign/core/Center";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -43,23 +44,19 @@ import {
 } from "lucide-react";
 // ─── Styles ─────────────────────────────────────────────────────────────────
 import type { CSSProperties } from "react";
+
+// Definite ancestor for `height="fill"`: 100dvh, not minHeight: '100%' (a
+// percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). Templates ship standalone, so the page owns this, not the host.
+const pageStyle: CSSProperties = { height: "100dvh" };
 import { useState } from "react";
 
-// The only custom CSS in this template is small optical-alignment negative
-// margins: LayoutHeader/TabList have no edge-dock prop (#2622) and List
-// has no "bleed to container edge" prop (#2626). Everything else uses props.
-// Plain inline styles — no StyleX compiler required.
-
-// Bleed the tab bar to the header's content edges so the active-tab underline
-// meets the header divider. No edge-dock prop on TabList (#2622).
-//
-// These are written as spacing-token arithmetic, not raw pixels: core's
-// --spacing-* scale is `rem` since 0.7.0, so a literal -12px stops matching
-// the padding it cancels at any root font size other than 16px.
-const tabsRow: CSSProperties = {
-	marginInline: "calc(var(--spacing-3) * -1)",
-	marginBottom: "calc(var(--spacing-4) * -1)",
-	marginTop: "var(--spacing-3)",
+// The only custom CSS in this template is the sigil plate's shrink rule: the
+// List row supplies the box, and the plate must not squash beside a long name.
+// Everything else uses props.
+const sigilClip: CSSProperties = {
+	flexShrink: 0,
+	overflow: "clip",
 };
 
 // ─── Product data ───────────────────────────────────────────────────────────
@@ -111,17 +108,10 @@ const PRODUCT_HUES: readonly SceneHue[] = [
 	"var(--dracula-green)",
 ];
 
-const sigilClip: CSSProperties = {
-	width: 40,
-	height: 40,
-	overflow: "clip",
-	flexShrink: 0,
-};
-
 function ProductSigil({ index }: { name: string; index: number }) {
 	const hue = PRODUCT_HUES[index % PRODUCT_HUES.length];
 	return (
-		<div style={sigilClip}>
+		<Center width={40} height={40} style={sigilClip}>
 			<SceneFrame
 				label={`${PRODUCTS[index % PRODUCTS.length].name} sigil`}
 				viewBox="0 0 40 40"
@@ -132,7 +122,7 @@ function ProductSigil({ index }: { name: string; index: number }) {
 				<circle cx={25} cy={9} r={5.5} fill="var(--dracula-bg-light)" opacity={0.5} />
 				<path d="M0 28 Q10 22 20 26 T40 24 V40 H0 Z" fill="var(--dracula-current-line)" />
 			</SceneFrame>
-		</div>
+		</Center>
 	);
 }
 
@@ -199,7 +189,7 @@ function PageHeader({
 	isNarrow: boolean;
 }) {
 	return (
-		<LayoutHeader hasDivider padding={6}>
+		<LayoutHeader hasDivider padding={6} paddingBlockEnd={0}>
 			<VStack gap={3}>
 				<HStack gap={4} vAlign="start">
 					<StackItem size="fill">
@@ -284,9 +274,9 @@ function PageHeader({
 					</HStack>
 				)}
 
-				<HStack vAlign="center" style={tabsRow}>
+				<HStack vAlign="center">
 					<StackItem size="fill">
-						<TabList value={activeTab} onChange={onTabChange} size="lg">
+						<TabList value={activeTab} onChange={onTabChange} size="lg" isFullBleed>
 							<Tab value="details" label="Details" />
 							<Tab value="invoices" label="Invoices" />
 							<Tab value="timeline" label="Timeline" />
@@ -601,6 +591,7 @@ export default function DetailPage() {
 	return (
 		<>
 			<Layout
+				style={pageStyle}
 				height="fill"
 				contentWidth={1000}
 				defaultHasDividers

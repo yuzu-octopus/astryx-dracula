@@ -295,15 +295,10 @@ const INITIAL_ATTACHMENTS: Attachment[] = [
 	"dracula_spec.pdf",
 ].map((name) => ({ id: crypto.randomUUID(), name }));
 
-// The composer's imperative insert methods mutate the DOM without emitting a
-// change, so dispatch an input event to sync its value and clear the placeholder.
-const syncComposerValue = () => {
-	document.activeElement?.dispatchEvent(new Event("input", { bubbles: true }));
-};
-
 // One inserter for every composer write. `insertText` replaces the selection
 // (suggestion prompts); `insertToken` inserts a chip at the cursor without
-// touching the selection (mentions, mode tokens).
+// touching the selection (mentions, mode tokens). Both emit a change in 0.7.10,
+// so no input-event sync is needed after either call.
 function insertIntoComposer(
 	input: ChatComposerInputHandle | null,
 	write: { text: string } | { token: ChatComposerToken },
@@ -327,7 +322,6 @@ function insertIntoComposer(
 	} else {
 		input.insertToken(write.token);
 	}
-	syncComposerValue();
 }
 
 // Main component
@@ -535,7 +529,10 @@ export default function AiChatLanding() {
 											<ClickableCard
 												key={suggestion.heading}
 												label={suggestion.heading}
-												variant="muted"
+												// Raised tappable card. `muted` is a recessed well since
+												// the 2026-11 token change, so it would read as a hole
+												// in the page rather than a prompt you can press.
+												variant="default"
 												padding={4}
 												onClick={() => {
 													applySuggestion(suggestion.prompt);

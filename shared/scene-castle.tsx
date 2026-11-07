@@ -23,13 +23,13 @@ const CARD_HILLS = {
 
 const TALL_HILL = "M0 380 Q200 320 400 370 V500 H0 Z" as const;
 
-function WideCastle() {
+function WideCastle({ label }: { label?: string }) {
 	return (
 		<svg
 			style={galleryImage}
 			viewBox="0 0 800 450"
 			role="img"
-			aria-label="Moonlit castle on a hill in Dracula theme colors"
+			aria-label={label ?? "Moonlit castle on a hill in Dracula theme colors"}
 		>
 			<rect width="800" height="450" fill="var(--dracula-bg-dark)" />
 			{/* Stars */}
@@ -95,13 +95,13 @@ function WideCastle() {
 	);
 }
 
-function CardCastle() {
+function CardCastle({ label }: { label?: string }) {
 	return (
 		<svg
 			style={galleryImage}
 			viewBox="0 0 400 500"
 			role="img"
-			aria-label="Moonlit castle on midnight hills"
+			aria-label={label ?? "Moonlit castle on midnight hills"}
 		>
 			<rect width="400" height="500" fill="var(--dracula-bg-dark)" />
 			{/* Stars */}
@@ -142,13 +142,13 @@ function CardCastle() {
 	);
 }
 
-function TallPines() {
+function TallPines({ label }: { label?: string }) {
 	return (
 		<svg
 			style={galleryImage}
 			viewBox="0 0 400 500"
 			role="img"
-			aria-label="Harvest moon over midnight pines"
+			aria-label={label ?? "Harvest moon over midnight pines"}
 		>
 			<rect width="400" height="500" fill="var(--dracula-bg-dark)" />
 			{/* Stars */}
@@ -186,14 +186,14 @@ function TallPines() {
 	);
 }
 
-function Rooftops() {
+function Rooftops({ label }: { label?: string }) {
 	return (
 		<svg
 			style={galleryImage}
 			viewBox="0 0 400 300"
 			preserveAspectRatio="xMidYMid slice"
 			role="img"
-			aria-label="Harvest moon over the castle rooftops"
+			aria-label={label ?? "Harvest moon over the castle rooftops"}
 		>
 			<rect width="400" height="300" fill="var(--dracula-bg)" />
 			<g fill="var(--dracula-fg)">
@@ -229,9 +229,17 @@ function Rooftops() {
 	);
 }
 
-export function SceneCastle({ variant }: { variant: SceneCastleVariant }) {
-	if (variant === "wide") return <WideCastle />;
-	if (variant === "card") return <CardCastle />;
-	if (variant === "rooftops") return <Rooftops />;
-	return <TallPines />;
+export function SceneCastle({
+	variant,
+	label,
+}: {
+	variant: SceneCastleVariant;
+	// Callers that keep their own alt text pass it here, so the accessible name
+	// cannot drift from the data the way a hardcoded label lets it.
+	label?: string;
+}) {
+	if (variant === "wide") return <WideCastle label={label} />;
+	if (variant === "card") return <CardCastle label={label} />;
+	if (variant === "rooftops") return <Rooftops label={label} />;
+	return <TallPines label={label} />;
 }

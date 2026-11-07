@@ -11,13 +11,19 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { formatMoney } from "astryx-dracula/shared/format-money";
 import type { SceneHue } from "astryx-dracula/shared/scene-hues";
 import { SceneTile } from "astryx-dracula/shared/scene-tile";
 import { ArrowRight } from "lucide-react";
+import type { CSSProperties } from "react";
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 // Product tile art lives in shared/scene-tile (large fork); there is no Image
 // primitive to fill the AspectRatio box with `object-fit` (#2582).
+// Definite ancestor for `Layout height="fill"`: 100dvh, not minHeight: '100%'
+// (a percentage min-height against an indefinite block computes to 0 — CSS 2.1
+// 10.5). Same shape as side-gallery.tsx.
+const pageStyle: CSSProperties = { height: "100dvh" };
 
 // ─── Product Data ───────────────────────────────────────────────────────────
 
@@ -75,8 +81,6 @@ const PRODUCTS: Product[] = [
 	},
 ];
 
-const fmt = (n: number) => `$${n.toFixed(2)}`;
-
 // ─── Product Card ───────────────────────────────────────────────────────────
 
 function ProductCard({ product }: { product: Product }) {
@@ -93,7 +97,7 @@ function ProductCard({ product }: { product: Product }) {
 					{product.description}
 				</Text>
 				<Text type="large" hasTabularNumbers>
-					{fmt(product.price)}
+					{formatMoney(product.price)}
 				</Text>
 			</VStack>
 		</VStack>
@@ -105,6 +109,7 @@ function ProductCard({ product }: { product: Product }) {
 export default function ProductGallery() {
 	return (
 		<Layout
+			style={pageStyle}
 			height="fill"
 			contentWidth={1200}
 			content={

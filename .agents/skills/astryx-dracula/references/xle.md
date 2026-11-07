@@ -56,7 +56,8 @@ names a component the template does not import.
 `Drawer` Drawer · `DrawerHeader` DrawerHeader · `Sk` Skeleton ·
 `TNI` TopNavItem · `TNI{TopNavMegaMenu}` TopNavMegaMenu ·
 `CmdP` CommandPalette · `DD` DropdownMenu · `EmptyState` EmptyState ·
-`TS` Timestamp · `RH` ResizeHandle
+`TS` Timestamp · `RH` ResizeHandle ·
+`Stepper` Stepper · `Step` Step · `Switch` Switch · `CheckboxList` CheckboxList
 
 **Text and marks** — `Hd` Heading · `Tx` Text · `Lk` Link · `Ic` Icon ·
 `IB` IconButton · `Tk` Token · `Av` Avatar · `SD` StatusDot · `AR` AspectRatio ·
