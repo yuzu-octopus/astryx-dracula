@@ -2,14 +2,18 @@
  * Plain-CSS path: `@import './tokens.css'` then use var(--color-*) / var(--dracula-*) / var(--space-*).
  * This file is the pre-theme paint fallback. Values follow the Dracula spec UI
  * palette (Background Light #343746 surfaces, Selection #44475A quiet edges,
- * Current Line #6272A4 visible edges). Do not add new hexes here.
+ * Current Line #6272A4 visible edges). Do not add new hexes here: every value
+ * below is one of the spec's four palettes (Syntax, ANSI, UI, Functional) or a
+ * lift documented in this header — check the spec before assuming a hex is a
+ * stray.
  * Deliberate spec deviations, mirrored in astryx-theme.ts: spec Comment
  * #6272A4 fails the 4.5:1 WCAG floor for body text, so secondary #9AA1BC,
  * paragraph #B0B3C4 and base-muted #8288A6 are same-hue lifts, #4C5067
  * (subdue) is chrome only and never text, and theme.css adds #FFD5CC as the
- * pale inverted error surface. #FE7674 is Red lifted 20% toward Foreground for
- * the error TEXT role: Red is 4.53:1 on the body and 3.75:1 on a surface, under
- * the 4.5 floor. Do not revert any of them to spec hexes.
+ * pale inverted error surface. #FF7575 is the spec's AnsiBrightRed lifted 5%
+ * toward Foreground for the error TEXT role: BrightRed is 5.23:1 on the body
+ * but 4.33:1 on a surface, just under the spec's own 4.5 floor. Do not revert
+ * any of them to spec hexes.
  * Two categorical data hues are excluded from the CHART palette: `brown` (was
  * byte-identical to orange, and a categorical series set is a palette where
  * distinctness IS the contract) and `purple` (purple means tappable, never
@@ -75,6 +79,25 @@ body {
 	--dracula-bg-light: #343746;
 	--dracula-bg-lighter: #424450;
 	--dracula-bg-dark: #21222c;
+	/* Spec UI Functional palette — interactive elements, borders, indicators.
+	   Not for editor or terminal use, and never a status channel. */
+	--dracula-functional-red: #de5735;
+	--dracula-functional-orange: #a39514;
+	--dracula-functional-green: #089108;
+	--dracula-functional-cyan: #0081d6;
+	--dracula-functional-purple: #815cd6;
+	/* Spec ANSI bright row. A second, brighter step of the same eight hues,
+	   for emphasis where the base hue is too quiet, and for a chart series that
+	   must stay distinct past the base eight. Not wired to a semantic token:
+	   reach for one directly when you need it. BrightBlack is Comment. */
+	--dracula-ansi-bright-black: #6272a4;
+	--dracula-ansi-bright-red: #ff6e6e;
+	--dracula-ansi-bright-green: #69ff94;
+	--dracula-ansi-bright-yellow: #ffffa5;
+	--dracula-ansi-bright-blue: #d6acff;
+	--dracula-ansi-bright-magenta: #ff92df;
+	--dracula-ansi-bright-cyan: #a4ffff;
+	--dracula-ansi-bright-white: #ffffff;
 
 	--space-gap: 24px;
 	--space-viewport: 16px;
@@ -231,19 +254,19 @@ body {
 	--color-text-info: var(--dracula-cyan);
 	--color-text-success: var(--dracula-green);
 	--color-text-warning: var(--dracula-yellow);
-	--color-text-error: #fe7674;
+	--color-text-error: #ff7575;
 	--color-on-info-muted: var(--dracula-cyan);
 	--color-on-success-muted: var(--dracula-green);
 	--color-on-warning-muted: var(--dracula-yellow);
-	--color-on-error-muted: #fe7674;
+	--color-on-error-muted: #ff7575;
 	/* Token compatibility only: core and every shipped component ignore these,
-	   and they are never a status channel. Aliased to the spec accents so a
-	   consumer that reads one gets Dracula instead of Stone's palette. */
-	--color-functional-red: var(--dracula-red);
-	--color-functional-orange: var(--dracula-orange);
-	--color-functional-green: var(--dracula-green);
-	--color-functional-cyan: var(--dracula-cyan);
-	--color-functional-purple: var(--dracula-purple);
+	   and they are never a status channel. Values are the spec's UI Functional
+	   palette, which is a real part of the specification. */
+	--color-functional-red: #de5735;
+	--color-functional-orange: #a39514;
+	--color-functional-green: #089108;
+	--color-functional-cyan: #0081d6;
+	--color-functional-purple: #815cd6;
 	--color-background-blue: #6272a41a;
 	--color-border-blue: #6272a44d;
 	--color-icon-blue: #6272a4;

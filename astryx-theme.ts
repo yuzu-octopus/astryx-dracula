@@ -173,7 +173,12 @@ const tokens: Record<string, TokenValue> = {
 	"--color-background-surface": pin("#343746"),
 	"--color-background-card": pin("#343746"),
 	"--color-background-popover": pin("#424450"),
-	"--color-background-muted": pin("#44475A"),
+	// Spec UI ladder. body .2882 -> surface .3402 -> popover .3894 in OKLab L
+	// are the three raised steps; muted is Background Dark #21222C (.2554), the
+	// recessed well that Code, ProgressBar, Slider, InputGroupText and the wheel
+	// pickers mean by it. It was Selection #44475A before, which sat .013 from
+	// popover: a step nobody can see. Selection stays a semantic, not a surface.
+	"--color-background-muted": pin("#21222C"),
 	"--color-overlay": pin("#191A21CC"),
 	"--color-overlay-hover": pin("#0000001F"),
 	"--color-overlay-pressed": pin("#00000033"),
@@ -211,15 +216,14 @@ const tokens: Record<string, TokenValue> = {
 	"--color-text-info": pin(DRA.cyan),
 	"--color-text-success": pin(DRA.green),
 	"--color-text-warning": pin(DRA.yellow),
-	// Dracula Red is 4.53:1 on the body and 3.75:1 on the surface, under the
-	// 4.5 text floor. Mixed 20% toward Dracula Foreground it reads 5.46 and
-	// 4.52 — within a tenth of core's own tuned #F77D77, but derived from the
-	// spec rather than invented. The wash case follows at 4.85.
-	"--color-text-error": pin("#FE7674"),
+	// Error text is the spec's AnsiBrightRed lifted 5% toward Foreground:
+	// BrightRed alone is 5.23:1 on the body but 4.33:1 on a surface, just under
+	// the spec's own 4.5 AA floor. The lift reads 5.46 and 4.52.
+	"--color-text-error": pin("#FF7575"),
 	"--color-on-info-muted": pin(DRA.cyan),
 	"--color-on-success-muted": pin(DRA.green),
 	"--color-on-warning-muted": pin(DRA.yellow),
-	"--color-on-error-muted": pin("#FE7674"),
+	"--color-on-error-muted": pin("#FF7575"),
 	"--color-icon-primary": pin(DRA.fg),
 	"--color-icon-secondary": pin("#9AA1BC"),
 	"--color-icon-disabled": pin(DRA.comment),
@@ -233,14 +237,14 @@ const tokens: Record<string, TokenValue> = {
 	"--color-data-neutral": pin("#8C939B"),
 	"--color-track": pin(DRA.comment),
 	"--color-skeleton": pin(DRA.comment),
-	// Token compatibility only: core and every shipped component ignore these,
-	// and BRAND.md says never to encode status in them. They are aliased to the
-	// spec accents so a future consumer gets Dracula instead of Stone's palette.
-	"--color-functional-red": pin(DRA.red),
-	"--color-functional-orange": pin(DRA.orange),
-	"--color-functional-green": pin(DRA.green),
-	"--color-functional-cyan": pin(DRA.cyan),
-	"--color-functional-purple": pin(DRA.purple),
+	// The spec's UI Functional palette: interactive elements, borders and
+	// indicators, explicitly "do not use in editor or terminal applications".
+	// Never a status channel — status resolves through the -muted roles.
+	"--color-functional-red": pin("#DE5735"),
+	"--color-functional-orange": pin("#A39514"),
+	"--color-functional-green": pin("#089108"),
+	"--color-functional-cyan": pin("#0081D6"),
+	"--color-functional-purple": pin("#815CD6"),
 	// Charts: categorical series in nearest Dracula hues. ANSI brights keep
 	// teal (#A4FFFF) and indigo (#D6ACFF) distinct from their spec bases.
 	//

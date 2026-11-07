@@ -29,28 +29,55 @@ Source of truth is `astryx-theme.ts`. Do not add hexes; `bun run audit` enforces
 
 [^current-line]: Upstream pins both Current Line and Comment to #6272A4. This kit follows suit for line affordances, including scrollbar thumbs in `tokens.css`. Do not "correct" one of them to #44475A.
 
+### The spec's four palettes
+
+`draculatheme.com/spec` publishes four palettes, and the theme draws on all of
+them. Read the spec before calling a hex off-brand — `#DE5735` looks like a
+stray Stone colour until you find **Functional Red** in the UI section.
+
+| Palette | Hexes |
+|---|---|
+| Syntax | the twelve above |
+| ANSI | `#21222C` black, the eight base hues, and the brights `#6272A4`, `#FF6E6E`, `#69FF94`, `#FFFFA5`, `#D6ACFF`, `#FF92DF`, `#A4FFFF`, `#FFFFFF` |
+| UI | `#343746` light, `#424450` lighter, `#21222C` dark, `#191A21` darker |
+| Functional | `#DE5735`, `#A39514`, `#089108`, `#0081D6`, `#815CD6` — interactive elements, borders and indicators, never status and never editor text |
+
+The categorical chart set draws its teal and indigo from the ANSI brights
+(`#A4FFFF`, `#D6ACFF`), which is why those two are spec values rather than
+inventions.
+
 ### Derived values
 
-Everything `theme.css` emits is either one of the twelve spec hexes or a derived
-role, and `scripts/check.ts` enforces exactly that list (`DERIVED_HEXES`): a
-colour that is not one of the twelve and not named there fails the build with
-the hex it found. That gate exists because core's builder inlines a token it
-derives rather than aliasing it, so any colour role the theme does not pin keeps
-Stone's value — 0.7.10 shipped `#E9AF08` for warning text and `#F77D77` for
-error, and the light-dark symmetry gate caught the first only because its two
-branches happened to differ.
+`scripts/check.ts` allows every hex in `@layer astryx-theme` only if it is in one
+of those four palettes or named in `DERIVED_HEXES` with a reason. Anything else
+fails the build and prints the hex. That gate exists because core's builder
+inlines a token it derives instead of aliasing it, so any colour role the theme
+does not pin keeps Stone's value — 0.7.10 shipped `#E9AF08` for warning text and
+`#F77D77` for error, and the light-dark symmetry gate caught the first only
+because its two branches happened to differ.
 
-Derived values are the surface steps (#343746, #424450), the shadow base
-(#191A21), on-fill text (#21222C), the grey family (#9AA1BC), chart axis text
-(#B0B3C4), the chart neutral (#8C939B), the ANSI brights the categorical set
-uses for teal and indigo (#A4FFFF, #D6ACFF), the inverted error surface
-(#FFD5CC), and two legacy text tokens kept for token compatibility. To add one,
-put it in `DERIVED_HEXES` with the reason it exists.
+Six values are ours, each traceable to a spec value:
 
-Error **text** is `#FE7674`: Red mixed 20% toward Foreground. Red itself is
-4.53:1 on the body but 3.75:1 on a surface, under the 4.5 text floor; the mix
-reads 5.46 and 4.52, and 4.85 on the error wash. It lands within a tenth of
-core's own tuned `#F77D77`, but it is derived from the spec instead of invented.
+- `#9AA1BC` — secondary text, border-emphasized and the gray family. Comment is
+  the obvious pick and fails the 4.5 floor on every surface.
+- `#B0B3C4` — chart axis and caption text, one step above secondary so an axis
+  reads over a grid.
+- `#8C939B` — chart neutral, deliberately not a Dracula hue so a neutral series
+  is not read as one.
+- `#FFD5CC` — the pale inverted error surface behind the inverted Toast.
+- `#FF7575` — error **text**: the ANSI Bright Red lifted 5% toward Foreground.
+  Bright Red alone is 5.23:1 on the body but 4.33:1 on a surface, just under the
+  4.5 floor the spec itself sets; the lift reads 5.46 and 4.52.
+
+Pure black `#000000` is also allowed, for `on-light` and the overlay hover and
+press steps; the spec never asks for black text, but a black overlay is how a
+scrollbar and a pressed state darken.
+
+Two legacy text tokens (`#8288A6`, `#4C5067`) are allowed too, contrast-gated at
+their own floors rather than an AA threshold.
+
+To add a colour, pin it in `astryx-theme.ts` against a spec value, or put it in
+`DERIVED_HEXES` with the reason it exists.
 
 ## Semantic map (glimpse)
 
@@ -82,9 +109,9 @@ Each status scope redefines its muted token to the categorical tint
 (`--color-background-<hue>`, 10% accent wash) with a semantic accent border.
 Text on fills is always `#21222C`; spec never uses raw black. Links render accent
 with underline and resolve to foreground on hover. Focus and interactive edges
-use accent, not Functional Purple: `--color-functional-*` is aliased to the spec
-accents for token compatibility — never encode status in these, and no shipped
-component consumes it.
+use accent, not Functional Purple: `--color-functional-*` carries the spec's UI
+Functional palette for interactive elements, borders and indicators — never a
+status channel, and no shipped component consumes it today.
 
 ## Interactions
 

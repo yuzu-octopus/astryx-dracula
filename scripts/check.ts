@@ -213,24 +213,51 @@ if (built !== null) {
 	// shipped #E9AF08 for warning text and #F77D77 for error text, both
 	// off-palette. The symmetry gate above noticed the first only because the
 	// pair happened to differ; a symmetric wrong colour passed silently for the
-	// whole family. Every derived value is allowed only by naming its reason.
-	const SPEC_HEXES = new Set(Object.values(expected).map((h) => h.slice(1).toUpperCase()));
+	// whole family.
+	//
+	// The allowlist is the spec's own four palettes (draculatheme.com/spec),
+	// not a list of hexes we happen to emit. `#DE5735` looked like Stone until
+	// the spec page showed it is UI Functional Red, so anything not named here
+	// must be a derivation this repo states a reason for.
+	const ANSI_HEXES = [
+		"21222C", // AnsiBlack, also Background Dark
+		"FF5555",
+		"50FA7B",
+		"F1FA8C",
+		"BD93F9",
+		"FF79C6",
+		"8BE9FD",
+		"F8F8F2",
+		"6272A4", // AnsiBrightBlack
+		"FF6E6E",
+		"69FF94",
+		"FFFFA5",
+		"D6ACFF",
+		"FF92DF",
+		"A4FFFF",
+		"FFFFFF",
+	];
+	const UI_HEXES = [
+		"343746", // Floating interactive elements, Background Light
+		"424450", // Background Lighter
+		"21222C", // Background Dark
+		"191A21", // Background Darker
+	];
+	const FUNCTIONAL_HEXES = ["DE5735", "A39514", "089108", "0081D6", "815CD6"];
+	const SPEC_HEXES = new Set(
+		[...Object.values(expected), ...ANSI_HEXES, ...UI_HEXES, ...FUNCTIONAL_HEXES].map((h) =>
+			h.replace("#", "").toUpperCase(),
+		),
+	);
 	const DERIVED_HEXES: Record<string, string> = {
 		"000000": "on-light, and the overlay hover/press steps",
-		"191A21": "shadow and overlay base, one step under Background",
-		"21222C": "text on fills: the spec's darkest step, never raw black",
-		"343746": "surface and card: Background lifted toward Current Line",
-		"424450": "popover: one step over surface",
 		"4C5067": "legacy text-subdue, chrome only and contrast-gated at 1.5",
 		"8288A6": "legacy text-base-muted, contrast-gated at 3.0",
 		"8C939B": "chart neutral, deliberately not a Dracula hue",
 		"9AA1BC": "secondary text, border-emphasized and the gray family",
 		B0B3C4: "chart axis and caption text",
-		A4FFFF: "categorical teal, the ANSI bright cyan",
-		D6ACFF: "categorical indigo, the ANSI bright blue",
-		FE7674: "Red +20% toward Foreground: AA on surface where Red is 3.75",
+		FF7575: "AnsiBrightRed +5% toward Foreground: AA on surface, where BrightRed is 4.33",
 		FFD5CC: "inverted error background",
-		FFFFFF: "tint-hover",
 	};
 	const themeLayer = built.slice(...(theme[0] ?? [0, 0]));
 	const themeHexes = new Set<string>();
