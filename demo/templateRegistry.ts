@@ -43,6 +43,7 @@ const ORDER = [
 	"contact-form",
 	"dashboard-portfolio",
 	"detail-page",
+	"work-item-detail",
 	"documentation",
 	"documentation-design",
 	"documentation-technical",
