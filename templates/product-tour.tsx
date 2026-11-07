@@ -244,7 +244,7 @@ import {astryxDraculaTheme} from 'astryx-dracula';
 				icon: LayoutGrid,
 				hasArt: true,
 				intro:
-					"46 themed pages ship with the package as an Astryx integration pack. Each one is a real page, already retokened and structurally validated, and each one scaffolds in a single command.",
+					"47 themed pages ship with the package as an Astryx integration pack. Each one is a real page, already retokened and structurally validated, and each one scaffolds in a single command.",
 				sections: [
 					{
 						key: "scaffold-a-page",
@@ -253,7 +253,7 @@ import {astryxDraculaTheme} from 'astryx-dracula';
 						code: {
 							language: "bash",
 							title: "shell",
-							source: `# any of the 46 page ids — the path argument is required; without it the
+							source: `# any of the 47 page ids — the path argument is required; without it the
 # CLI prints the template source and writes nothing
 bunx @astryxdesign/cli template dashboard --package astryx-dracula ./src/pages/dashboard.tsx
 bunx @astryxdesign/cli template product-tour --package astryx-dracula ./src/pages/product-tour.tsx`,

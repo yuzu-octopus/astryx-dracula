@@ -52,11 +52,11 @@ Stock Vite config; no layer-order statement needed — core 0.7.x and this kit's
 
 ## Layout expressions
 
-New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 46 templates lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
+New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 47 templates lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
 
 ## Templates
 
-46 themed pages ship in `templates/`,
+47 themed pages ship in `templates/`,
 each leading with its canonical structural XLE expression
 in a header comment (`// XLE (...)`).
 Also published as an Astryx integration pack (`astryx.integration.mjs`).
@@ -163,7 +163,7 @@ background, one at most inside a panel; and spacing comes from `Stack gap` or
 a kit layout prop, never a tuned pixel. `references/semantics.md` carries the
 detail and the citations.
 
-**The 46 templates in `templates/` are the reference implementations.** Each
+**The 47 templates in `templates/` are the reference implementations.** Each
 rule there is cited to a real file and line in this repo, so a rule with an
 exemplar can be checked and a rule without one cannot. Before writing a new
 template, read the closest existing one and copy its answer; do not invent a
