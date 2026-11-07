@@ -204,12 +204,22 @@ const tokens: Record<string, TokenValue> = {
 	"--color-text-secondary": pin("#9AA1BC"),
 	"--color-text-disabled": pin(DRA.comment),
 	"--color-text-accent": pin(DRA.purple),
-	// core 0.7.10 derives these two from --color-text-yellow and contrast-tunes the
-	// pair, which lands off-palette amber (#E9AF08/#F2C00B) with two different
-	// branches. Pinning them keeps the warning family on the Dracula accent and
-	// keeps the dark-only pair symmetric.
+	// core derives the whole status text family from --color-text-{blue,green,
+	// yellow,red} and inlines the source when it builds, so a theme that pins
+	// the source does not reach the derived token. Pinning all four states the
+	// value where the theme owns it and keeps core's defaults from leaking in.
+	"--color-text-info": pin(DRA.cyan),
+	"--color-text-success": pin(DRA.green),
 	"--color-text-warning": pin(DRA.yellow),
+	// Dracula Red is 4.53:1 on the body and 3.75:1 on the surface, under the
+	// 4.5 text floor. Mixed 20% toward Dracula Foreground it reads 5.46 and
+	// 4.52 — within a tenth of core's own tuned #F77D77, but derived from the
+	// spec rather than invented. The wash case follows at 4.85.
+	"--color-text-error": pin("#FE7674"),
+	"--color-on-info-muted": pin(DRA.cyan),
+	"--color-on-success-muted": pin(DRA.green),
 	"--color-on-warning-muted": pin(DRA.yellow),
+	"--color-on-error-muted": pin("#FE7674"),
 	"--color-icon-primary": pin(DRA.fg),
 	"--color-icon-secondary": pin("#9AA1BC"),
 	"--color-icon-disabled": pin(DRA.comment),
@@ -223,12 +233,14 @@ const tokens: Record<string, TokenValue> = {
 	"--color-data-neutral": pin("#8C939B"),
 	"--color-track": pin(DRA.comment),
 	"--color-skeleton": pin(DRA.comment),
-	// Spec functional colors for fills, interactive borders, focus
-	"--color-functional-red": pin("#DE5735"),
-	"--color-functional-orange": pin("#A39514"),
-	"--color-functional-green": pin("#089108"),
-	"--color-functional-cyan": pin("#0081D6"),
-	"--color-functional-purple": pin("#815CD6"),
+	// Token compatibility only: core and every shipped component ignore these,
+	// and BRAND.md says never to encode status in them. They are aliased to the
+	// spec accents so a future consumer gets Dracula instead of Stone's palette.
+	"--color-functional-red": pin(DRA.red),
+	"--color-functional-orange": pin(DRA.orange),
+	"--color-functional-green": pin(DRA.green),
+	"--color-functional-cyan": pin(DRA.cyan),
+	"--color-functional-purple": pin(DRA.purple),
 	// Charts: categorical series in nearest Dracula hues. ANSI brights keep
 	// teal (#A4FFFF) and indigo (#D6ACFF) distinct from their spec bases.
 	//
@@ -421,7 +433,12 @@ export const astryxDraculaTheme: DefinedTheme = defineTheme({
 		heading: { family: "JetBrains Mono", fallbacks: "monospace", weight: "normal" },
 		code: { family: "JetBrains Mono", fallbacks: "monospace" },
 	},
-	motion: { fast: 175, medium: 410, slow: 975, ratio: 0.75 },
+	// The two motion knobs are written out at their defaults so a fork has a
+	// place to turn them: `tempo` (0.75-1.5) scales every duration, `character`
+	// ('crisp' | 'standard' | 'expressive') picks the entrance and move curve
+	// and never touches exits. `tempo: 1` also makes the animator's springs
+	// follow the knob; a duration scale alone leaves them at 1.
+	motion: { fast: 175, medium: 410, slow: 975, ratio: 0.75, tempo: 1, character: "standard" },
 	components: {
 		"app-shell": {
 			// Shell paint pinned at theme level so template variant props stay

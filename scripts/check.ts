@@ -205,6 +205,51 @@ if (built !== null) {
 			);
 	}
 	console.log(`PASS light-dark symmetry ${tuples.length} tuples (@layer astryx-theme, dark-only)`);
+
+	// Palette purity in the other direction. The check at the top asserts the
+	// spec hexes are PRESENT in tokens.css; it never asserted that nothing else
+	// appears. Core's builder inlines a token it derives instead of aliasing it,
+	// so a colour role the theme does not pin keeps Stone's value: 0.7.10
+	// shipped #E9AF08 for warning text and #F77D77 for error text, both
+	// off-palette. The symmetry gate above noticed the first only because the
+	// pair happened to differ; a symmetric wrong colour passed silently for the
+	// whole family. Every derived value is allowed only by naming its reason.
+	const SPEC_HEXES = new Set(Object.values(expected).map((h) => h.slice(1).toUpperCase()));
+	const DERIVED_HEXES: Record<string, string> = {
+		"000000": "on-light, and the overlay hover/press steps",
+		"191A21": "shadow and overlay base, one step under Background",
+		"21222C": "text on fills: the spec's darkest step, never raw black",
+		"343746": "surface and card: Background lifted toward Current Line",
+		"424450": "popover: one step over surface",
+		"4C5067": "legacy text-subdue, chrome only and contrast-gated at 1.5",
+		"8288A6": "legacy text-base-muted, contrast-gated at 3.0",
+		"8C939B": "chart neutral, deliberately not a Dracula hue",
+		"9AA1BC": "secondary text, border-emphasized and the gray family",
+		B0B3C4: "chart axis and caption text",
+		A4FFFF: "categorical teal, the ANSI bright cyan",
+		D6ACFF: "categorical indigo, the ANSI bright blue",
+		FE7674: "Red +20% toward Foreground: AA on surface where Red is 3.75",
+		FFD5CC: "inverted error background",
+		FFFFFF: "tint-hover",
+	};
+	const themeLayer = built.slice(...(theme[0] ?? [0, 0]));
+	const themeHexes = new Set<string>();
+	for (const m of themeLayer.matchAll(/^\s+--color-[a-z0-9-]+:\s*([^;]+);/gim))
+		for (const h of m[1].matchAll(/#([0-9a-fA-F]{6,8})/g))
+			themeHexes.add(h[1].toUpperCase().slice(0, 6));
+	const stray = [...themeHexes].filter((h) => !SPEC_HEXES.has(h) && !(h in DERIVED_HEXES));
+	if (stray.length)
+		fail(
+			`off-palette colour in @layer astryx-theme: ${stray
+				.map((h) => `#${h}`)
+				.join(
+					", ",
+				)} — pin the token in astryx-theme.ts, or add the value to DERIVED_HEXES with the reason it exists`,
+		);
+	else
+		console.log(
+			`PASS palette purity ${themeHexes.size} hexes (@layer astryx-theme: ${SPEC_HEXES.size} spec, ${themeHexes.size - SPEC_HEXES.size} derived)`,
+		);
 }
 
 // tokens.css must stay UNLAYERED. Its scrollbar rules, the reduced-motion block

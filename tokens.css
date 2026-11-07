@@ -7,7 +7,9 @@
  * #6272A4 fails the 4.5:1 WCAG floor for body text, so secondary #9AA1BC,
  * paragraph #B0B3C4 and base-muted #8288A6 are same-hue lifts, #4C5067
  * (subdue) is chrome only and never text, and theme.css adds #FFD5CC as the
- * pale inverted error surface. Do not revert any of them to spec hexes.
+ * pale inverted error surface. #FE7674 is Red lifted 20% toward Foreground for
+ * the error TEXT role: Red is 4.53:1 on the body and 3.75:1 on a surface, under
+ * the 4.5 floor. Do not revert any of them to spec hexes.
  * Two categorical data hues are excluded from the CHART palette: `brown` (was
  * byte-identical to orange, and a categorical series set is a palette where
  * distinctness IS the contract) and `purple` (purple means tappable, never
@@ -73,11 +75,6 @@ body {
 	--dracula-bg-light: #343746;
 	--dracula-bg-lighter: #424450;
 	--dracula-bg-dark: #21222c;
-	--dracula-functional-red: #de5735;
-	--dracula-functional-orange: #a39514;
-	--dracula-functional-green: #089108;
-	--dracula-functional-cyan: #0081d6;
-	--dracula-functional-purple: #815cd6;
 
 	--space-gap: 24px;
 	--space-viewport: 16px;
@@ -226,11 +223,27 @@ body {
 	--color-on-warning: #21222c;
 	--color-on-error: #21222c;
 	--color-on-info: #21222c;
-	--color-functional-red: #de5735;
-	--color-functional-orange: #a39514;
-	--color-functional-green: #089108;
-	--color-functional-cyan: #0081d6;
-	--color-functional-purple: #815cd6;
+	/* Status text, added to core in 0.7.10. core derives each one from a
+	   --color-text-<hue> and inlines the source at build time, so a theme that
+	   pins only the source keeps Stone's amber. Error text is Red lifted 20%
+	   toward Foreground: spec Red is 4.53:1 on the body but 3.75:1 on a
+	   surface, under the 4.5 floor, and the lift reads 5.46 and 4.52. */
+	--color-text-info: var(--dracula-cyan);
+	--color-text-success: var(--dracula-green);
+	--color-text-warning: var(--dracula-yellow);
+	--color-text-error: #fe7674;
+	--color-on-info-muted: var(--dracula-cyan);
+	--color-on-success-muted: var(--dracula-green);
+	--color-on-warning-muted: var(--dracula-yellow);
+	--color-on-error-muted: #fe7674;
+	/* Token compatibility only: core and every shipped component ignore these,
+	   and they are never a status channel. Aliased to the spec accents so a
+	   consumer that reads one gets Dracula instead of Stone's palette. */
+	--color-functional-red: var(--dracula-red);
+	--color-functional-orange: var(--dracula-orange);
+	--color-functional-green: var(--dracula-green);
+	--color-functional-cyan: var(--dracula-cyan);
+	--color-functional-purple: var(--dracula-purple);
 	--color-background-blue: #6272a41a;
 	--color-border-blue: #6272a44d;
 	--color-icon-blue: #6272a4;

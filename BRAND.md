@@ -29,6 +29,29 @@ Source of truth is `astryx-theme.ts`. Do not add hexes; `bun run audit` enforces
 
 [^current-line]: Upstream pins both Current Line and Comment to #6272A4. This kit follows suit for line affordances, including scrollbar thumbs in `tokens.css`. Do not "correct" one of them to #44475A.
 
+### Derived values
+
+Everything `theme.css` emits is either one of the twelve spec hexes or a derived
+role, and `scripts/check.ts` enforces exactly that list (`DERIVED_HEXES`): a
+colour that is not one of the twelve and not named there fails the build with
+the hex it found. That gate exists because core's builder inlines a token it
+derives rather than aliasing it, so any colour role the theme does not pin keeps
+Stone's value — 0.7.10 shipped `#E9AF08` for warning text and `#F77D77` for
+error, and the light-dark symmetry gate caught the first only because its two
+branches happened to differ.
+
+Derived values are the surface steps (#343746, #424450), the shadow base
+(#191A21), on-fill text (#21222C), the grey family (#9AA1BC), chart axis text
+(#B0B3C4), the chart neutral (#8C939B), the ANSI brights the categorical set
+uses for teal and indigo (#A4FFFF, #D6ACFF), the inverted error surface
+(#FFD5CC), and two legacy text tokens kept for token compatibility. To add one,
+put it in `DERIVED_HEXES` with the reason it exists.
+
+Error **text** is `#FE7674`: Red mixed 20% toward Foreground. Red itself is
+4.53:1 on the body but 3.75:1 on a surface, under the 4.5 text floor; the mix
+reads 5.46 and 4.52, and 4.85 on the error wash. It lands within a tenth of
+core's own tuned `#F77D77`, but it is derived from the spec instead of invented.
+
 ## Semantic map (glimpse)
 
 - Purple links/titles unvisited. Visited falls back to text-base, hover goes primary + underline. Users learn purple means tappable title.
@@ -59,8 +82,9 @@ Each status scope redefines its muted token to the categorical tint
 (`--color-background-<hue>`, 10% accent wash) with a semantic accent border.
 Text on fills is always `#21222C`; spec never uses raw black. Links render accent
 with underline and resolve to foreground on hover. Focus and interactive edges
-use accent, not Functional Purple: `--color-functional-*` is pinned for spec parity
-(token compat — never encode status in these) and no shipped component consumes it.
+use accent, not Functional Purple: `--color-functional-*` is aliased to the spec
+accents for token compatibility — never encode status in these, and no shipped
+component consumes it.
 
 ## Interactions
 
