@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L > (LP[w=68] > V[g=2] > Av + IB*4 + SI[fill] + IB"Settings") + (LP[w=260] > V > (H[g=2] > (SI[fill] > Hd"Messages"[level=1]) + IB"New message") + (V[g=0] > TI"Jump to…") + (SI[fill] > (UL[density=compact edge=flush !hasDividers] > (Tx"Channels"[t=label] + LI*4)) + (UL[density=compact edge=flush !hasDividers] > (Tx"Direct messages"[t=label] + LI*3)))) + (LC[p=0] > V > (H[g=3] > Ic + Hd"design-systems"[level=2] + (SI[fill] > Tx"Component APIs, tokens, and release coordination"[t=body]) + SD"12 online" + IB"Members") + D + (SI[fill] > ChL > (ChML[density=balanced] > ChSM"Tuesday, June 30" + ChSM"Sasha Ortiz joined #design-systems" + (ChM > ChBu) + (ChM > ChBu*2) + (ChM > ChBu*2) + (ChM > ChBu) + (ChM > ChBu)) + ChC"Message #design-systems" + EmptyState"No messages yet")) + (LP[w=340] > V > (H[g=2] > (SI[fill] > (H[g=2] > Tx"Thread"[weight=semibold] + Tx"#design-systems"[t=supporting])) + IB"Close thread") + D + (SI[fill] > ChML[density=compact] > (ChM > ChBu) + ChSM"2 replies" + (ChM > ChBu)*2) + (V[g=0] > ChC"Reply in thread…")))
+//   L > (LP[w=68] > V[g=2] > Av + IB*4 + SI[fill] + IB"Settings") + (LP[w=260] > V > (H[g=2] > (SI[fill] > Hd"Messages"[level=1]) + IB"New message") + (V[g=0] > TI"Jump to…") + (SI[fill] > (UL[density=compact edge=flush !hasDividers] > (Tx"Channels"[t=label] + LI*4)) + (UL[density=compact edge=flush !hasDividers] > (Tx"Direct messages"[t=label] + LI*3)))) + (LC[p=0] > V > (H[g=3] > Ic + Hd"design-systems"[level=2] + (SI[fill] > Tx"Component APIs, tokens, and release coordination"[t=body]) + SD"12 online" + IB"Open thread" + IB"Members") + D + (SI[fill] > ChL > (ChML[density=balanced] > ChSM"Tuesday, June 30" + ChSM"Sasha Ortiz joined #design-systems" + (ChM > ChBu) + (ChM > ChBu*2) + (ChM > ChBu*2) + (ChM > ChBu) + (ChM > ChBu)) + ChC"Message #design-systems" + EmptyState"No messages yet")) + (LP[w=340] > V > (H[g=2] > (SI[fill] > (H[g=2] > Tx"Thread"[weight=semibold] + Tx"#design-systems"[t=supporting])) + IB"Close thread") + D + (SI[fill] > ChML[density=compact] > (ChM > ChBu) + ChSM"2 replies" + (ChM > ChBu)*2) + (V[g=0] > ChC"Reply in thread…")) ;; Drawer"Thread"[side=end w=340] > (DrawerHeader"Thread" + (V > (SI[fill] > ChML[density=compact] > (ChM > ChBu) + ChSM"2 replies" + (ChM > ChBu)*2) + (V[g=0] > ChC"Reply in thread…")))
 
 /**
  * Messaging Shell — Slack-style column frame for team messaging tools.  Frame (desktop, left to right): (Frame/responsive/container: see XLE header above.)
@@ -20,6 +20,7 @@ import {
 	ChatSystemMessage,
 } from "@astryxdesign/core/Chat";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -420,6 +421,10 @@ export default function MessagingShell() {
 	const [selectedChannelId, setSelectedChannelId] = useState("design-systems");
 	const [selectedDmId, setSelectedDmId] = useState<string | null>(null);
 	const [isThreadOpen, setIsThreadOpen] = useState(true);
+	// Below 1024 the thread is a Drawer instead of a column, and that overlay
+	// owns its own open state: loaded narrow, it starts closed and the message
+	// header is what opens it.
+	const [isThreadDrawerOpen, setIsThreadDrawerOpen] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");
 
 	// Responsive contract (see file header).
@@ -439,6 +444,16 @@ export default function MessagingShell() {
 	);
 
 	const showThreadPanel = isThreadOpen && !isThreadHidden;
+	// One control drives both presentations — the docked column at 1024 and
+	// above, the Drawer below it — so closing the thread is never one-way.
+	const isThreadVisible = isThreadHidden ? isThreadDrawerOpen : showThreadPanel;
+	const toggleThread = () => {
+		if (isThreadHidden) {
+			setIsThreadDrawerOpen((isOpen) => !isOpen);
+		} else {
+			setIsThreadOpen((isOpen) => !isOpen);
+		}
+	};
 
 	const workspaceRail = (
 		<VStack gap={2} style={railStyle}>
@@ -572,6 +587,14 @@ export default function MessagingShell() {
 				</StackItem>
 				<StatusDot variant="success" label="12 online" />
 				<IconButton
+					label={isThreadVisible ? "Close thread" : "Open thread"}
+					tooltip={isThreadVisible ? "Close thread" : "Open thread"}
+					icon={<Icon icon={isThreadVisible ? X : MessagesSquare} size="sm" color="inherit" />}
+					variant="ghost"
+					size="sm"
+					onClick={toggleThread}
+				/>
+				<IconButton
 					label="Members"
 					tooltip="Members"
 					icon={<Icon icon={Users} size="sm" color="inherit" />}
@@ -609,6 +632,31 @@ export default function MessagingShell() {
 		</Stack>
 	);
 
+	// The thread body is shared by the docked column and the narrow Drawer, so
+	// the two presentations of one thread cannot drift apart.
+	const threadBody = (
+		<>
+			<StackItem
+				size="fill"
+				style={threadScrollStyle}
+				role="region"
+				aria-label="Thread messages"
+				tabIndex={0}
+			>
+				<ChatMessageList density="compact">
+					<ThreadMessage reply={THREAD[0]} />
+					<ChatSystemMessage variant="divider">{THREAD.length - 1} replies</ChatSystemMessage>
+					{THREAD.slice(1).map((reply) => (
+						<ThreadMessage key={reply.id} reply={reply} />
+					))}
+				</ChatMessageList>
+			</StackItem>
+			<VStack gap={0} style={threadComposerStyle}>
+				<ChatComposer density="compact" placeholder="Reply in thread…" onSubmit={() => {}} />
+			</VStack>
+		</>
+	);
+
 	const threadPanel = (
 		<Stack direction="vertical" style={threadColumnStyle}>
 			<HStack gap={2} style={threadHeaderStyle}>
@@ -630,51 +678,61 @@ export default function MessagingShell() {
 				/>
 			</HStack>
 			<Divider />
-			<StackItem
-				size="fill"
-				style={threadScrollStyle}
-				role="region"
-				aria-label="Thread messages"
-				tabIndex={0}
-			>
-				<ChatMessageList density="compact">
-					<ThreadMessage reply={THREAD[0]} />
-					<ChatSystemMessage variant="divider">{THREAD.length - 1} replies</ChatSystemMessage>
-					{THREAD.slice(1).map((reply) => (
-						<ThreadMessage key={reply.id} reply={reply} />
-					))}
-				</ChatMessageList>
-			</StackItem>
-			<VStack gap={0} style={threadComposerStyle}>
-				<ChatComposer density="compact" placeholder="Reply in thread…" onSubmit={() => {}} />
-			</VStack>
+			{threadBody}
 		</Stack>
 	);
 
 	return (
-		<Layout
-			height="fill"
-			style={rootStyle}
-			start={
-				<>
-					<LayoutPanel width={68} padding={0}>
-						{workspaceRail}
-					</LayoutPanel>
-					{!isSidebarHidden && (
-						<LayoutPanel width={260} padding={0}>
-							{channelSidebar}
+		<>
+			<Layout
+				height="fill"
+				style={rootStyle}
+				start={
+					<>
+						<LayoutPanel width={68} padding={0}>
+							{workspaceRail}
 						</LayoutPanel>
-					)}
-				</>
-			}
-			end={
-				showThreadPanel ? (
-					<LayoutPanel width={340} padding={0}>
-						{threadPanel}
-					</LayoutPanel>
-				) : undefined
-			}
-			content={<LayoutContent padding={0}>{messageStream}</LayoutContent>}
-		/>
+						{!isSidebarHidden && (
+							<LayoutPanel width={260} padding={0}>
+								{channelSidebar}
+							</LayoutPanel>
+						)}
+					</>
+				}
+				end={
+					showThreadPanel ? (
+						<LayoutPanel width={340} padding={0}>
+							{threadPanel}
+						</LayoutPanel>
+					) : undefined
+				}
+				content={<LayoutContent padding={0}>{messageStream}</LayoutContent>}
+			/>
+			{/* Below 1024 the thread is a Drawer, not a column: it overlays the
+          stream rather than compressing it. Non-modal (hasScrim={false}) so the
+          conversation behind stays selectable — the point of a thread.
+          DrawerHeader renders the close button because it is given
+          onOpenChange. `padding={0}` because the thread body brings its own
+          gutters, exactly as the docked column does. */}
+			<Drawer
+				side="end"
+				label="Thread"
+				isOpen={isThreadHidden && isThreadDrawerOpen}
+				onOpenChange={setIsThreadDrawerOpen}
+				hasScrim={false}
+				width={340}
+				padding={0}
+			>
+				<Stack direction="vertical" style={threadColumnStyle}>
+					<DrawerHeader
+						title="Thread"
+						subtitle={`#${selectedChannel.name}`}
+						onOpenChange={setIsThreadDrawerOpen}
+						hasDivider
+					/>
+					{threadBody}
+				</Stack>
+			</Drawer>
+		</>
 	);
 }
