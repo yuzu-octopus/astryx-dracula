@@ -25,6 +25,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import {
 	HStack,
 	Layout,
@@ -465,7 +466,6 @@ export default function MessagingShell() {
 					tooltip={item.label}
 					icon={<Icon icon={item.icon} size="sm" color="inherit" />}
 					variant={item.id === "home" ? "secondary" : "ghost"}
-					onClick={() => {}}
 				/>
 			))}
 			<StackItem size="fill" />
@@ -474,7 +474,6 @@ export default function MessagingShell() {
 				tooltip="Settings"
 				icon={<Icon icon={Settings} size="sm" color="inherit" />}
 				variant="ghost"
-				onClick={() => {}}
 			/>
 		</VStack>
 	);
@@ -491,7 +490,6 @@ export default function MessagingShell() {
 					icon={<Icon icon={SquarePen} size="sm" color="inherit" />}
 					variant="ghost"
 					size="sm"
-					onClick={() => {}}
 				/>
 			</HStack>
 			<VStack gap={0} style={sidebarSearchStyle}>
@@ -578,6 +576,14 @@ export default function MessagingShell() {
 	const messageStream = (
 		<Stack direction="vertical" style={streamColumnStyle}>
 			<HStack gap={3} style={streamHeaderStyle}>
+				{/* The sidebar carries the page h1 and is hidden at 768 and below; the
+				    stream keeps the outline intact so a phone still has a top-level
+				    heading to navigate by. */}
+				{isSidebarHidden && (
+					<VisuallyHidden>
+						<Heading level={1}>Messages</Heading>
+					</VisuallyHidden>
+				)}
 				<Icon icon={Hash} size="sm" color="secondary" />
 				<Heading level={2}>{selectedChannel.name}</Heading>
 				<StackItem size="fill" style={streamTopicStyle}>
@@ -600,7 +606,6 @@ export default function MessagingShell() {
 					icon={<Icon icon={Users} size="sm" color="inherit" />}
 					variant="ghost"
 					size="sm"
-					onClick={() => {}}
 				/>
 			</HStack>
 			<Divider />
