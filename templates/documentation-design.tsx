@@ -143,6 +143,9 @@ function ComponentDetailView() {
 			height="auto"
 			contentWidth={960}
 			end={
+				// Dropped below 768 on purpose: this rail is in-page navigation, not
+				// content. Every heading stays reachable by scrolling, and two rails on a
+				// phone would eat the column the prose needs.
 				isMobile ? undefined : (
 					<LayoutPanel
 						isScrollable={false}

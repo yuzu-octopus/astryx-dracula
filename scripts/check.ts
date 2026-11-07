@@ -1356,6 +1356,35 @@ for (const f of lintFiles.sort()) {
 	else console.log(`PASS page count ${onDisk} matches ${checked} claims across four files`);
 }
 
+// A link is a destination, and an in-kit link that names a template that does
+// not exist is a dead destination no contrast or layout gate can see. Renaming
+// one template is enough to break a card in another; the shoe-store id moved
+// this session and every `#/templates/<id>` had to move with it.
+{
+	const ids = new Set(
+		(await Array.fromAsync(new Bun.Glob("templates/*.tsx").scan("."))).map((p) =>
+			p.replace(/^templates\//, "").replace(/\.tsx$/, ""),
+		),
+	);
+	const sources = [
+		...(await Array.fromAsync(new Bun.Glob("templates/*.tsx").scan("."))),
+		...(await Array.fromAsync(new Bun.Glob("demo/*.tsx").scan("."))),
+		...(await Array.fromAsync(new Bun.Glob("demo/*.ts").scan("."))),
+		...(await Array.fromAsync(new Bun.Glob("shared/*.tsx").scan("."))),
+	];
+	let links = 0;
+	const dead: string[] = [];
+	for (const file of sources) {
+		const src = await Bun.file(file).text();
+		for (const m of src.matchAll(/#\/templates\/([a-z0-9-]+)/g)) {
+			links++;
+			if (!ids.has(m[1])) dead.push(`${file} -> ${m[1]}`);
+		}
+	}
+	if (dead.length) fail(`dead internal template link:\n ${[...new Set(dead)].join("\n ")}`);
+	else if (links) console.log(`PASS internal links ${links} template routes all resolve`);
+}
+
 // Chart vocabulary: the chart modules must speak in --color-data-* ROLE tokens
 // and never reach for a --dracula-* primitive.
 //
