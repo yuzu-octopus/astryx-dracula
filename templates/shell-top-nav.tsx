@@ -7,7 +7,7 @@
 // exemption) — routed pages supply the h1.
 
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { Heading, Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";

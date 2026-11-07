@@ -27,6 +27,7 @@ interface TemplateSpec {
 const ORDER = [
 	"dashboard",
 	"table-grouped",
+	"table-tree",
 	"table-page",
 	"kanban-board",
 	"settings-sidebar",
