@@ -1,8 +1,9 @@
 /* Astryx Styles — pure Dracula brand tokens.
  * Plain-CSS path: `@import './tokens.css'` then use var(--color-*) / var(--dracula-*) / var(--space-*).
  * This file is the pre-theme paint fallback. Values follow the Dracula spec UI
- * palette (Background Light #343746 surfaces, Selection #44475A quiet edges,
- * Current Line #6272A4 visible edges). Do not add new hexes here: every value
+ * palette (Background Light #343746 surfaces, Background Lighter #424450 floaters,
+ * Background Dark #21222C recessed wells, Current Line #6272A4 visible edges). Do not
+ * add new hexes here: every value
  * below is one of the spec's four palettes (Syntax, ANSI, UI, Functional) or a
  * lift documented in this header — check the spec before assuming a hex is a
  * stray.
@@ -203,7 +204,7 @@ body {
 	--color-background-surface: #343746;
 	--color-background-card: #343746;
 	--color-background-popover: #424450;
-	--color-background-muted: #44475a;
+	--color-background-muted: #21222c;
 	--color-background-inverted: #f8f8f2;
 	--color-background-error-inverted: #ffd5cc;
 	--color-overlay: #191a21cc;

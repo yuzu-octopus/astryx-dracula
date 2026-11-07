@@ -9,7 +9,7 @@ Source of truth is `astryx-theme.ts`. Do not add hexes; `bun run audit` enforces
 |---|---|---|
 | Background | #282A36 | page bg |
 | Current line | #6272A4 | line highlight, subtle borders (doubles as comment)[^current-line] |
-| Selection | #44475A | selected rows, quiet surfaces |
+| Selection | #44475A | selected rows and text selection (a semantic, never an elevation step) |
 | Background Light | #343746 | cards, surfaces |
 | Background Lighter | #424450 | popovers, floating elements |
 | Background Dark | #21222C | shadows, on-fill text |

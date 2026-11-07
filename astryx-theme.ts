@@ -14,7 +14,7 @@ import { draculaIconRegistry } from "./icons";
 // carries only Dracula color authority plus JetBrains Mono, per
 // https://raw.githubusercontent.com/dracula/draculatheme.com/refs/heads/main/content/spec.mdx
 // Key spec readings: Current Line #6272A4 doubles as the subtle-border color,
-// Selection #44475A is the quiet surface, UI surfaces come from the spec UI
+// Selection #44475A is a semantic (selected rows), never a surface step; UI surfaces come from the spec UI
 // palette, state indicators use Functional colors, text meets WCAG AA
 // (verified by scripts/check.ts).
 

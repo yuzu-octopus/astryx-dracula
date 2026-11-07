@@ -1468,6 +1468,50 @@ for (const f of lintFiles.sort()) {
 		console.log(`PASS syntax tokens ${compared} match between theme.css and tokens.css`);
 }
 
+// The same value, written twice, in two files, with nothing comparing them.
+//
+// theme.css is generated from astryx-theme.ts; tokens.css is hand-maintained.
+// Changing a surface in the source and forgetting the mirror is silent: the
+// theme path paints the new value and the plain-CSS path paints the old one,
+// and nothing downstream can tell. That happened to --color-background-muted
+// (#44475A here, #21222C in the theme) within the same session it was changed.
+// This gate resolves tokens.css's var() chains and compares every --color-*
+// the two files share. Syntax is excluded because its own gate above compares
+// it, and a PASS printed twice reads as two different checks.
+if (built !== null) {
+	const mirror = await Bun.file("tokens.css").text();
+	const props = new Map<string, string>();
+	for (const m of mirror.matchAll(/^\s+(--[a-z0-9-]+):\s*([^;]+);/gim))
+		props.set(m[1], m[2].trim().replace(/\s+/g, " ").toLowerCase());
+	const resolve = (value: string, depth = 0): string => {
+		if (depth > 8) return value;
+		const v = value.match(/^var\((--[a-z0-9-]+)\)$/);
+		if (!v) return value;
+		const target = props.get(v[1]);
+		return target === undefined ? value : resolve(target, depth + 1);
+	};
+	const themed = new Map<string, string>();
+	for (const m of built.matchAll(/^\s+(--color-[a-z0-9-]+):\s*light-dark\(([^,]+),/gim))
+		themed.set(m[1], m[2].trim().replace(/\s+/g, " ").toLowerCase());
+	let compared = 0;
+	let drifted = 0;
+	for (const [name, value] of themed) {
+		if (name.startsWith("--color-syntax-")) continue;
+		const mirrored = props.get(name);
+		if (mirrored === undefined) continue;
+		compared++;
+		const resolved = resolve(mirrored);
+		if (resolved !== value) {
+			drifted++;
+			fail(
+				`${name} is ${value} in theme.css but ${mirrored} (${resolved}) in tokens.css — the two entry points paint different colours; update tokens.css with the source change`,
+			);
+		}
+	}
+	if (drifted === 0)
+		console.log(`PASS colour parity ${compared} tokens agree between theme.css and tokens.css`);
+}
+
 // A declared token is not an applied token.
 //
 // Until core+CLI 0.6.3, --text-display-2-size was defined in the theme and

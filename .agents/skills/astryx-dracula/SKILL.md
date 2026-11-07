@@ -457,7 +457,9 @@ Glance widget/text vars: `--color-widget-background`,
 `--color-widget-shadow`, `--color-current-line`, `--color-selection`.
 Surface tiers: `--color-background-body` (page), `--color-background-surface`
 and `--color-background-card` (chrome/cards), `--color-background-popover`
-(floaters), `--color-background-muted` (quiet edges). Never use
+(floaters), `--color-background-muted` (**recessed wells**: spec Background Dark
+`#21222C`, under the page — code blocks, progress and slider tracks, input-group
+prefixes, wheel pickers). Never use
 `variant="section"` for a band: see `references/visual.md` Surfaces.
 Overlays `--color-overlay` / `--color-overlay-hover` /
 `--color-overlay-pressed`. On-fill text `--color-on-<accent|success|warning|error|info>`
