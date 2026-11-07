@@ -1,5 +1,5 @@
 // Parametric order desk shared by the table-page-chart (Matcha Bar) and
-// table-page-shoe-store-heatmap (Midnight Kicks) templates. The two pages are
+// table-page-shoe-store (Midnight Kicks) templates. The two pages are
 // one archetype — revenue line over the order log — differing only in catalogue,
 // rows, and chart scale, so the frame/columns live here once.
 
@@ -37,7 +37,7 @@ import type { CSSProperties } from "react";
 // minHeight appears in none of them.
 //
 // The wrapper is shared by all three callers (table-page-chart.tsx:410,
-// table-page-shoe-store-heatmap.tsx:759, and this module's own default), so
+// table-page-shoe-store.tsx:759, and this module's own default), so
 // anchoring it here covers them together. Anchoring inside each caller instead
 // would put a 100dvh box inside this one and overflow by the header height.
 //
@@ -200,63 +200,61 @@ export function OrderDesk({
 	gridTicks: number[];
 }) {
 	return (
-		// The anchor lives on a page-owned wrapper, never on the Layout. A bare
-		// `height="fill"` resolves against `min-height: 100%`, which collapses when
-		// the host is content-sized — and templates ship standalone, so that is the
-		// common case. Putting the height on the Layout instead would trade
-		// a soft failure (the document scrolls) for a hard one (content clipped,
-		// because `LayoutContent` is `overflow: auto` with a definite height).
-		<div style={pageStyle}>
-			<Layout
-				height="fill"
-				header={
-					<LayoutHeader hasDivider padding={6}>
-						<HStack gap={2} vAlign="center">
-							<StackItem size="fill">
-								{/* maxLines={1}, not wrap="wrap": at 390 the 35px display-2 title
+		// Templates ship standalone, so the page owns the definite ancestor for
+		// `height="fill"` — 100dvh on the Layout itself, the same anchor every
+		// other page uses. It used to sit on a wrapper <div>, which contradicted
+		// the no-raw-div rule for a reason that does not hold: the height lands on
+		// the same box either way.
+		<Layout
+			style={pageStyle}
+			height="fill"
+			header={
+				<LayoutHeader hasDivider padding={6}>
+					<HStack gap={2} vAlign="center">
+						<StackItem size="fill">
+							{/* maxLines={1}, not wrap="wrap": at 390 the 35px display-2 title
                   wraps 2-3 lines in a 342px header (measured: 136px tall for
                   "Midnight Kicks", 180px for an 18-char title). Wrapping the
                   row measured IDENTICAL header heights in both configurations
                   — the controls already fit, the title is what is tall. And
                   maxLines wires core's useTruncation, so the full value stays
                   reachable in a Tooltip (SC 1.4.10, "truncation must reveal"). */}
-								<Heading level={1} type="display-2" maxLines={1}>
-									{title}
-								</Heading>
-							</StackItem>
-							<IconButton
-								label="Filter"
-								icon={<Icon icon={Filter} size="sm" />}
-								variant="ghost"
-								tooltip="Filter"
-							/>
-							<IconButton
-								label="Export"
-								icon={<Icon icon={Download} size="sm" />}
-								variant="ghost"
-								tooltip="Export"
-							/>
-							<Button label="New order" variant="primary" icon={<Icon icon={Plus} size="sm" />} />
-						</HStack>
-					</LayoutHeader>
-				}
-				content={
-					<LayoutContent padding={3}>
-						<VStack gap={4}>
-							<RevenueChart data={revenueData} chartMax={chartMax} gridTicks={gridTicks} />
-							<Table<OrderDeskRow>
-								data={orders}
-								columns={columnsFor(selfHash, products)}
-								idKey="id"
-								density="balanced"
-								dividers="rows"
-								textOverflow="truncate"
-								hasHover
-							/>
-						</VStack>
-					</LayoutContent>
-				}
-			/>
-		</div>
+							<Heading level={1} type="display-2" maxLines={1}>
+								{title}
+							</Heading>
+						</StackItem>
+						<IconButton
+							label="Filter"
+							icon={<Icon icon={Filter} size="sm" />}
+							variant="ghost"
+							tooltip="Filter"
+						/>
+						<IconButton
+							label="Export"
+							icon={<Icon icon={Download} size="sm" />}
+							variant="ghost"
+							tooltip="Export"
+						/>
+						<Button label="New order" variant="primary" icon={<Icon icon={Plus} size="sm" />} />
+					</HStack>
+				</LayoutHeader>
+			}
+			content={
+				<LayoutContent padding={3}>
+					<VStack gap={4}>
+						<RevenueChart data={revenueData} chartMax={chartMax} gridTicks={gridTicks} />
+						<Table<OrderDeskRow>
+							data={orders}
+							columns={columnsFor(selfHash, products)}
+							idKey="id"
+							density="balanced"
+							dividers="rows"
+							textOverflow="truncate"
+							hasHover
+						/>
+					</VStack>
+				</LayoutContent>
+			}
+		/>
 	);
 }

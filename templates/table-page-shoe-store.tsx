@@ -760,7 +760,7 @@ export default function ShoeStoreTable() {
 	return (
 		<OrderDesk
 			title="Midnight Kicks"
-			selfHash="#/templates/table-page-shoe-store-heatmap"
+			selfHash="#/templates/table-page-shoe-store"
 			products={PRODUCTS}
 			orders={orders}
 			revenueData={revenueData}

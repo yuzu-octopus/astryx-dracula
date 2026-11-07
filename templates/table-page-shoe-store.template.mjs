@@ -2,6 +2,6 @@ export default {
 	type: "page",
 	name: "Shoe Store Sales",
 	description: "Revenue chart over shoe order history",
-	keywords: ["table", "heatmap", "store", "retail", "region", "data"],
+	keywords: ["table", "sales", "store", "retail", "revenue", "data"],
 	category: "data",
 };

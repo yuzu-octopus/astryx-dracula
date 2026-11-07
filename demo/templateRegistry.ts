@@ -61,7 +61,7 @@ const ORDER = [
 	"table",
 	"table-page-chart",
 	"table-page-heatmap-status",
-	"table-page-shoe-store-heatmap",
+	"table-page-shoe-store",
 	"blank",
 	"incident-console",
 	"product-tour",
