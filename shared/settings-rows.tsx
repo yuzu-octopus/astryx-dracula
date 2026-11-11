@@ -61,7 +61,7 @@ export function InfoRowItem({
 	variant = "secondary",
 	onAction,
 	style,
-	hasDivider = true, // retained because: default true; canonical panels pass false explicitly — see AGENTS.md + references/semantics.md.
+	hasDivider = false, // decided (plan 012): default false — canonical panels omit the prop; pass true only at a real group boundary.
 }: InfoRow & {
 	style?: CSSProperties;
 	/** Draw a Divider after the row. True only at a group boundary. */
@@ -160,7 +160,7 @@ export function ExpandableRow({
 	onCancel,
 	onSave,
 	style,
-	hasDivider = true,
+	hasDivider = false, // decided (plan 012): see InfoRowItem — dividerless unless a group boundary passes true.
 }: {
 	label: string;
 	value: string;

@@ -242,24 +242,14 @@ export default function SettingsSidebar() {
 											<VStack gap={2}>
 												<Heading level={2}>Login</Heading>
 												{LOGIN_ROWS.map((row) => (
-													<InfoRowItem
-														key={row.label}
-														{...row}
-														hasDivider={false}
-														style={rowPadding}
-													/>
+													<InfoRowItem key={row.label} {...row} style={rowPadding} />
 												))}
 											</VStack>
 
 											<VStack gap={2}>
 												<Heading level={2}>Social accounts</Heading>
 												{SOCIAL_ROWS.map((row) => (
-													<InfoRowItem
-														key={row.label}
-														{...row}
-														hasDivider={false}
-														style={rowPadding}
-													/>
+													<InfoRowItem key={row.label} {...row} style={rowPadding} />
 												))}
 											</VStack>
 
@@ -372,7 +362,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("language")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<Selector
@@ -407,7 +396,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("legalName")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -424,7 +412,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("preferredName")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -441,7 +428,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("email")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -458,7 +444,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("phone")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -472,7 +457,6 @@ export default function SettingsSidebar() {
 											label="Identity verification"
 											value="Verified"
 											action=""
-											hasDivider={false}
 											style={rowPadding}
 										/>
 										<ExpandableRow
@@ -482,7 +466,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("address")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -499,7 +482,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("mailingAddress")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -516,7 +498,6 @@ export default function SettingsSidebar() {
 											onEdit={() => setExpandedRow("emergencyContact")}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
 										>
 											<TextInput
@@ -720,7 +701,7 @@ export default function SettingsSidebar() {
 									<VStack gap={2}>
 										<Heading level={2}>Tax scrolls</Heading>
 										{TAX_ROWS.map((row) => (
-											<InfoRowItem key={row.label} {...row} hasDivider={false} style={rowPadding} />
+											<InfoRowItem key={row.label} {...row} style={rowPadding} />
 										))}
 									</VStack>
 								</VStack>
@@ -732,7 +713,7 @@ export default function SettingsSidebar() {
 									<VStack gap={2}>
 										<Heading level={2}>Payout crypt</Heading>
 										{PAYOUT_ROWS.map((row) => (
-											<InfoRowItem key={row.label} {...row} hasDivider={false} style={rowPadding} />
+											<InfoRowItem key={row.label} {...row} style={rowPadding} />
 										))}
 									</VStack>
 								</VStack>

@@ -17,21 +17,21 @@ LAZY_PAGES split (wrappers unmounted until routes render).
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| 002 | Establish the unit-test baseline | P1 | M | — | TODO |
-| 001 | Guard shared chart and table math | P1 | S | 002 | TODO |
-| 005 | Unify the two money formats | P1 | S | 002 | TODO |
-| 007 | Guard messaging-shell user lookups | P2 | S | 002 | TODO |
-| 003 | Reconcile counts and pack-rules list | P1 | S | — | TODO |
-| 004 | Collapse the settings locale machine | P2 | M | 002 | TODO |
-| 006 | Align release checklist with prepublishOnly | P1 | S | — | TODO |
-| 008 | Resolve the three interaction probes | P2 | M | 002 | TODO |
-| 009 | Narrow gate summaries, promote XLE rule | P3 | S | — | TODO |
-| 010 | Annotate retained shims and open questions | P3 | S | — | TODO |
-| 011 | Gate cache, line table, toolchain scope | P3 | M | — | TODO |
-| 012 | Finish the settings-row consolidation | P3 | S/M | 004 | TODO |
-| 013 | Wire or shelve ANSI-bright + Functional | P3 | M | — | TODO |
-| 014 | Decide the 42px display tier | P3 | M | — | TODO |
-| 015 | Adopt or stamp core 0.7.x capabilities | P3 | S | — | TODO |
+| 002 | Establish the unit-test baseline | P1 | M | — | DONE |
+| 001 | Guard shared chart and table math | P1 | S | 002 | DONE |
+| 005 | Unify the two money formats | P1 | S | 002 | DONE |
+| 007 | Guard messaging-shell user lookups | P2 | S | 002 | DONE |
+| 003 | Reconcile counts and pack-rules list | P1 | S | — | DONE |
+| 004 | Collapse the settings locale machine | P2 | M | 002 | DONE |
+| 006 | Align release checklist with prepublishOnly | P1 | S | — | DONE |
+| 008 | Resolve the three interaction probes | P2 | M | 002 | DONE |
+| 009 | Narrow gate summaries, promote XLE rule | P3 | S | — | DONE |
+| 010 | Annotate retained shims and open questions | P3 | S | — | DONE |
+| 011 | Gate cache, line table, toolchain scope | P3 | M | — | DONE |
+| 012 | Finish the settings-row consolidation | P3 | S/M | 004 | DONE |
+| 013 | Wire or shelve ANSI-bright + Functional | P3 | M | — | DONE |
+| 014 | Decide the 42px display tier | P3 | M | — | DONE (decided: live, gated — removal STOPped on live consumers) |
+| 015 | Adopt or stamp core 0.7.x capabilities | P3 | S | — | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale).
 

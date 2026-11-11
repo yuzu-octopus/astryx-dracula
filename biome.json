@@ -10,6 +10,7 @@
 			"**",
 			"!!**/dist",
 			"!!**/node_modules",
+			"!!**/.tmp-icons.mjs",
 			"!!icons.mjs",
 			"!!theme.css",
 			"!!astryx-dracula.js",

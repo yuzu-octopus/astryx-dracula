@@ -9,5 +9,6 @@
 		"noEmit": true,
 		"types": ["bun", "node", "vite/client"]
 	},
-	"include": ["**/*.ts", "**/*.tsx"]
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "dist"]
 }

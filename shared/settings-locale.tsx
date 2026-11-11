@@ -33,8 +33,8 @@ export function useLocaleSettings(): LocaleSettings {
 // Currency + timezone rows. The templates differ only in expand/collapse
 // wiring (inline setExpandedRow vs handleEdit/handleCancel/handleSave) and row
 // padding (the sidebar pads its rows, the dialog does not), so both arrive as
-// props. hasDivider stays explicitly false at both call sites — plan 012 owns
-// the default, not this extraction.
+// props. Rows default to dividerless — plan 012 decided `false` — so these
+// call sites omit the prop; pass `hasDivider` only at a real group boundary.
 export function LocaleSection({
 	locale,
 	expandedRow,
@@ -60,7 +60,6 @@ export function LocaleSection({
 				onEdit={() => onEdit("currency")}
 				onCancel={onCancel}
 				onSave={onSave}
-				hasDivider={false}
 				style={style}
 			>
 				<Selector
@@ -79,7 +78,6 @@ export function LocaleSection({
 				onEdit={() => onEdit("timezone")}
 				onCancel={onCancel}
 				onSave={onSave}
-				hasDivider={false}
 				style={style}
 			>
 				<Selector

@@ -248,7 +248,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("legalName")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Legal name"
@@ -264,7 +263,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("preferredName")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Preferred first name"
@@ -280,7 +278,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("email")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Email address"
@@ -296,7 +293,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("phone")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Phone number"
@@ -305,12 +301,7 @@ export default function SettingsDialog() {
 														onChange={setPhone}
 													/>
 												</ExpandableRow>
-												<InfoRowItem
-													label="Identity verification"
-													value="Verified"
-													action=""
-													hasDivider={false}
-												/>
+												<InfoRowItem label="Identity verification" value="Verified" action="" />
 												<ExpandableRow
 													label="Residential address"
 													value={address || "Not provided"}
@@ -318,7 +309,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("address")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Residential address"
@@ -334,7 +324,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("mailingAddress")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Mailing address"
@@ -350,7 +339,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("emergencyContact")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<TextInput
 														label="Emergency contact"
@@ -388,14 +376,14 @@ export default function SettingsDialog() {
 													<VStack gap={2}>
 														<Heading level={3}>Login</Heading>
 														{LOGIN_ROWS.map((row) => (
-															<InfoRowItem key={row.label} {...row} hasDivider={false} />
+															<InfoRowItem key={row.label} {...row} />
 														))}
 													</VStack>
 
 													<VStack gap={2}>
 														<Heading level={3}>Social accounts</Heading>
 														{SOCIAL_ROWS.map((row) => (
-															<InfoRowItem key={row.label} {...row} hasDivider={false} />
+															<InfoRowItem key={row.label} {...row} />
 														))}
 													</VStack>
 
@@ -465,7 +453,6 @@ export default function SettingsDialog() {
 													onEdit={() => handleEdit("language")}
 													onCancel={handleCancel}
 													onSave={handleSave}
-													hasDivider={false}
 												>
 													<Selector
 														label="Language"
@@ -515,18 +502,8 @@ export default function SettingsDialog() {
 										<VStack gap={6}>
 											<VStack gap={4}>
 												<Heading level={3}>Payments</Heading>
-												<InfoRowItem
-													label="Payout crypt"
-													value="Visa ending in 4821"
-													action=""
-													hasDivider={false}
-												/>
-												<InfoRowItem
-													label="Past payouts"
-													value="No tributes yet"
-													action=""
-													hasDivider={false}
-												/>
+												<InfoRowItem label="Payout crypt" value="Visa ending in 4821" action="" />
+												<InfoRowItem label="Past payouts" value="No tributes yet" action="" />
 											</VStack>
 										</VStack>
 									)}
@@ -535,17 +512,11 @@ export default function SettingsDialog() {
 										<VStack gap={6}>
 											<VStack gap={4}>
 												<Heading level={3}>Taxes</Heading>
-												<InfoRowItem
-													label="Tax scrolls"
-													value="Not submitted"
-													action=""
-													hasDivider={false}
-												/>
+												<InfoRowItem label="Tax scrolls" value="Not submitted" action="" />
 												<InfoRowItem
 													label="Past scrolls"
 													value="Available after your first tribute"
 													action=""
-													hasDivider={false}
 												/>
 											</VStack>
 										</VStack>

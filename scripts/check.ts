@@ -1,7 +1,37 @@
 // Kit checks: Dracula palette purity plus WCAG contrast floors.
 // Run with `bun scripts/check.ts`.
 
-import * as lucideReact from "lucide-react";
+import {
+	AlertTriangle,
+	ArrowDown,
+	ArrowUp,
+	ArrowUpDown,
+	Calendar,
+	Check,
+	CheckCheck,
+	CheckCircle,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	ChevronsLeft,
+	ChevronsRight,
+	Clock,
+	Columns,
+	Copy,
+	ExternalLink,
+	EyeOff,
+	Filter,
+	Info,
+	Menu,
+	Mic,
+	MoreHorizontal,
+	Search,
+	Square,
+	Upload,
+	Wrench,
+	X,
+	XCircle,
+} from "lucide-react";
 import { isValidElement } from "react";
 import { draculaIconRegistry } from "../icons";
 
@@ -41,6 +71,44 @@ const fail = (msg: string) => {
 	failed = true;
 };
 
+// Single file cache: every gate reads from these maps, so each file on disk
+// is read once per run instead of once per gate that walks it.
+const fileCache = new Map<string, string>();
+const fileText = async (f: string): Promise<string> => {
+	const hit = fileCache.get(f);
+	if (hit !== undefined) return hit;
+	const src = await Bun.file(f).text();
+	fileCache.set(f, src);
+	return src;
+};
+
+// Newline-offset table: index i reports the 1-based line holding offset i,
+// via binary search — one scan per file instead of one slice+split per match.
+// Tables are cached per source STRING identity, so stripped and raw variants
+// of one file never share a table and no hashing pass runs per match.
+const tableFor = (() => {
+	const seen = new Map<string, number[]>();
+	return (src: string): number[] => {
+		let table = seen.get(src);
+		if (table) return table;
+		table = [0];
+		for (let i = 0; i < src.length; i++) if (src[i] === "\n") table.push(i + 1);
+		seen.set(src, table);
+		return table;
+	};
+})();
+const lineOf = (_f: string, src: string, i: number): number => {
+	const table = tableFor(src);
+	let lo = 0;
+	let hi = table.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if (table[mid] <= i) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+};
+
 // Palette purity: every official hex present in tokens.css, plus fonts and
 // fresh build outputs.
 const expected: Record<string, string> = {
@@ -58,8 +126,8 @@ const expected: Record<string, string> = {
 	yellow: "#F1FA8C",
 };
 
-const css = await Bun.file("tokens.css").text();
-const themeSrc = await Bun.file("astryx-theme.ts").text();
+const css = await fileText("tokens.css");
+const themeSrc = await fileText("astryx-theme.ts");
 for (const [name, hex] of Object.entries(expected)) {
 	if (!css.toLowerCase().includes(hex.toLowerCase())) fail(`missing ${name} ${hex} in tokens.css`);
 }
@@ -84,9 +152,12 @@ if (css.includes("url('/fonts/"))
 // below reasons about, deleted, and the gate certified its absence. A guard
 // that turns "I could not read the evidence" into "nothing to check" is the
 // worst shape an enforcement gate can take, because it reads as coverage.
-const built = await Bun.file("theme.css")
-	.text()
-	.catch(() => null);
+let built: string | null;
+try {
+	built = await fileText("theme.css");
+} catch {
+	built = null;
+}
 if (built === null) {
 	fail(
 		"theme.css is missing or unreadable — run `bun run theme:build`; the dark-only invariant and every other build-output check below are unverifiable without it",
@@ -297,7 +368,37 @@ if (css.replace(/\/\*[\s\S]*?\*\//g, "").includes("@layer"))
 // Every registered glyph must resolve to a real lucide-react export, so a
 // lucide rename (AlertTriangle, CheckCircle) fails here instead of rendering
 // a blank icon.
-const lucideExports: Array<unknown> = Object.values(lucideReact);
+const lucideExports: Array<unknown> = [
+	AlertTriangle,
+	ArrowDown,
+	ArrowUp,
+	ArrowUpDown,
+	Calendar,
+	Check,
+	CheckCheck,
+	CheckCircle,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	ChevronsLeft,
+	ChevronsRight,
+	Clock,
+	Columns,
+	Copy,
+	ExternalLink,
+	EyeOff,
+	Filter,
+	Info,
+	Menu,
+	Mic,
+	MoreHorizontal,
+	Search,
+	Square,
+	Upload,
+	Wrench,
+	X,
+	XCircle,
+];
 for (const [name, element] of Object.entries(draculaIconRegistry)) {
 	if (!isValidElement(element) || !lucideExports.includes(element.type)) {
 		fail(`icon ${name} is not a lucide-react export`);
@@ -698,6 +799,28 @@ for (const dir of ["templates", "demo", "shared"]) {
 		for await (const f of glob.scan(".")) if (f.endsWith(ext)) lintFiles.push(f);
 	}
 }
+// Preload the walk set up front: one concurrent pass warms the cache before
+// the per-gate loops below, so the first lint gate does not pay for every
+// file while the later ones hit the map.
+await Promise.all(lintFiles.map((f) => fileText(f)));
+await Promise.all(
+	[
+		"package.json",
+		"README.md",
+		"USAGE.md",
+		".agents/skills/astryx-dracula/SKILL.md",
+		"templates/product-tour.tsx",
+		"templates/centered-hero.tsx",
+		"shared/sparkline.tsx",
+		"shared/revenue-chart.tsx",
+		"shared/data-bar.tsx",
+		"shared/chart-legend.tsx",
+		"shared/chart-labels.tsx",
+		"shared/metric-delta.tsx",
+		"icons.tsx",
+		"icons.mjs",
+	].map((f) => fileText(f).catch(() => "")),
+);
 // Finds the `>` closing a JSX opening tag. Inside `{...}` expressions `>`
 // is a comparison or arrow token, never the tag end, so only a depth-0 `>`
 // counts. Quoted strings only matter at depth 0 (`a="a>b"`); inside braces
@@ -723,8 +846,8 @@ const findTagEnd = (src: string, start: number): number => {
 	return -1;
 };
 for (const f of lintFiles.sort()) {
-	const src = await Bun.file(f).text();
-	const line = (i: number) => src.slice(0, i).split("\n").length;
+	const src = await fileText(f);
+	const line = (i: number) => lineOf(f, src, i);
 	for (const m of src.matchAll(/variant=\{?["']section["']\}?/g)) {
 		fail(
 			`${f}:${line(m.index)} variant="section" paints the shell surface tier instead of body — use the default AppShell variant`,
@@ -927,7 +1050,7 @@ for (const f of lintFiles.sort()) {
 	for (const f of lintFiles.sort()) {
 		if (f.endsWith(".test.ts")) continue; // test suites are not templates
 		if (!f.startsWith("templates/")) continue;
-		const src = await Bun.file(f).text();
+		const src = await fileText(f);
 		const header = src.split("\n").find((l) => l.startsWith("//   "));
 		if (!header) {
 			fail(`${f} has no XLE header — every template carries one (//   …)`);
@@ -966,8 +1089,9 @@ for (const f of lintFiles.sort()) {
 		for (const m of src.matchAll(/from\s+"(?:\.\.\/shared\/|astryx-dracula\/shared\/)([^"]+)"/g)) {
 			const stem = `shared/${m[1].split("/").pop()}`;
 			for (const ext of [".tsx", ".ts"]) {
-				if (await Bun.file(stem + ext).exists()) {
-					collectImports(await Bun.file(stem + ext).text());
+				const key = stem + ext;
+				if (fileCache.get(key) !== undefined || (await Bun.file(key).exists())) {
+					collectImports(await fileText(key));
 					break;
 				}
 			}
@@ -1002,10 +1126,11 @@ for (const f of lintFiles.sort()) {
 // Everything else is strict, matching the tradeoff the other gates already
 // make: a false positive is cheap, a forgotten !important is not.
 for (const f of ["tokens.css", "astryx-theme.ts", ...lintFiles]) {
-	const src = (await Bun.file(f).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+	const raw = await fileText(f);
+	const src = raw.replace(/\/\*[\s\S]*?\*\//g, "");
 	for (const m of src.matchAll(/!important/g)) {
 		fail(
-			`${f}:${src.slice(0, m.index).split("\n").length} !important — unlayered outranks every core layer; fix the layer, not the priority`,
+			`${f}:${lineOf(f, raw, m.index)} !important — unlayered outranks every core layer; fix the layer, not the priority`,
 		);
 	}
 }
@@ -1059,10 +1184,11 @@ const stripComments = (src: string): string => {
 // and tokens.css included, not only template source. Banned outright, value and
 // all: the prop is `hasUnderline` in running prose, and nothing in navigation.
 for (const f of ["tokens.css", "astryx-theme.ts", ...lintFiles]) {
-	const code = stripComments(await Bun.file(f).text());
+	const raw = await fileText(f);
+	const code = stripComments(raw);
 	for (const m of code.matchAll(/text-?decoration/gi)) {
 		fail(
-			`${f}:${code.slice(0, m.index).split("\n").length} hand-rolled text-decoration — core's Link already carries it; pass hasUnderline in prose and nothing in navigation`,
+			`${f}:${lineOf(f, raw, m.index)} hand-rolled text-decoration — core's Link already carries it; pass hasUnderline in prose and nothing in navigation`,
 		);
 	}
 }
@@ -1171,17 +1297,17 @@ const reviewTier: string[] = [];
 const allowHits = new Set<string>();
 
 for (const f of lintFiles.sort()) {
-	const src = await Bun.file(f).text();
+	const src = await fileText(f);
 	const code = stripComments(src);
 	for (const m of code.matchAll(/<a(?=[\s>])/g)) {
 		fail(
-			`${f}:${code.slice(0, m.index).split("\n").length} raw <a> — use core's <Link>, which carries the Dracula link colour, the hasUnderline contract and the action-verb gate below; a raw anchor paints the browser default on the page and bypasses all three`,
+			`${f}:${lineOf(f, src, m.index)} raw <a> — use core's <Link>, which carries the Dracula link colour, the hasUnderline contract and the action-verb gate below; a raw anchor paints the browser default on the page and bypasses all three`,
 		);
 	}
 	for (const m of src.matchAll(/<Link(?=[\s>])/g)) {
 		const end = findTagEnd(src, m.index + "<Link".length);
 		if (end === -1) continue;
-		const at = `${f}:${src.slice(0, m.index).split("\n").length}`;
+		const at = `${f}:${lineOf(f, src, m.index)}`;
 		// Literal text only. A label behind {…} is unknown to a source walk, and
 		// guessing at it is how a gate starts failing on sites it cannot read.
 		const label = (src.slice(end + 1).match(/^\s*([^<{][^<]{0,60})/)?.[1] ?? "")
@@ -1240,7 +1366,7 @@ if (reviewTier.length) {
 // only against a number, never against a hunch.
 const DIVIDER_DENSITY_MAX = 6;
 for (const f of lintFiles.sort()) {
-	const n = [...(await Bun.file(f).text()).matchAll(/<Divider(?=[\s>/])/g)].length;
+	const n = [...(await fileText(f)).matchAll(/<Divider(?=[\s>/])/g)].length;
 	if (n > DIVIDER_DENSITY_MAX) {
 		fail(
 			`${f} has ${n} <Divider> (max ${DIVIDER_DENSITY_MAX}) — a divider is a section boundary, not a row background; a settings panel is a handful of groups, not a rule per row`,
@@ -1248,6 +1374,34 @@ for (const f of lintFiles.sort()) {
 	}
 }
 
+// 4. SETTINGS ROWS: ONE DEFAULT, ONE CHANNEL (plan 012 decision). Rows default
+// to dividerless (`hasDivider = false` in shared/settings-rows.tsx) — a
+// divider is a section boundary the caller marks with `hasDivider` at a real
+// group boundary, never a row background — and canonical panels omit the prop
+// rather than repeating `hasDivider={false}` on every row. The link/action
+// channel is `InfoRow.actionKind` + `InfoRow.href` (shared/settings-data.ts);
+// there is no row-level `href` beside it (the old `actionHref` stays gone).
+for (const f of lintFiles.sort()) {
+	const src = await fileText(f);
+	const code = stripComments(src);
+	for (const m of code.matchAll(/<(InfoRowItem|ExpandableRow)(?=[\s>])/g)) {
+		const end = findTagEnd(src, m.index + m[0].length);
+		if (end === -1) continue;
+		const tag = src.slice(m.index, end + 1);
+		const line = lineOf(f, src, m.index);
+		if (/\bhasDivider\s*=\s*\{false\}/.test(tag)) {
+			fail(
+				`${f}:${line} redundant hasDivider={false} on <${m[1]}> — rows default to dividerless (plan 012); omit the prop, pass hasDivider only at a real group boundary`,
+			);
+		}
+	}
+	for (const m of code.matchAll(/\bactionHref\s*=/g)) {
+		const line = lineOf(f, src, m.index);
+		fail(
+			`${f}:${line} actionHref is gone — state the kind in InfoRow.actionKind ('action' | 'destination') with InfoRow.href for the destination (plan 012)`,
+		);
+	}
+}
 // package.json `exports` must agree with what is actually in shared/, in BOTH
 // directions. The map is hand-maintained, so the two drift silently:
 //   - a deleted module leaves an entry pointing at a file that no longer
@@ -1265,7 +1419,7 @@ for (const f of lintFiles.sort()) {
 // entry per subpath. The wildcard compiled nowhere — 92 TS2307s on a green
 // tree. If npm ever documents self-reference wildcard support, retry then.
 {
-	const pkg = JSON.parse(await Bun.file("package.json").text());
+	const pkg = JSON.parse(await fileText("package.json"));
 	const declared = new Map<string, string>();
 	for (const [k, v] of Object.entries(pkg.exports ?? {}) as [string, string][]) {
 		if (k.startsWith("./shared/")) declared.set(k, v);
@@ -1303,10 +1457,10 @@ for (const f of lintFiles.sort()) {
 // Derived, not asserted by hand: this reads package.json and checks the
 // templates against it, so there is nothing to refresh at release time.
 {
-	const pkg = JSON.parse(await Bun.file("package.json").text());
+	const pkg = JSON.parse(await fileText("package.json"));
 	const v = String(pkg.version);
 	for (const f of ["templates/product-tour.tsx", "templates/centered-hero.tsx"]) {
-		const src = await Bun.file(f).text();
+		const src = await fileText(f);
 		const found = [...src.matchAll(/v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
 		if (found.length === 0) {
 			fail(`${f} carries no version badge — expected "v${v}"`);
@@ -1342,7 +1496,7 @@ for (const f of lintFiles.sort()) {
 	];
 	let checked = 0;
 	for (const [file, patterns] of claims) {
-		const src = await Bun.file(file).text();
+		const src = await fileText(file);
 		for (const re of patterns) {
 			for (const m of src.matchAll(re)) {
 				const claimed = Number(m[1]);
@@ -1374,10 +1528,11 @@ for (const f of lintFiles.sort()) {
 		...(await Array.fromAsync(new Bun.Glob("demo/*.ts").scan("."))),
 		...(await Array.fromAsync(new Bun.Glob("shared/*.tsx").scan("."))),
 	];
+	await Promise.all(sources.map((f) => fileText(f)));
 	let links = 0;
 	const dead: string[] = [];
 	for (const file of sources) {
-		const src = await Bun.file(file).text();
+		const src = await fileText(file);
 		for (const m of src.matchAll(/#\/templates\/([a-z0-9-]+)/g)) {
 			links++;
 			if (!ids.has(m[1])) dead.push(`${file} -> ${m[1]}`);
@@ -1417,14 +1572,62 @@ for (const f of lintFiles.sort()) {
 	// scene-hues / scene-tile / scene-castle / scene-frame are scene ART, not
 	// chart marks: see the comment above before adding one of them here.
 	for (const f of CHART_MODULES) {
-		const src = (await Bun.file(f).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+		const raw = await fileText(f);
+		const src = raw.replace(/\/\*[\s\S]*?\*\//g, "");
 		for (const m of src.matchAll(/var\(--dracula-[a-z-]+\)/g)) {
-			const line = src.slice(0, m.index).split("\n").length;
+			const line = lineOf(f, raw, m.index);
 			fail(
 				`${f}:${line} ${m[0]} on a chart mark — use a --color-data-* role token via shared/chart-hues (values are byte-identical; this is vocabulary, not appearance)`,
 			);
 		}
 	}
+}
+// Shelved families (plan 013): ANSI brights + Functional are reserved,
+// not for consumption. Spike 2026-11-11 found no qualifying consumer:
+// chart series 9+ has no caller (max live series is 6 via CHART_HUES;
+// white duplicates Foreground, black duplicates Comment, so two brights
+// fail distinctness before any rule even applies), and every Functional
+// candidate (borders, indicators, interactive edges) is already owned by
+// accent rings with no caller asking to yield. The only sanctioned
+// bright derivations predate this ruling and stay: categorical teal /
+// indigo (#A4FFFF / #D6ACFF) and the error-text lift (#FF7575, Bright
+// Red +5% toward Foreground). Those are hex pins behind --color-data-*
+// and --color-text-error, never a var(--dracula-ansi-bright-*) read, so
+// this gate bans the var() consumption shape, not the hexes (which
+// palette-purity already allows as spec values).
+//
+// Shelve list is empty: zero live var(--dracula-ansi-bright-*) /
+// var(--color-functional-*) / var(--dracula-functional-*) reads in
+// {templates,shared,demo} + astryx-theme.ts + tokens.css + icons
+// (verified 2026-11-11). Any hit below is therefore NEW consumption,
+// not grandfathered use — no hand-list of existing lines needed, and a
+// probe added-then-removed in the same commit trips this gate.
+{
+	const SHELVED_VAR =
+		/var\(\s*--(?:dracula-ansi-bright-|color-functional-|dracula-functional-)[a-z-]*\s*[,)]/g;
+	const SHELVED_FILES = [
+		...new Bun.Glob("{templates,shared,demo}/*.{ts,tsx}").scanSync("."),
+		"astryx-theme.ts",
+		"tokens.css",
+		"icons.tsx",
+		"icons.mjs",
+	];
+	let shelvedHits = 0;
+	for (const f of SHELVED_FILES) {
+		const file = Bun.file(f);
+		if (!(await file.exists())) continue;
+		const raw = await fileText(f);
+		const src = raw.replace(/\/\*[\s\S]*?\*\//g, "");
+		for (const m of src.matchAll(SHELVED_VAR)) {
+			const line = lineOf(f, raw, m.index);
+			shelvedHits++;
+			fail(
+				`${f}:${line} ${m[0].trim()} reads a shelved family (plan 013: ANSI brights + Functional are reserved, not for consumption) — the sanctioned bright derivations are categorical teal/indigo pins and the error-text lift, never a var() read; cite this plan's role map or leave the family shelved`,
+			);
+		}
+	}
+	if (shelvedHits === 0)
+		console.log("PASS shelved families: no new ANSI-bright / Functional consumption");
 }
 
 // A data-token fallback must equal the theme's own pin for that token.
@@ -1466,8 +1669,10 @@ for (const f of lintFiles.sort()) {
 	// spacing difference does not read as a mismatch.
 	const norm = (v: string) => v.replace(/\s+/g, " ").toUpperCase();
 	let checked = 0;
-	for (const entry of [...new Bun.Glob("{templates,shared,demo}/*.{ts,tsx}").scanSync(".")]) {
-		const src = await Bun.file(entry).text();
+	const dataEntries = [...new Bun.Glob("{templates,shared,demo}/*.{ts,tsx}").scanSync(".")];
+	await Promise.all(dataEntries.map((f) => fileText(f)));
+	for (const entry of dataEntries) {
+		const src = await fileText(entry);
 		for (const m of src.matchAll(
 			/var\(\s*(--color-data-[a-z0-9-]+)\s*,\s*((?:hsl\([^()]*\))|(?:#[0-9A-Fa-f]{3,8}))\s*\)/g,
 		)) {
@@ -1482,7 +1687,7 @@ for (const f of lintFiles.sort()) {
 			}
 			checked++;
 			if (norm(fallback) !== norm(pinned)) {
-				const line = src.slice(0, m.index).split("\n").length;
+				const line = lineOf(entry, src, m.index);
 				fail(
 					`${entry}:${line} ${name} fallback is ${fallback} but the theme pins ${pinned} — the fallback is a copy of the pin, and a copy that disagrees with the original paints the wrong colour the moment the token is missing`,
 				);
@@ -1506,8 +1711,8 @@ for (const f of lintFiles.sort()) {
 // IS the theme's declaration — and fails when the hand-maintained mirror
 // disagrees.
 {
-	const built = await Bun.file("theme.css").text();
-	const mirror = await Bun.file("tokens.css").text();
+	const syntaxBuilt = built === null ? "" : built;
+	const mirror = await fileText("tokens.css");
 	const readFamily = (src: string) => {
 		const map = new Map<string, string>();
 		for (const m of src.matchAll(/--color-syntax-[a-z-]+:\s*([^;]+);/g)) {
@@ -1516,7 +1721,7 @@ for (const f of lintFiles.sort()) {
 		}
 		return map;
 	};
-	const builtFamily = readFamily(built);
+	const builtFamily = readFamily(syntaxBuilt);
 	const mirrorFamily = readFamily(mirror);
 	if (!builtFamily.size) fail("theme.css declares no --color-syntax-* tokens to mirror");
 	let compared = 0;
@@ -1555,7 +1760,7 @@ for (const f of lintFiles.sort()) {
 // the two files share. Syntax is excluded because its own gate above compares
 // it, and a PASS printed twice reads as two different checks.
 if (built !== null) {
-	const mirror = await Bun.file("tokens.css").text();
+	const mirror = await fileText("tokens.css");
 	const props = new Map<string, string>();
 	for (const m of mirror.matchAll(/^\s+(--[a-z0-9-]+):\s*([^;]+);/gim))
 		props.set(m[1], m[2].trim().replace(/\s+/g, " ").toLowerCase());
@@ -1602,17 +1807,19 @@ if (built !== null) {
 // the value can REACH the element at all, which is the failure mode that
 // passes every other check, every build, and every code review.
 {
-	const built = await Bun.file("theme.css").text();
+	const displayBuilt = built === null ? "" : built;
 	const used = new Set<string>();
-	for (const entry of [...new Bun.Glob("{templates,shared}/*.tsx").scanSync(".")]) {
-		const src = await Bun.file(entry).text();
+	const displayEntries = [...new Bun.Glob("{templates,shared}/*.tsx").scanSync(".")];
+	await Promise.all(displayEntries.map((f) => fileText(f)));
+	for (const entry of displayEntries) {
+		const src = await fileText(entry);
 		for (const m of src.matchAll(/<(Heading|Text)\b[^>]*?type="(display-[0-9])"/g)) {
 			used.add(`${m[1]}|${m[2]}`);
 		}
 	}
 	for (const use of [...used].sort()) {
 		const [el, type] = use.split("|");
-		if (!built.includes(`.astryx-${el.toLowerCase()}[data-type="${type}"]`)) {
+		if (!displayBuilt.includes(`.astryx-${el.toLowerCase()}[data-type="${type}"]`)) {
 			fail(
 				`${type} is consumed on <${el}> in this repo but theme.css has no .astryx-${el.toLowerCase()}[data-type="${type}"] rule — the size is DECLARED but UNREACHABLE, so the component silently falls back to its default. Add the rule, or stop consuming the type.`,
 			);

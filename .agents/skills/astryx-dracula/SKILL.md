@@ -138,16 +138,20 @@ survived into this kit's templates, and the rule each one settled:
   form field. Upstream's rule is mechanical: `input` reads as a form field,
   `secondary` matches an adjacent secondary `Button`, `ghost` matches an
   adjacent ghost `Button`. **No template uses it today**, because no Selector
-  in this kit sits next to a secondary Button. The theme owns the parity
+  in this kit sits next to a secondary Button. Rechecked at core 0.7.13
+  (2026-11-11) — still none qualifies: the toolbar Selectors sit beside a
+  primary Button (kanban) or ghost controls (showcase), the rest are form
+  fields. The theme owns the parity
   anyway (the trigger's weight is pinned to `--font-weight-normal`, because
   core's default is `--font-weight-medium` and this kit ships only 400 and
   600), so the moment a site qualifies it already matches.
 
 And what this kit deliberately does NOT adopt, so nobody re-litigates it:
 `Timer` (live elapsed time would make the deterministic, clock-free fixtures
-tick), `Item` swipe actions (a verb reachable only by swipe is unreachable by
-keyboard and mouse), `Pagination variant="compact"` (no Pagination here), and
-`useTableRowExpansion panelVariant` (no row expansion here).
+tick — revisit at core 0.8), `Item` swipe actions (a verb reachable only by
+swipe is unreachable by keyboard and mouse — revisit at core 0.8), `Pagination
+variant="compact"` (no Pagination here — revisit at core 0.8), and
+`useTableRowExpansion panelVariant` (no row expansion here — revisit at core 0.8).
 
 ## Control semantics (binding when authoring or reviewing a template)
 
@@ -273,7 +277,7 @@ The page `h1` takes **one value per surface class**, and the classifier is a pro
 
 **Keep the two dense-panel exceptions apart, because only one is a defect.** `detail-page.tsx`'s ladder is complete (1 h1 / 3 h2 / 3 h3) and correctly sized. `settings-sidebar.tsx`'s has a **gap** (10 h1 / 0 h2 / 13 h3) and is mis-built — that is the one to fix. Folding them together as "the two dense-panel exceptions" would invite a future agent to "fix" the correct one.
 
-`--text-display-1-size` (42px) reaches **zero consumers** and `theme.css` ships no `.size-5xl` escape hatch, so 42px has no raw-size route. Whether to drop it or keep it GOV.UK-style for exceptional circumstances is **an open question, deliberately not answered here** — it is one decision ("is 42px reachable at all"), not two. `--text-display-3-size` (29px) is the KPI-numeral role and is never a heading.
+`--text-display-1-size` (42px) has two live consumers (`form-two-column.tsx:104` hero heading, `ide.tsx:127` tabular numeral) and `theme.css` ships no `.size-5xl` escape hatch. The tier is therefore reachable and gated by the display-type rule — the removal question is closed; do not relitigate it. `--text-display-3-size` (29px) is the KPI-numeral role and is never a heading.
 
 ## What `check.ts` actually gates — and what it does not
 
@@ -475,8 +479,10 @@ Overlays `--color-overlay` / `--color-overlay-hover` /
 10% categorical wash). State tints `--color-background-<blue|cyan|gray|green|orange|pink|purple|red|teal|yellow>`
 (10% washes) with matching `--color-border-<...>` (30%), `--color-icon-<...>`
 and `--color-text-<...>` accents. Spec fills `--color-functional-<red|orange|green|cyan|purple>`
-(the spec's UI Functional palette; shipped components consume the accent
-ring instead — never encode status in these). Tag accents
+(the spec's UI Functional palette; **SHELVED plan 013 — reserved, not for
+consumption**: shipped components consume the accent ring instead, and
+`scripts/check.ts` fails any new `var(--color-functional-*)` read — never
+encode status in these). Tag accents
 `--color-tag-<orange|pink|cyan|yellow|green|purple>`. The purple tag was
 **renamed from `blue`** — the token always held `#BD93F9`, byte-identical to
 `--color-accent` (spec Purple), and never held a blue. Dracula has no blue, so
@@ -499,10 +505,11 @@ Charts: `--color-data-categorical-<blue|orange|green|pink|cyan|red|teal|indigo>`
 `#D6ACFF`, brown reuses orange),
 ANSI bright row: `--dracula-ansi-bright-<black|red|green|yellow|blue|magenta|cyan|white>`
 in `tokens.css` only (`#FF6E6E`, `#69FF94`, `#FFFFA5`, `#D6ACFF`, `#FF92DF`,
-`#A4FFFF`, `#FFFFFF`, `#6272A4`). Spec values, documented, wired to no semantic
-token: reach for one when a base hue is too quiet, or when a chart series must
-stay distinct past the base eight. `--color-text-error` is AnsiBrightRed lifted
-5% toward Foreground, because Bright Red is 4.33:1 on a surface.
+`#A4FFFF`, `#FFFFFF`, `#6272A4`). **SHELVED plan 013 — reserved, not for
+consumption** (series 9+ has no caller; white duplicates Foreground, black
+duplicates Comment). Sanctioned derivations stay: categorical teal/indigo
+pins and `--color-text-error` (`#FF7575`) — hex pins, never a
+`var(--dracula-ansi-bright-*)` read, which `scripts/check.ts` fails.
 The spec publishes **four palettes** — Syntax, ANSI, UI, Functional — and
 `BRAND.md` names all four. Before calling a hex off-brand, check the spec: the
 UI Functional row (`#DE5735`, `#A39514`, `#089108`, `#0081D6`, `#815CD6`) looks

@@ -11,8 +11,7 @@ Live showcase: https://yuzu-octopus.github.io/astryx-dracula/
 ## Features
 
 - Dracula tokens pinned in `astryx-theme.ts` (`grep -c "pin(" astryx-theme.ts` pins) (the public props the prebuilt `theme.css` ships, `grep -c "^    --" theme.css`, plus 3 private `--_*-radius` aliases; `tokens.css` mirrors the theme's colour, spacing, radius, type and motion tokens as plain `:root` custom properties, unlayered so it beats core's layers, `grep -c "^\s*--" tokens.css` vars), dark-only. No gate asserts these counts — freshness is gated by `bun run theme:check` (theme outputs), `bun run icons:check` (`icons.mjs`) and `bun run entry:check` (Node ESM import); content is gated by `bun run audit` (palette, contrast, packaging, XLE, exports, semantics — see "What `check.ts` actually gates" in [the skill](.agents/skills/astryx-dracula/SKILL.md)).
-- The spec's four palettes (Syntax, ANSI, UI, Functional), with the ANSI bright row
-  available as `--dracula-ansi-bright-*` for emphasis and for a chart series past the base eight
+- The spec's four palettes (Syntax, ANSI, UI, Functional). The ANSI bright row (`--dracula-ansi-bright-*`) is shelved — reserved, not for consumption (plan 013); the sanctioned bright derivations are categorical teal/indigo and the error-text lift.
 - Syntax theme plus chart series and sequential ramps
 - Prebuilt CSS plus runtime theme injection, or runtime injection alone for prototyping
 - WCAG contrast gates enforced in CI via `bun run audit`

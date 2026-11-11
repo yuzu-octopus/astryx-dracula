@@ -81,16 +81,17 @@ body {
 	--dracula-bg-lighter: #424450;
 	--dracula-bg-dark: #21222c;
 	/* Spec UI Functional palette — interactive elements, borders, indicators.
-	   Not for editor or terminal use, and never a status channel. */
+	   Not for editor or terminal use, and never a status channel. SHELVED
+	   (plan 013): reserved, not for consumption — pinned but unread. */
 	--dracula-functional-red: #de5735;
 	--dracula-functional-orange: #a39514;
 	--dracula-functional-green: #089108;
 	--dracula-functional-cyan: #0081d6;
 	--dracula-functional-purple: #815cd6;
-	/* Spec ANSI bright row. A second, brighter step of the same eight hues,
-	   for emphasis where the base hue is too quiet, and for a chart series that
-	   must stay distinct past the base eight. Not wired to a semantic token:
-	   reach for one directly when you need it. BrightBlack is Comment. */
+	/* Spec ANSI bright row. SHELVED (plan 013): reserved, not for consumption —
+	   series 9+ has no caller, and white/black duplicate Foreground/Comment.
+	   Sanctioned derivations (categorical teal/indigo pins, #FF7575 error-text
+	   lift) are hex pins, never a var() read. BrightBlack is Comment. */
 	--dracula-ansi-bright-black: #6272a4;
 	--dracula-ansi-bright-red: #ff6e6e;
 	--dracula-ansi-bright-green: #69ff94;
@@ -171,7 +172,9 @@ body {
 	--text-supporting-size: var(--font-size-sm);
 	--text-supporting-weight: var(--font-weight-normal);
 	--text-supporting-leading: 1.6667;
-	--text-display-1-size: var(--font-size-5xl); /* open question, deliberately not answered: whether 42px is reachable at all — see SKILL.md. Do not consume without reading that section. */
+	--text-display-1-size: var(
+		--font-size-5xl
+	); /* decided: tier is live (hero heading + tabular numeral consumers) and gated by the display-type rule — see SKILL.md. */
 	--text-display-1-weight: var(--font-weight-normal);
 	--text-display-1-leading: 1.2381;
 	--text-display-2-size: var(--font-size-4xl);
@@ -260,9 +263,10 @@ body {
 	--color-on-success-muted: var(--dracula-green);
 	--color-on-warning-muted: var(--dracula-yellow);
 	--color-on-error-muted: #ff7575;
-	/* Token compatibility only: core and every shipped component ignore these,
-	   and they are never a status channel. Values are the spec's UI Functional
-	   palette, which is a real part of the specification. */
+	/* SHELVED (plan 013): reserved, not for consumption. Token compatibility
+	   only: core and every shipped component ignore these, and they are never
+	   a status channel. Values are the spec's UI Functional palette, which is
+	   a real part of the specification. */
 	--color-functional-red: #de5735;
 	--color-functional-orange: #a39514;
 	--color-functional-green: #089108;

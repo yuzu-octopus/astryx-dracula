@@ -56,6 +56,7 @@ export interface InfoRow {
 	 * renaming "View" cannot silently turn a destination back into an action.
 	 */
 	actionKind?: "action" | "destination";
+	// decided (plan 012): the one destination channel — `actionKind: 'destination'` reads this; no row-level `href` beside it.
 	/** Where a 'destination' action goes. Read only when actionKind is 'destination'. */
 	href?: string;
 	/**

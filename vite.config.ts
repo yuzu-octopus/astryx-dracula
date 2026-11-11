@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -33,41 +33,42 @@ const NOT_COMPONENTS = new Set([
 	"InteractiveRoleContext",
 	"SizeContext",
 ]);
-const componentCount = readdirSync(CORE_SRC, { withFileTypes: true }).filter(
-	(entry) => entry.isDirectory() && !NOT_COMPONENTS.has(entry.name),
-).length;
-
-// Glimpse-style minimal config: Astryx ships prebuilt CSS + runtime Theme
-// injection, so no StyleX plugin, no src alias, no optimizeDeps exclusion.
-// (The /facebook/astryx example-vite source-compile setup is only for
-// zero-runtime `astryx theme build` consumers; see USAGE.md.)
-export default defineConfig({
-	define: {
-		"import.meta.env.ASTRYX_COMPONENT_COUNT": JSON.stringify(String(componentCount)),
-	},
-	// Showcase serves under /astryx-dracula/ (Pages project site): public/
-	// ships at the root, so public/fonts/*.woff2 resolves to
-	// /astryx-dracula/fonts/*.woff2, matching the base-scoped @font-face URLs
-	// in tokens.css. Never add a fonts alias — the copy step is the wiring.
-	base: "/astryx-dracula/",
-	plugins: [
-		// Declare the layer order Astryx core expects (see the header of its
-		// reset.css): reset, then component styles in astryx-base (astryx.css),
-		// then theme overrides in astryx-theme (theme.css or runtime injection).
-		// Any layer left out of this statement gets appended after the declared
-		// ones, which would let core base styles beat the theme.
-		{
-			name: "astryx-css-layer-order",
-			transformIndexHtml() {
-				return [
-					{
-						tag: "style",
-						children: "@layer reset, astryx-base, astryx-theme;",
-						injectTo: "head-prepend",
-					},
-				];
-			},
+// Counted inside the async factory, not at module scope: config-module load
+// (help text, unrelated consumers, type-only reads) walks nothing. The readdir
+// runs only when Vite actually resolves the served config.
+export default defineConfig(async () => {
+	const entries = await readdir(CORE_SRC, { withFileTypes: true });
+	const componentCount = entries.filter(
+		(entry) => entry.isDirectory() && !NOT_COMPONENTS.has(entry.name),
+	).length;
+	return {
+		define: {
+			"import.meta.env.ASTRYX_COMPONENT_COUNT": JSON.stringify(String(componentCount)),
 		},
-		react(),
-	],
+		// Showcase serves under /astryx-dracula/ (Pages project site): public/
+		// ships at the root, so public/fonts/*.woff2 resolves to
+		// /astryx-dracula/fonts/*.woff2, matching the base-scoped @font-face URLs
+		// in tokens.css. Never add a fonts alias — the copy step is the wiring.
+		base: "/astryx-dracula/",
+		plugins: [
+			// Declare the layer order Astryx core expects (see the header of its
+			// reset.css): reset, then component styles in astryx-base (astryx.css),
+			// then theme overrides in astryx-theme (theme.css or runtime injection).
+			// Any layer left out of this statement gets appended after the declared
+			// ones, which would let core base styles beat the theme.
+			{
+				name: "astryx-css-layer-order",
+				transformIndexHtml() {
+					return [
+						{
+							tag: "style",
+							children: "@layer reset, astryx-base, astryx-theme;",
+							injectTo: "head-prepend",
+						},
+					];
+				},
+			},
+			react(),
+		],
+	};
 });

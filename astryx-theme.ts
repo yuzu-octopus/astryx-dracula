@@ -240,6 +240,9 @@ const tokens: Record<string, TokenValue> = {
 	// The spec's UI Functional palette: interactive elements, borders and
 	// indicators, explicitly "do not use in editor or terminal applications".
 	// Never a status channel — status resolves through the -muted roles.
+	// SHELVED (plan 013, 2026-11-11): reserved, not for consumption. No
+	// qualifying consumer — accent rings own every candidate — so these stay
+	// pinned but unread; scripts/check.ts fails any new var() read.
 	"--color-functional-red": pin("#DE5735"),
 	"--color-functional-orange": pin("#A39514"),
 	"--color-functional-green": pin("#089108"),
