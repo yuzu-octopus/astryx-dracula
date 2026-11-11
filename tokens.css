@@ -171,7 +171,7 @@ body {
 	--text-supporting-size: var(--font-size-sm);
 	--text-supporting-weight: var(--font-weight-normal);
 	--text-supporting-leading: 1.6667;
-	--text-display-1-size: var(--font-size-5xl);
+	--text-display-1-size: var(--font-size-5xl); /* open question, deliberately not answered: whether 42px is reachable at all — see SKILL.md. Do not consume without reading that section. */
 	--text-display-1-weight: var(--font-weight-normal);
 	--text-display-1-leading: 1.2381;
 	--text-display-2-size: var(--font-size-4xl);

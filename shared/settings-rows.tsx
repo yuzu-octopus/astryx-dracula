@@ -61,7 +61,7 @@ export function InfoRowItem({
 	variant = "secondary",
 	onAction,
 	style,
-	hasDivider = true,
+	hasDivider = true, // retained because: default true; canonical panels pass false explicitly — see AGENTS.md + references/semantics.md.
 }: InfoRow & {
 	style?: CSSProperties;
 	/** Draw a Divider after the row. True only at a group boundary. */

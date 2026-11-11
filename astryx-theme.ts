@@ -234,7 +234,7 @@ const tokens: Record<string, TokenValue> = {
 	"--color-on-error": pin("#21222C"),
 	"--color-on-info": pin("#21222C"),
 	// Chart neutral: Stone's gray reads fine on dark (BRAND.md deliberate).
-	"--color-data-neutral": pin("#8C939B"),
+	"--color-data-neutral": pin("#8C939B"), // open question, deliberately not answered: off-palette neutral kept over a gray-ramp step — see BRAND.md.
 	"--color-track": pin(DRA.comment),
 	"--color-skeleton": pin(DRA.comment),
 	// The spec's UI Functional palette: interactive elements, borders and

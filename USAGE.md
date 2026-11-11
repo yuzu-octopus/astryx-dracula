@@ -83,6 +83,8 @@ bunx @astryxdesign/cli template dashboard --package astryx-dracula ./src/pages/d
 
 View them all live at `/astryx-dracula/#/templates` on the showcase (agent index: [AGENTS.snippet.md](AGENTS.snippet.md)). Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons, stars), no chart libraries.
 
+Each template carries an XLE structure header naming what it renders. The gate is one-directional on purpose — a template may import a component it does not put in the header, but a header may not name a component the template does not import.
+
 ## Fonts
 
 Copy `fonts/` to your app's served static dir (Vite: `public/fonts/`).

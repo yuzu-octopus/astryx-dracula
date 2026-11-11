@@ -54,7 +54,7 @@ theme.css         prebuilt output of bun run theme:build
 tokens.css        plain-CSS :root mirror for any stack
 icons.tsx         Lucide icon registry (runtime `lucide-react` dependency)
 fonts/            JetBrains Mono woff2 files
-templates/        48 themed pages (`ls templates/*.tsx | wc -l`), each with an XLE structure header
+templates/        48 themed pages (`ls templates/*.tsx | wc -l`), each with an XLE structure header naming what it renders — imports beyond the header are fine
 shared/           reusable modules templates compose (26 — `ls shared/ | wc -l`)
 scripts/check.ts  palette, contrast, packaging, and XLE-header gates
 demo/             showcase source, deployed to GitHub Pages

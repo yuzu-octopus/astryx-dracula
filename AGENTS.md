@@ -3,7 +3,7 @@
 Project-specific guidance for AI coding agents.
 
 <!-- ASTRYX:START -->
-Astryx v0.7.10 · 174 components
+Astryx v0.7.13 · 174 components
 CLI: run every command as `bunx astryx <cmd>` (shown below as `astryx ...`).
 
 SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
@@ -86,8 +86,7 @@ each one is recorded here.
   `shared/settings-rows.tsx` over content from `shared/settings-data.ts`. The row bodies were
   byte-identical when they were forked, so a divider or a `Link`→`Button` fix made inside one
   template is invisible to the other — which is why an earlier pass could not clear the clutter
-  from either template. The rows' own `href` prop survives as accepted-but-unread — a callsite
-  compatibility shim, and a different thing from `InfoRow.href` on the data side — while
+  from either template. `href` is a typed field on `InfoRow`, read only when `actionKind` is `'destination'` — while
   `hasDivider` defaults to `true`.
 - **A row's action kind is declared on the data, not recovered at the callsite.** `InfoRow` carries
   `actionKind: 'action' | 'destination'` — one mechanism, stating the fact where the row is written,
@@ -105,7 +104,9 @@ The XLE header is **gated**, and the notation is **written down**. CLI 0.7.0 rem
 `astryx layout check`, so the headers became prose nobody could check and an audit of the 45-template set then shipping (v0.7.0 era) found drift in
 all 45 of them. Two things came out of it: `.agents/skills/astryx-dracula/references/xle.md` now
 carries the node vocabulary (the one that had been implicit until that audit), and
-`scripts/check.ts` fails when a header names a component the template does not import. Read the
+`scripts/check.ts` fails when a header names a component the template does not import. The gate is
+one-directional on purpose — a template may import a component it does not put in the header, but a
+header may not name a component the template does not import. Read the
 vocabulary before writing a header, and update the header with the file — never the header alone.
 
 `templates/<id>.template.mjs` is **metadata, not structure**: it carries the page's `type`, `name`,
@@ -115,14 +116,14 @@ header, and only there.
 
 On the "174 components" line in the generated block above: that is the number of
 **exported component names** the CLI enumerates, not the number of component
-directories. The package has **120** top-level directories under `src` —
+directories. The package has **122** top-level directories under `src` —
 `find node_modules/@astryxdesign/core/src -maxdepth 1 -type d | tail -n +2 | wc -l` —
-of which **14** are infrastructure that holds no component (`hooks`, `i18n`,
+of which **16** are infrastructure that holds no component (`hooks`, `i18n`,
 `internal`, `keyboard`, `motion`, `animator`, `gestures`, `privateAttributes`,
 `theme`, `utils`, `dragToSnapPoints`, `SnapPaging`, `InteractiveRoleContext`,
-`SizeContext`), leaving **106** component directories. The gap to 174 is compound
-parts the CLI lists individually (`AvatarGroup`, `AvatarStatusDot`,
-`ChatMessageBubble`, `CommandPaletteItem`, `DialogHeader`, `ToggleButtonGroup`, …),
+`SizeContext`, `reorderable`, `virtualization` — the last two are hooks, not
+components: `createReorderable` and `useTableRowsVirtualization`), leaving **106**
+component directories. The gap to 174 is compound
 so the generated line is correct in its own terms and is not edited — but do not
 read it as a component count. Say which of the two you mean, and name the command.
 
