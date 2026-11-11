@@ -1,0 +1,96 @@
+// Locale STATE + SECTION shared by the settings sidebar and dialog templates.
+//
+// WHY a separate file: both templates render the same currency/timezone rows
+// with the same defaults and lookups, and shared/settings-rows.tsx is already
+// at its size limit (see the note above InfoTile in
+// templates/settings-dialog.tsx), so the machine lives here, not there. Data
+// stays in shared/settings-data.ts — only state + presentation move, never
+// the option lists.
+
+import { Selector } from "@astryxdesign/core/Selector";
+import { CURRENCIES, TIMEZONES } from "astryx-dracula/shared/settings-data";
+import { ExpandableRow } from "astryx-dracula/shared/settings-rows";
+import { type CSSProperties, useState } from "react";
+
+// The three locale atoms both templates pinned independently (en-CA/CAD/ET).
+// One hook so a default or fallback change lands once, not twice.
+export interface LocaleSettings {
+	language: string;
+	setLanguage: (value: string) => void;
+	currency: string;
+	setCurrency: (value: string) => void;
+	timezone: string;
+	setTimezone: (value: string) => void;
+}
+
+export function useLocaleSettings(): LocaleSettings {
+	const [language, setLanguage] = useState("en-CA");
+	const [currency, setCurrency] = useState("CAD");
+	const [timezone, setTimezone] = useState("ET");
+	return { language, setLanguage, currency, setCurrency, timezone, setTimezone };
+}
+
+// Currency + timezone rows. The templates differ only in expand/collapse
+// wiring (inline setExpandedRow vs handleEdit/handleCancel/handleSave) and row
+// padding (the sidebar pads its rows, the dialog does not), so both arrive as
+// props. hasDivider stays explicitly false at both call sites — plan 012 owns
+// the default, not this extraction.
+export function LocaleSection({
+	locale,
+	expandedRow,
+	onEdit,
+	onCancel,
+	onSave,
+	style,
+}: {
+	locale: LocaleSettings;
+	expandedRow: string | null;
+	onEdit: (row: string) => void;
+	onCancel: () => void;
+	onSave: () => void;
+	style?: CSSProperties;
+}) {
+	const { currency, setCurrency, timezone, setTimezone } = locale;
+	return (
+		<>
+			<ExpandableRow
+				label="Preferred currency"
+				value={CURRENCIES.find((c) => c.value === currency)?.label ?? currency}
+				isExpanded={expandedRow === "currency"}
+				onEdit={() => onEdit("currency")}
+				onCancel={onCancel}
+				onSave={onSave}
+				hasDivider={false}
+				style={style}
+			>
+				<Selector
+					label="Currency"
+					isLabelHidden
+					size="lg"
+					value={currency}
+					onChange={setCurrency}
+					options={CURRENCIES}
+				/>
+			</ExpandableRow>
+			<ExpandableRow
+				label="Time zone"
+				value={TIMEZONES.find((t) => t.value === timezone)?.label ?? timezone}
+				isExpanded={expandedRow === "timezone"}
+				onEdit={() => onEdit("timezone")}
+				onCancel={onCancel}
+				onSave={onSave}
+				hasDivider={false}
+				style={style}
+			>
+				<Selector
+					label="Time zone"
+					isLabelHidden
+					size="lg"
+					value={timezone}
+					onChange={setTimezone}
+					options={TIMEZONES}
+				/>
+			</ExpandableRow>
+		</>
+	);
+}

@@ -10,7 +10,7 @@ Live showcase: https://yuzu-octopus.github.io/astryx-dracula/
 
 ## Features
 
-- Dracula tokens pinned in `astryx-theme.ts` (`grep -c "pin(" astryx-theme.ts` pins) (the public props the prebuilt `theme.css` ships, `grep -c "^    --" theme.css`, plus 3 private `--_*-radius` aliases; `tokens.css` mirrors the theme's colour, spacing, radius, type and motion tokens as plain `:root` custom properties, unlayered so it beats core's layers, `grep -c "^\s*--" tokens.css` vars), dark-only. No gate asserts these counts — `bun run theme:check` asserts freshness, `bun run audit` asserts palette purity and contrast.
+- Dracula tokens pinned in `astryx-theme.ts` (`grep -c "pin(" astryx-theme.ts` pins) (the public props the prebuilt `theme.css` ships, `grep -c "^    --" theme.css`, plus 3 private `--_*-radius` aliases; `tokens.css` mirrors the theme's colour, spacing, radius, type and motion tokens as plain `:root` custom properties, unlayered so it beats core's layers, `grep -c "^\s*--" tokens.css` vars), dark-only. No gate asserts these counts — freshness is gated by `bun run theme:check` (theme outputs), `bun run icons:check` (`icons.mjs`) and `bun run entry:check` (Node ESM import); content is gated by `bun run audit` (palette, contrast, packaging, XLE, exports, semantics — see "What `check.ts` actually gates" in [the skill](.agents/skills/astryx-dracula/SKILL.md)).
 - The spec's four palettes (Syntax, ANSI, UI, Functional), with the ANSI bright row
   available as `--dracula-ansi-bright-*` for emphasis and for a chart series past the base eight
 - Syntax theme plus chart series and sequential ramps
@@ -29,15 +29,15 @@ bun add astryx-dracula
 ## Usage
 
 ```tsx
-import '@astryxdesign/core/reset.css';
-import '@astryxdesign/core/astryx.css';
-import 'astryx-dracula/tokens.css';
-import 'astryx-dracula/theme.css';
-import { Theme } from '@astryxdesign/core/theme';
-import { astryxDraculaTheme } from 'astryx-dracula';
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "astryx-dracula/tokens.css";
+import "astryx-dracula/theme.css";
+import { Theme } from "@astryxdesign/core/theme";
+import { astryxDraculaTheme } from "astryx-dracula";
 
 <Theme theme={astryxDraculaTheme} mode="dark">
-  <App />
+	<App />
 </Theme>;
 ```
 
@@ -62,17 +62,21 @@ demo/             showcase source, deployed to GitHub Pages
 
 ## Scripts
 
-| Command              | Purpose                                    |
-| -------------------- | ------------------------------------------ |
-| `bun run audit`      | Palette, contrast, packaging and XLE gates   |
-| `bun run theme:build`| Rebuild `theme.css` from the source        |
-| `bun run theme:check`| Fail if committed theme outputs are stale  |
-| `bun run build`      | Typecheck plus showcase build              |
-| `bun run fmt`        | Format the source (`bun fmt`; style in `bunfig.toml`) |
-| `bun run fmt:check`  | Fail if the source is not formatted        |
-| `bun run lint`       | `biome check`: lint plus import order. Formatting is `bun fmt` (Biome's formatter is off) |
-| `bun audit`          | Bun's builtin vulnerability scan — not this repo's `audit` script |
-| `bunx react-doctor@latest` | Component health scan (currently 100/100) |
+| Command                    | Purpose                                                                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run audit`            | Palette, contrast, packaging, XLE, exports and semantics gates (detail: "What `check.ts` actually gates" in [the skill](.agents/skills/astryx-dracula/SKILL.md)) |
+| `bun run theme:build`      | Rebuild `theme.css` from the source                                                                                                                              |
+| `bun run theme:check`      | Fail if committed theme outputs are stale                                                                                                                        |
+| `bun run icons:build`      | Rebuild `icons.mjs` from `icons.tsx`                                                                                                                             |
+| `bun run icons:check`      | Fail if the committed `icons.mjs` is stale                                                                                                                       |
+| `bun run entry:check`      | Fail if `astryx-dracula.js` is not importable by plain Node ESM                                                                                                  |
+| `bun run fonts:sync`       | Copy `fonts/*.woff2` into `public/fonts/` (runs first inside `audit`)                                                                                            |
+| `bun run build`            | Typecheck plus showcase build                                                                                                                                    |
+| `bun run fmt`              | Format the source (`bun fmt`; style in `bunfig.toml`)                                                                                                            |
+| `bun run fmt:check`        | Fail if the source is not formatted                                                                                                                              |
+| `bun run lint`             | `biome check`: lint plus import order. Formatting is `bun fmt` (Biome's formatter is off)                                                                        |
+| `bun audit`                | Bun's builtin vulnerability scan — not this repo's `audit` script                                                                                                |
+| `bunx react-doctor@latest` | Component health scan (currently 100/100)                                                                                                                        |
 
 `bun audit` is a bun builtin and `bun run audit` is the kit gate. Bun's own
 command runs first, so the two never collide, but a bare `bun audit` checks

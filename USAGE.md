@@ -17,15 +17,15 @@ Or clone `https://github.com/yuzu-octopus/astryx-dracula.git` and copy
 Prebuilt CSS plus runtime theme injection (the CSS carries the paint, the `<Theme>` object carries the tokens). Built with `bun run theme:build` from `astryx-theme.ts`.
 
 ```tsx
-import '@astryxdesign/core/reset.css';
-import '@astryxdesign/core/astryx.css';
-import 'astryx-dracula/tokens.css';
-import 'astryx-dracula/theme.css';
-import { Theme } from '@astryxdesign/core/theme';
-import { astryxDraculaTheme } from 'astryx-dracula';
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "astryx-dracula/tokens.css";
+import "astryx-dracula/theme.css";
+import { Theme } from "@astryxdesign/core/theme";
+import { astryxDraculaTheme } from "astryx-dracula";
 
 <Theme theme={astryxDraculaTheme} mode="dark">
-  <App />
+	<App />
 </Theme>;
 ```
 
@@ -39,26 +39,26 @@ bun run theme:check   # fails if committed outputs are stale
 ## Runtime injection (prototyping)
 
 ```tsx
-import { Theme } from '@astryxdesign/core/theme';
-import { astryxDraculaTheme } from '../astryx-theme';
+import { Theme } from "@astryxdesign/core/theme";
+import { astryxDraculaTheme } from "../astryx-theme";
 
 <Theme theme={astryxDraculaTheme} mode="dark">
-  <App />
+	<App />
 </Theme>;
 ```
 
 Entry setup (once, in `demo/main.tsx` style):
 
 ```tsx
-import '@astryxdesign/core/reset.css';
-import '@astryxdesign/core/astryx.css';
-import '../tokens.css';
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "../tokens.css";
 ```
 
 ## Plain CSS (any stack)
 
 ```css
-@import 'astryx-dracula/tokens.css';
+@import "astryx-dracula/tokens.css";
 ```
 
 Then use `var(--color-primary)`, `var(--dracula-purple)`, `var(--space-gap)`.
@@ -80,6 +80,7 @@ as an Astryx integration pack (`astryx.integration.mjs`). List this package in y
 ```bash
 bunx @astryxdesign/cli template dashboard --package astryx-dracula ./src/pages/dashboard.tsx
 ```
+
 View them all live at `/astryx-dracula/#/templates` on the showcase (agent index: [AGENTS.snippet.md](AGENTS.snippet.md)). Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons, stars), no chart libraries.
 
 ## Fonts
@@ -129,11 +130,11 @@ This kit used to carry local patches for three core defects, under `patches/` an
 `patchedDependencies`. **All three were fixed upstream in `@astryxdesign/core@0.7.2`**, so the
 patch directory and the `patchedDependencies` entry are gone. Nothing to carry downstream any more.
 
-| Defect (core 0.6.3) | Status in 0.7.2 |
-|---|---|
+| Defect (core 0.6.3)                                                                                                                                                           | Status in 0.7.2                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `ChatToolCalls` discarded its `label` prop — the prop was destructured to `_customLabel` and never read, so the expanded group header always rendered `"{count} tool calls"`. | Fixed. The prop is destructured to `customLabel` and the header renders `customLabel ?? t('@astryx.chatToolCalls.groupLabel', …)`. |
-| `ToggleButton` dropped `className` — destructured to `_className` and discarded, so it never reached the DOM. | Fixed. `className` is now merged into the inner `Button` via `mergeProps(themeProps(…), className)`. |
-| `ChatToolCalls` `defaultIsExpanded` JSDoc claimed "true for ≤3 calls, false for >3" while the implementation was an unconditional `?? false`. | Fixed. The doc comment now reads `@default false`, which matches the code. |
+| `ToggleButton` dropped `className` — destructured to `_className` and discarded, so it never reached the DOM.                                                                 | Fixed. `className` is now merged into the inner `Button` via `mergeProps(themeProps(…), className)`.                               |
+| `ChatToolCalls` `defaultIsExpanded` JSDoc claimed "true for ≤3 calls, false for >3" while the implementation was an unconditional `?? false`.                                 | Fixed. The doc comment now reads `@default false`, which matches the code.                                                         |
 
 Because these were the only defects we ever patched, this repository now installs a stock
 `@astryxdesign/core` with no `patchedDependencies` at all.
@@ -160,10 +161,10 @@ Because these were the only defects we ever patched, this repository now install
 Before tagging a release:
 
 1. Pin versions: `@astryxdesign/core` / `@astryxdesign/cli` in `package.json` match the showcase and CI.
-2. Nothing to refresh by hand: the version badges in `templates/product-tour.tsx` + `templates/centered-hero.tsx` (rendered text *and* XLE header) are gated against `package.json` by `bun run audit`, so bump the version and the audit tells you if you missed one.
-3. Rebuild and gate: `bun run theme:build`, then `bun run theme:check`, then `bun run audit`, then `bunx react-doctor@latest` (must stay 100/100).
+2. Nothing to refresh by hand: the version badges in `templates/product-tour.tsx` + `templates/centered-hero.tsx` (rendered text _and_ XLE header) are gated against `package.json` by `bun run audit`, so bump the version and the audit tells you if you missed one.
+3. Rebuild and gate — the literal `prepublishOnly` sequence, in order: `bun audit` (Bun's builtin vulnerability scan), then `bun run theme:check`, then `bun run icons:check`, then `bun run entry:check`, then `bun run audit` (the kit gate — palette, contrast, packaging, XLE, exports, semantics; the name collision is explained in `README.md` under Scripts), then `bun check`, then `bun run fmt:check`, then `bun run lint`, then `bun run test`, then `bunx react-doctor@latest --score` (must stay 100/100). Running this pair at step-3 time and again at publish time repeats the `bun audit` builtin plus the kit gate — accepted waste, so a tree that passes step 3 always passes publish.
 4. Counts in the docs are cited with the command that produces them, so there is nothing to refresh by hand. If you find a bare numeral, replace it with its command.
-5. `npm publish` runs the same four gates itself via `prepublishOnly`, so a tree that fails cannot reach the registry. There is no publish workflow in CI — publishing is deliberately a human step.
+5. `npm publish` re-runs step 3 via `prepublishOnly`, so a tree that fails cannot reach the registry. There is no publish workflow in CI — publishing is deliberately a human step.
 
 ### The toolchain
 
@@ -182,5 +183,5 @@ One tool per job, so nothing formats the same bytes twice:
   `theme:check` and `icons:check`. A formatter that touches them breaks the freshness gate, so
   they are listed in `.gitignore` (they stay tracked, and npm's `files` array still ships them).
 - **`bun build` needs `NODE_ENV=production`.** Bun 1.4.4 defaults the bundler to the
-  *development* JSX runtime, so an unbundled build emitted `jsxDEV` and would have shipped
+  _development_ JSX runtime, so an unbundled build emitted `jsxDEV` and would have shipped
   React's dev build inside the package. `icons:build` sets it.

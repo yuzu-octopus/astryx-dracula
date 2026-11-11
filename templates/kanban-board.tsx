@@ -448,6 +448,7 @@ export default function KanbanBoard() {
 	const columnRefCbs = useRef(new Map<ColumnId, (el: HTMLDivElement | null) => void>());
 	const cardRefCbs = useRef(new Map<string, (el: HTMLDivElement | null) => void>());
 	const teardownRef = useRef<(() => void) | null>(null);
+	const focusRafRef = useRef<number | null>(null);
 
 	// One helper for both registries: stable per-key ref callbacks so
 	// registering an element never churns across renders.
@@ -483,7 +484,13 @@ export default function KanbanBoard() {
 			setAnnouncement(`Moved ${moved.title} to ${column.title}`);
 		}
 		if (hadFocus) {
-			requestAnimationFrame(() => cardEls.current.get(id)?.focus());
+			if (focusRafRef.current !== null) {
+				cancelAnimationFrame(focusRafRef.current);
+			}
+			focusRafRef.current = requestAnimationFrame(() => {
+				focusRafRef.current = null;
+				cardEls.current.get(id)?.focus();
+			});
 		}
 	};
 
@@ -595,15 +602,25 @@ export default function KanbanBoard() {
 			setDrag(null);
 		};
 
+		// Probe A (FIXED): pointercancel without a pointerup used to leave the
+		// ghost slot, userSelect=none, and the window listeners behind. Cancel
+		// takes the no-commit path through the same teardown as pointerup.
+		const onCancel = () => {
+			teardownRef.current?.();
+			setDrag(null);
+		};
+
 		const teardown = () => {
 			window.removeEventListener("pointermove", onMove);
 			window.removeEventListener("pointerup", onUp);
+			window.removeEventListener("pointercancel", onCancel);
 			teardownRef.current = null;
 		};
 		teardownRef.current = teardown;
 
 		window.addEventListener("pointermove", onMove);
 		window.addEventListener("pointerup", onUp);
+		window.addEventListener("pointercancel", onCancel);
 	};
 
 	const draggedItem = drag ? items.find((it) => it.id === drag.id) : undefined;
@@ -621,8 +638,18 @@ export default function KanbanBoard() {
 		};
 	}, [isDragging]);
 
-	useEffect(() => () => teardownRef.current?.(), []);
-
+	// Probe A (FIXED): the keyboard-move focus restore runs on a rAF that
+	// outlives the board without this — cancel it alongside the drag teardown.
+	useEffect(
+		() => () => {
+			teardownRef.current?.();
+			if (focusRafRef.current !== null) {
+				cancelAnimationFrame(focusRafRef.current);
+				focusRafRef.current = null;
+			}
+		},
+		[],
+	);
 	// Card nodes for a column, or null when the column should show its empty
 	// state. A dashed ghost box marks the landing slot during a drag.
 	const renderColumnCards = (colId: ColumnId): ReactNode => {

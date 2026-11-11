@@ -118,3 +118,47 @@ describe("grouping buckets", () => {
 		expect(getGroupLabel("assignee", "Mia")).toBe("Mia");
 	});
 });
+
+// Probe B verdict (FIXED): the effect replaced expanded groups with every
+// live group key, so each filter keystroke snapped deliberate collapses
+// open. mergeExpanded mirrors the component: prior expanded keys survive,
+// brand-new keys default open, vanished keys drop, and a seen set keeps a
+// deliberate collapse-all from reopening new groups.
+function mergeExpanded(prev: Set<string>, seen: Set<string>, keys: Iterable<string>): Set<string> {
+	const next = new Set<string>();
+	// Deliberate-collapse-all: prev empty but seen non-empty — new keys stay shut.
+	const collapseAll = prev.size === 0 && seen.size > 0;
+	for (const key of keys) {
+		if (prev.has(key) || (!seen.has(key) && !collapseAll)) {
+			next.add(key);
+		}
+	}
+	return next;
+}
+
+describe("grouping expanded merge", () => {
+	test("collapse survives a filter regroup over the same keys", () => {
+		const prev = new Set(["done", "todo"]);
+		const seen = new Set(["done", "todo"]);
+		expect([...mergeExpanded(prev, seen, ["done", "todo"])]).toEqual(["done", "todo"]);
+		const collapsed = new Set(["done"]);
+		expect([...mergeExpanded(collapsed, seen, ["done", "todo"])]).toEqual(["done"]);
+	});
+
+	test("brand-new groups default open; vanished groups drop", () => {
+		const prev = new Set(["done", "todo"]);
+		const seen = new Set(["done", "todo"]);
+		expect([...mergeExpanded(prev, seen, ["done", "todo", "backlog"])]).toEqual([
+			"done",
+			"todo",
+			"backlog",
+		]);
+		expect([...mergeExpanded(prev, seen, ["done"])]).toEqual(["done"]);
+	});
+
+	test("collapse-all stays collapsed when a new group appears", () => {
+		const prev = new Set<string>();
+		const seen = new Set(["done", "todo"]);
+		expect([...mergeExpanded(prev, seen, ["done", "todo", "backlog"])]).toEqual([]);
+	});
+});

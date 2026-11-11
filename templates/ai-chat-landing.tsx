@@ -39,7 +39,7 @@ import {
 	Sparkles,
 	SquarePen,
 } from "lucide-react";
-import { type CSSProperties, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 // Fill the content area so the greeting and composer stay vertically centered.
 // `height`, not `minHeight`. A percentage min-height resolves against the
@@ -234,6 +234,14 @@ function makeTrigger<TAux>({
 		searchSource: createStaticSource(items),
 		...(hasMultiWordQuery ? { hasMultiWordQuery } : {}),
 		...(emptySearchText ? { emptySearchText } : {}),
+		// Probe D trigger sub-probe (NEGATIVE): the crossing the audit feared
+		// — a mention item rendered through the command trigger or vice versa
+		// — cannot typecheck. Each trigger's TAux binds at its own
+		// makeTrigger call (mention: { role }, command: { description }), so a
+		// crossed auxiliaryData fails the SearchableItem<TAux>[] parameter, not
+		// a runtime branch. The two `as` casts below are sound by
+		// construction: core promises renderItem/onSelect a plain
+		// SearchableItem, and TAux is the only type these items were built with.
 		renderItem: (item) => (
 			<TypeaheadItem
 				item={item}
@@ -333,8 +341,20 @@ export default function AiChatLanding() {
 	const [isModeMenuOpen, setIsModeMenuOpen] = useState(false);
 	const composerInputRef = useRef<ChatComposerInputHandle>(null);
 	const shouldFocusComposerRef = useRef(false);
+	// Probe D (FIXED): the 50ms refocus timer below had no handle — unmount
+	// within the window left it dangling, and a user who moved focus
+	// elsewhere got yanked back. The handle is cleared on unmount and the
+	// fire only refocuses while this page still expects it.
+	const composerFocusTimerRef = useRef<number | null>(null);
 	// Dictation mic stays: the composer still renders ChatDictationButton below.
 	const dictation = useChatDictation({ inputRef: composerInputRef });
+	useEffect(
+		() => () => {
+			clearTimeout(composerFocusTimerRef.current ?? undefined);
+			composerFocusTimerRef.current = null;
+		},
+		[],
+	);
 
 	const activeMode = MODE_OPTIONS.find((m) => m.key === mode) ?? MODE_OPTIONS[0];
 	const suggestions = category ? CATEGORY_SUGGESTIONS[category] : null;
@@ -458,7 +478,13 @@ export default function AiChatLanding() {
 											// Restore focus to the composer after inserting a mode token.
 											if (!isOpen && shouldFocusComposerRef.current) {
 												shouldFocusComposerRef.current = false;
-												setTimeout(() => composerInputRef.current?.focus(), 50);
+												clearTimeout(composerFocusTimerRef.current ?? undefined);
+												composerFocusTimerRef.current = window.setTimeout(() => {
+													composerFocusTimerRef.current = null;
+													if (document.activeElement === document.body) {
+														composerInputRef.current?.focus();
+													}
+												}, 50);
 											}
 										}}
 										items={MODE_OPTIONS.flatMap((opt) => {

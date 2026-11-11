@@ -35,7 +35,6 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import type { InfoRow } from "astryx-dracula/shared/settings-data";
 import {
 	actionNoWrap,
-	CURRENCIES,
 	DEVICE_ROWS,
 	INFO_TILES,
 	iconBox,
@@ -44,8 +43,8 @@ import {
 	NAV_ITEMS,
 	SOCIAL_ROWS,
 	sideNavHeading,
-	TIMEZONES,
 } from "astryx-dracula/shared/settings-data";
+import { LocaleSection, useLocaleSettings } from "astryx-dracula/shared/settings-locale";
 import { ExpandableRow, InfoRowItem } from "astryx-dracula/shared/settings-rows";
 import { ArrowLeft, ChevronRight, Lock, Monitor, ShieldCheck, Wrench } from "lucide-react";
 import { type CSSProperties, useState } from "react";
@@ -114,9 +113,8 @@ export default function SettingsSidebar() {
 	const [workTrips, setWorkTrips] = useState(false);
 
 	const [expandedRow, setExpandedRow] = useState<string | null>(null);
-	const [language, setLanguage] = useState("en-CA");
-	const [currency, setCurrency] = useState("CAD");
-	const [timezone, setTimezone] = useState("ET");
+	const locale = useLocaleSettings();
+	const { language, setLanguage } = locale;
 
 	const [legalName, setLegalName] = useState("Vlad Dracul");
 	const [preferredName, setPreferredName] = useState("");
@@ -386,44 +384,14 @@ export default function SettingsSidebar() {
 												options={LANGUAGES}
 											/>
 										</ExpandableRow>
-										<ExpandableRow
-											label="Preferred currency"
-											value={CURRENCIES.find((c) => c.value === currency)?.label ?? currency}
-											isExpanded={expandedRow === "currency"}
-											onEdit={() => setExpandedRow("currency")}
+										<LocaleSection
+											locale={locale}
+											expandedRow={expandedRow}
+											onEdit={setExpandedRow}
 											onCancel={() => setExpandedRow(null)}
 											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
 											style={rowPadding}
-										>
-											<Selector
-												label="Currency"
-												isLabelHidden
-												size="lg"
-												value={currency}
-												onChange={setCurrency}
-												options={CURRENCIES}
-											/>
-										</ExpandableRow>
-										<ExpandableRow
-											label="Time zone"
-											value={TIMEZONES.find((t) => t.value === timezone)?.label ?? timezone}
-											isExpanded={expandedRow === "timezone"}
-											onEdit={() => setExpandedRow("timezone")}
-											onCancel={() => setExpandedRow(null)}
-											onSave={() => setExpandedRow(null)}
-											hasDivider={false}
-											style={rowPadding}
-										>
-											<Selector
-												label="Time zone"
-												isLabelHidden
-												size="lg"
-												value={timezone}
-												onChange={setTimezone}
-												options={TIMEZONES}
-											/>
-										</ExpandableRow>
+										/>
 									</VStack>
 								</VStack>
 							)}

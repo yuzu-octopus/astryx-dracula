@@ -338,12 +338,12 @@ function HeadingDescriptionGroup({
 		<>
 			<TextInput
 				label="Heading"
-				value={(props.heading as string) ?? ""}
+				value={textProp(props.heading) ?? ""}
 				onChange={(v: string) => onUpdate("heading", v)}
 			/>
 			<TextArea
 				label={descriptionLabel}
-				value={(props[descriptionKey] as string) ?? ""}
+				value={textProp(props[descriptionKey]) ?? ""}
 				onChange={(v: string) => onUpdate(descriptionKey, v)}
 			/>
 		</>
@@ -371,12 +371,12 @@ function PropertiesForm({
 					/>
 					<TextInput
 						label="Button Label"
-						value={(props.buttonLabel as string) ?? ""}
+						value={textProp(props.buttonLabel) ?? ""}
 						onChange={(v: string) => onUpdate("buttonLabel", v)}
 					/>
 					<Selector
 						label="Alignment"
-						value={(props.alignment as string) ?? "center"}
+						value={textProp(props.alignment) ?? "center"}
 						onChange={(v: string) => onUpdate("alignment", v)}
 						options={[
 							{ label: "Left", value: "left" },
@@ -398,7 +398,7 @@ function PropertiesForm({
 					/>
 					<TextInput
 						label="Button Label"
-						value={(props.buttonLabel as string) ?? ""}
+						value={textProp(props.buttonLabel) ?? ""}
 						onChange={(v: string) => onUpdate("buttonLabel", v)}
 					/>
 				</VStack>
@@ -421,12 +421,12 @@ function PropertiesForm({
 				<VStack gap={4}>
 					<TextInput
 						label="Label"
-						value={(props.label as string) ?? ""}
+						value={textProp(props.label) ?? ""}
 						onChange={(v: string) => onUpdate("label", v)}
 					/>
 					<Selector
 						label="Variant"
-						value={(props.variant as string) ?? "primary"}
+						value={textProp(props.variant) ?? "primary"}
 						onChange={(v: string) => onUpdate("variant", v)}
 						options={[
 							{ label: "Primary", value: "primary" },
@@ -436,7 +436,7 @@ function PropertiesForm({
 					/>
 					<Selector
 						label="Size"
-						value={(props.size as string) ?? "md"}
+						value={textProp(props.size) ?? "md"}
 						onChange={(v: string) => onUpdate("size", v)}
 						options={[
 							{ label: "Small", value: "sm" },
@@ -456,6 +456,60 @@ function PropertiesForm({
 // Block Preview
 // ---------------------------------------------------------------------------
 
+// Probe C (FIXED): these guards narrow the branch-head casts below. A
+// wrong-shaped prop throws a visible Error at the boundary instead of
+// crashing deeper (Table's data.map) or rendering a silently wrong union
+// member (Button variant/size). Valid inputs render identically.
+function textProp(value: unknown): string {
+	if (value === undefined || value === null || value === "") {
+		return "";
+	}
+	if (typeof value !== "string") {
+		throw new Error(`Block prop must be a string, got ${typeof value}`);
+	}
+	return value;
+}
+
+function buttonVariant(value: unknown): "primary" | "secondary" | "ghost" {
+	if (value === undefined || value === null || value === "") {
+		return "primary";
+	}
+	if (value === "primary" || value === "secondary" || value === "ghost") {
+		return value;
+	}
+	throw new Error(`Block button variant is unknown: ${String(value)}`);
+}
+
+function buttonSize(value: unknown): "sm" | "md" | "lg" {
+	if (value === undefined || value === null || value === "") {
+		return "md";
+	}
+	if (value === "sm" || value === "md" || value === "lg") {
+		return value;
+	}
+	throw new Error(`Block button size is unknown: ${String(value)}`);
+}
+
+function transactionItems(value: unknown): Transaction[] {
+	if (value === undefined || value === null) {
+		return [];
+	}
+	if (!Array.isArray(value)) {
+		throw new Error("Block features items must be an array");
+	}
+	return value as Transaction[];
+}
+
+function cardItemsProp(value: unknown): Array<{ title: string; description: string }> {
+	if (value === undefined || value === null) {
+		return [];
+	}
+	if (!Array.isArray(value)) {
+		throw new Error("Block cards must be an array");
+	}
+	return value as Array<{ title: string; description: string }>;
+}
+
 function BlockPreview({
 	block,
 	isSelected,
@@ -471,34 +525,39 @@ function BlockPreview({
 	// switches. Keeps padding/label/selection in one place.
 	let content: ReactNode;
 	switch (type) {
-		case "hero":
+		case "hero": {
+			const heading = textProp(props.heading) || "Hero Heading";
+			const subheading = textProp(props.subheading) || "A whisper from the crypt…";
+			const buttonLabel = textProp(props.buttonLabel);
 			content = (
 				<VStack gap={4}>
-					<Heading level={3}>{(props.heading as string) || "Hero Heading"}</Heading>
+					<Heading level={3}>{heading}</Heading>
 					<Text type="body" color="secondary">
-						{(props.subheading as string) || "A whisper from the crypt…"}
+						{subheading}
 					</Text>
-					{(props.buttonLabel as string) && <Button label={props.buttonLabel as string} />}
+					{buttonLabel && <Button label={buttonLabel} />}
 				</VStack>
 			);
 			break;
+		}
 
-		case "text":
-			content = props.heading ? (
+		case "text": {
+			const heading = textProp(props.heading);
+			const description = textProp(props.description);
+			const buttonLabel = textProp(props.buttonLabel);
+			const textContent = textProp(props.content) || "Ink your midnight thoughts here…";
+			content = heading ? (
 				<EmptyState
-					title={props.heading as string}
-					description={props.description as string}
+					title={heading}
+					description={description}
 					icon={<Icon icon={FileText} color="secondary" />}
-					actions={
-						(props.buttonLabel as string) ? (
-							<Button label={props.buttonLabel as string} variant="secondary" />
-						) : undefined
-					}
+					actions={buttonLabel ? <Button label={buttonLabel} variant="secondary" /> : undefined}
 				/>
 			) : (
-				<Text type="body">{(props.content as string) || "Ink your midnight thoughts here…"}</Text>
+				<Text type="body">{textContent}</Text>
 			);
 			break;
+		}
 		case "image":
 			content = (
 				<EmptyState
@@ -514,24 +573,26 @@ function BlockPreview({
 			content = (
 				<Center>
 					<Button
-						label={(props.label as string) || "Button"}
-						variant={(props.variant as "primary" | "secondary" | "ghost") || "primary"}
-						size={(props.size as "sm" | "md" | "lg") || "md"}
+						label={textProp(props.label) || "Button"}
+						variant={buttonVariant(props.variant)}
+						size={buttonSize(props.size)}
 					/>
 				</Center>
 			);
 			break;
 
 		case "features": {
-			const items = (props.items as Transaction[]) || [];
+			const items = transactionItems(props.items);
+			const heading = textProp(props.heading) || "Features";
+			const description = textProp(props.description);
 			content = (
 				<VStack gap={4}>
 					<HStack gap={3} vAlign="start" hAlign="between">
 						<VStack gap={1}>
-							<Heading level={3}>{(props.heading as string) || "Features"}</Heading>
-							{(props.description as string) && (
+							<Heading level={3}>{heading}</Heading>
+							{description && (
 								<Text type="body" color="secondary">
-									{props.description as string}
+									{description}
 								</Text>
 							)}
 						</VStack>
@@ -550,13 +611,13 @@ function BlockPreview({
 		}
 
 		case "cards": {
-			const cardItems = (props.cards as Array<{ title: string; description: string }>) || [];
+			const cards = cardItemsProp(props.cards);
 			content = (
 				<VStack gap={4}>
 					<Heading level={3}>Cards</Heading>
 					<Divider />
 					<List density="balanced" hasDividers={false}>
-						{cardItems.map((card) => (
+						{cards.map((card) => (
 							<ListItem key={card.title} label={card.title} description={card.description} />
 						))}
 					</List>
@@ -565,21 +626,24 @@ function BlockPreview({
 			break;
 		}
 
-		case "cta":
+		case "cta": {
+			const heading = textProp(props.heading) || "Notice";
+			const description = textProp(props.description) || "Words from the crypt gather here…";
 			content = (
 				<HStack gap={4} vAlign="start">
 					<Center width={40} height={40} style={iconCircle}>
 						<Icon icon={Lock} color="secondary" />
 					</Center>
 					<VStack gap={1}>
-						<Heading level={3}>{(props.heading as string) || "Notice"}</Heading>
+						<Heading level={3}>{heading}</Heading>
 						<Text type="body" color="secondary">
-							{(props.description as string) || "Words from the crypt gather here…"}
+							{description}
 						</Text>
 					</VStack>
 				</HStack>
 			);
 			break;
+		}
 
 		default:
 			return null;
@@ -764,7 +828,13 @@ export default function PageEditor() {
 				<TabList
 					layout="fill"
 					value={sidebarTab}
-					onChange={(v: string) => setSidebarTab(v as SidebarTab)}
+					onChange={(v: string) => {
+						if (v === "blocks" || v === "properties") {
+							setSidebarTab(v);
+						} else {
+							throw new Error(`Unknown sidebar tab: ${v}`);
+						}
+					}}
 				>
 					<Tab value="blocks" label="Blocks" />
 					<Tab value="properties" label="Properties" />
@@ -833,7 +903,13 @@ export default function PageEditor() {
 									<SegmentedControl
 										label="Viewport size"
 										value={viewport}
-										onChange={(v: string) => setViewport(v as ViewportSize)}
+										onChange={(v: string) => {
+											if (v === "desktop" || v === "tablet" || v === "phone") {
+												setViewport(v);
+											} else {
+												throw new Error(`Unknown viewport size: ${v}`);
+											}
+										}}
 									>
 										<SegmentedControlItem
 											value="desktop"

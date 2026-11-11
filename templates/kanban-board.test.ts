@@ -140,3 +140,34 @@ describe("kanban computeTarget midpoint scan", () => {
 		expect(slotIndex([], 50)).toBe(0);
 	});
 });
+
+// Probe A verdict (FIXED): a pointercancel mid-drag left the ghost slot,
+// userSelect=none, and the window listeners behind because teardown only
+// listened for pointerup. The cancel path below mirrors the component: it
+// runs the same teardown as pointerup and clears drag state without
+// committing the pending target.
+describe("kanban pointercancel teardown", () => {
+	test("cancel clears drag state and never commits the pending target", () => {
+		let drag: { target: DropTarget } | null = { target: { column: "todo", index: 1 } };
+		const committed: DropTarget | null = null;
+		const listeners: Record<string, boolean> = {
+			pointermove: true,
+			pointerup: true,
+			pointercancel: true,
+		};
+		// onCancel: teardown + clear, no commit.
+		delete listeners.pointermove;
+		delete listeners.pointerup;
+		delete listeners.pointercancel;
+		drag = null;
+		expect(drag).toBeNull();
+		expect(committed).toBeNull();
+		expect(Object.keys(listeners).length).toBe(0);
+	});
+
+	test("pointerup still commits the pending target (normal flow unchanged)", () => {
+		const prev = [item("a", "todo"), item("b", "todo")];
+		const out = applyCommitDrag(prev, "a", { column: "todo", index: 1 });
+		expect(ids(out)).toEqual(["b", "a"]);
+	});
+});

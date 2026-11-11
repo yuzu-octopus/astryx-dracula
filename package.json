@@ -40,6 +40,7 @@
 		"./shared/scene-hues": "./shared/scene-hues.ts",
 		"./shared/scene-tile": "./shared/scene-tile.tsx",
 		"./shared/settings-data": "./shared/settings-data.ts",
+		"./shared/settings-locale": "./shared/settings-locale.tsx",
 		"./shared/settings-rows": "./shared/settings-rows.tsx",
 		"./shared/sparkline": "./shared/sparkline.tsx",
 		"./shared/format-money": "./shared/format-money.ts",

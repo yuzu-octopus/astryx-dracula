@@ -789,10 +789,29 @@ export default function TableGrouped() {
 
 	const groupKeys = Array.from(grouped.keys());
 
-	// Expand every group whenever the grouping itself changes. Keyed on the
-	// memoized Map, not on groupKeys, which is a fresh array each render.
+	// Probe B (FIXED): replacing the set snapped every deliberate collapse
+	// open on each filter keystroke. Merge instead — keys expanded before
+	// stay expanded, brand-new keys default open, vanished keys drop. A
+	// seen-key snapshot separates "collapsed deliberately" (seen, absent
+	// from prev) from "brand new" (never seen); it is copied up front so the
+	// updater stays pure under StrictMode re-invocation.
+	const seenGroupsRef = React.useRef(new Set<string>());
 	React.useEffect(() => {
-		setExpandedGroups(new Set(grouped.keys()));
+		const seen = new Set(seenGroupsRef.current);
+		setExpandedGroups((prev) => {
+			const next = new Set<string>();
+			// Deliberate-collapse-all: prev empty but seen non-empty — new keys stay shut.
+			const collapseAll = prev.size === 0 && seen.size > 0;
+			for (const key of grouped.keys()) {
+				if (prev.has(key) || (!seen.has(key) && !collapseAll)) {
+					next.add(key);
+				}
+			}
+			return next;
+		});
+		for (const key of grouped.keys()) {
+			seenGroupsRef.current.add(key);
+		}
 	}, [grouped]);
 
 	const toggleGroup = (key: string) => {
