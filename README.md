@@ -18,7 +18,7 @@ Live showcase: https://yuzu-octopus.github.io/astryx-dracula/
 - WCAG contrast gates enforced in CI via `bun run audit`
 - JetBrains Mono fonts and Lucide icons, one runtime dependency (`lucide-react`)
 - Agent skill, `llms.txt`, and copy-paste quickstart for AI-assisted adoption
-- 48 themed pages in `templates/`, published as an Astryx integration pack and viewable live at `/astryx-dracula/#/templates`
+- 48 themed pages in `templates/` (`ls templates/*.tsx | wc -l`), published as an Astryx integration pack and viewable live at `/astryx-dracula/#/templates`
 
 ## Installation
 
@@ -54,8 +54,8 @@ theme.css         prebuilt output of bun run theme:build
 tokens.css        plain-CSS :root mirror for any stack
 icons.tsx         Lucide icon registry (runtime `lucide-react` dependency)
 fonts/            JetBrains Mono woff2 files
-templates/        48 themed pages, each with an XLE structure header
-shared/           reusable modules templates compose (23 files)
+templates/        48 themed pages (`ls templates/*.tsx | wc -l`), each with an XLE structure header
+shared/           reusable modules templates compose (26 — `ls shared/ | wc -l`)
 scripts/check.ts  palette, contrast, packaging, and XLE-header gates
 demo/             showcase source, deployed to GitHub Pages
 ```
@@ -80,6 +80,6 @@ dependencies and says nothing about the palette.
 
 ## Attribution & License
 
-- **Astryx Design System**: Created by the Astryx team at Meta Platforms, Inc. under the [MIT License](https://github.com/facebook/astryx/blob/main/LICENSE). The template files in `templates/` (46) are derived from Astryx's open source page templates and adapted for the Dracula brand (pure Dracula spec retokening, recharts replaced with zero-dependency inline SVGs, heroicons mapped to Lucide, XLE/XLO structural expression headers, and responsive layout hardening).
+- **Astryx Design System**: Created by the Astryx team at Meta Platforms, Inc. under the [MIT License](https://github.com/facebook/astryx/blob/main/LICENSE). The template files in `templates/` (48 — `ls templates/*.tsx | wc -l`) are derived from Astryx's open source page templates and adapted for the Dracula brand (pure Dracula spec retokening, recharts replaced with zero-dependency inline SVGs, heroicons mapped to Lucide, XLE/XLO structural expression headers, and responsive layout hardening.)
 - **Dracula Theme**: Color palette and specification by [Zeno Rocha and the Dracula Theme community](https://draculatheme.com).
 - **Package & Additions**: Released under the [MIT License](LICENSE).

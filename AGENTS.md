@@ -102,9 +102,9 @@ header comment, which is the structural map of the tree it renders — before wr
 Core's `.d.ts` describes the API; it does not describe how this brand uses it.
 
 The XLE header is **gated**, and the notation is **written down**. CLI 0.7.0 removed
-`astryx layout check`, so the headers became prose nobody could check and an audit found drift in
+`astryx layout check`, so the headers became prose nobody could check and an audit of the 45-template set then shipping (v0.7.0 era) found drift in
 all 45 of them. Two things came out of it: `.agents/skills/astryx-dracula/references/xle.md` now
-carries the node vocabulary (the one that had been implicit for 45 templates), and
+carries the node vocabulary (the one that had been implicit until that audit), and
 `scripts/check.ts` fails when a header names a component the template does not import. Read the
 vocabulary before writing a header, and update the header with the file — never the header alone.
 

@@ -925,6 +925,7 @@ for (const f of lintFiles.sort()) {
 		UL: ["List"],
 	};
 	for (const f of lintFiles.sort()) {
+		if (f.endsWith(".test.ts")) continue; // test suites are not templates
 		if (!f.startsWith("templates/")) continue;
 		const src = await Bun.file(f).text();
 		const header = src.split("\n").find((l) => l.startsWith("//   "));
@@ -1277,6 +1278,7 @@ for (const f of lintFiles.sort()) {
 		...new Bun.Glob("shared/*.ts").scanSync("."),
 		...new Bun.Glob("shared/*.tsx").scanSync("."),
 	]) {
+		if (entry.endsWith(".test.ts")) continue; // test suites are not published API
 		onDisk.add(`./shared/${entry.slice("shared/".length).replace(/\.tsx?$/, "")}`);
 	}
 	for (const [key, target] of declared) {

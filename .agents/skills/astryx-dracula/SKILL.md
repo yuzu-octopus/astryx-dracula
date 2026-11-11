@@ -52,11 +52,11 @@ Stock Vite config; no layer-order statement needed — core 0.7.x and this kit's
 
 ## Layout expressions
 
-New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 48 templates lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
+New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 48 templates (`ls templates/*.tsx | wc -l`) lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
 
 ## Templates
 
-48 themed pages ship in `templates/`,
+48 themed pages (`ls templates/*.tsx | wc -l`) ship in `templates/`,
 each leading with its canonical structural XLE expression
 in a header comment (`// XLE (...)`).
 Also published as an Astryx integration pack (`astryx.integration.mjs`).
@@ -67,7 +67,7 @@ Live at `/astryx-dracula/#/templates` on the showcase,
 where `demo/Templates.tsx` renders each page bare inside a viewer iframe
 and keeps the `Templates / <name>` bar plus its `<Theme>` provider outside it.
 That bar, the provider, and the frame are viewer chrome, not page content:
-never copy them into a `templates/` file. Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`: auth-copy, auth-chrome-config, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-panel-style, gallery-image, login-demo, metric-delta, revenue-chart, scene-castle, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons), no chart libraries; no default `React` import in 44 templates (JSX transform — 9 omit `react` entirely, the rest use named hook/type imports) — only `table-grouped` carries a default `React` import for the `React.*` namespace (`React.ReactNode`, `React.useEffect`, `React.Fragment`); every template carries its `<id>.template.mjs` spec. IDs: dashboard, table-grouped, table-page, kanban-board, settings-sidebar, settings, payment-form, login-card, file-explorer, ai-chat-landing, library, centered-hero, ai-chat, classic-gallery, contact-form, dashboard-portfolio, detail-page, documentation, documentation-design, documentation-technical, editor, form-two-column, gallery-hero, ide, login, mixed-gallery, product-detail, product-gallery, product-tour, settings-dialog, shell-nav, shell-side-nav, shell-…
+never copy them into a `templates/` file. Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`, the full 26 `package.json` exports keys: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons, stars), no chart libraries; no default `React` import in 44 templates (JSX transform — 9 omit `react` entirely, the rest use named hook/type imports) — only `table-grouped` carries a default `React` import for the `React.*` namespace (`React.ReactNode`, `React.useEffect`, `React.Fragment`); every template carries its `<id>.template.mjs` spec. IDs: dashboard, table-grouped, table-page, kanban-board, settings-sidebar, settings, payment-form, login-card, file-explorer, ai-chat-landing, library, centered-hero, ai-chat, classic-gallery, contact-form, dashboard-portfolio, detail-page, documentation, documentation-design, documentation-technical, editor, form-two-column, gallery-hero, ide, login, mixed-gallery, product-detail, product-gallery, product-tour, settings-dialog, shell-nav, shell-side-nav, shell-…
 
 ## Brand principles
 
@@ -240,7 +240,7 @@ Map jobs to components, never to lookalikes: action goes to Button (never a nav-
    "twenty-eight components" against **31** entries while its XLE header said
    `15 spells` for a category of **18**. Both now read `COMPONENT_CATEGORIES`:
    the prose takes `COMPONENT_TOTAL`, each shelf takes `category.items.length`.
-   The same reasoning drives the XLE `*N` assertions — in 45 templates the
+   The same reasoning drives the XLE `*N` assertions — in the 45-template set then shipping (v0.7.0 era) the
    **array** drifted twice and the **header** never once, so the header is the
    tiebreak when the two disagree.
 8. **Components and constants live in different files.** A `.tsx` that exports
@@ -309,7 +309,7 @@ costs a bug report. The second direction is the expensive one.
 
 The XLE gate is the newest one, and it exists because CLI 0.7.0 removed
 `astryx layout check`: the XLE headers became prose nobody could check, and an
-audit of all 45 templates found drift in every one of them. The gate is
+audit of the 45-template set then shipping (v0.7.0 era) found drift in every one of them. The gate is
 one-directional on purpose — a template may import a component it does not put
 in the header, but a header may not name a component the template does not
 import. It follows the shared modules a template imports (so a template that

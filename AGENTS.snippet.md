@@ -4,7 +4,7 @@ Skill: `astryx-dracula/.agents/skills/astryx-dracula/SKILL.md` — read it befor
 Import `astryx-dracula/tokens.css` for plain CSS vars (full mirror (`grep -c "^  --" tokens.css`) `:root` vars), or
 `astryx-dracula` (`astryxDraculaTheme`) + `astryx-dracula/theme.css`
 with `<Theme theme mode="dark">` from `@astryxdesign/core/theme` for the full theme surface (191 public props, `grep -o "^  --[a-z-]*:" theme.css | sort -u | wc -l`).
-45 templates available: `bunx @astryxdesign/cli template <id> --package astryx-dracula ./path/to/page.tsx` (carry XLE headers; the path argument is required — without it the CLI prints the source and writes nothing).
+48 templates available (`ls templates/*.tsx | wc -l`): `bunx @astryxdesign/cli template <id> --package astryx-dracula ./path/to/page.tsx` (carry XLE headers; the path argument is required — without it the CLI prints the source and writes nothing).
 `Layout height="fill"` needs `style={{height:'100dvh'}}` or it degrades to document scroll — never
 `minHeight:'100%'`, which computes to 0 against an indefinite parent and changes nothing. Derive any
 count a page prints from its data; never write the numeral. A `.tsx` exports components only (data
