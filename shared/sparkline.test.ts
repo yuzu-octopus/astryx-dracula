@@ -59,7 +59,7 @@ describe("sparkline", () => {
 		expect(barHeights(markup)).toEqual([]);
 	});
 
-	test("max mode with all-zero data currently emits NaN heights", () => {
+	test("max mode with all-zero data renders flat floor bars without NaN", () => {
 		const markup = renderToStaticMarkup(
 			createElement(Sparkline, {
 				data: [point("a", 0), point("b", 0)],
@@ -67,7 +67,8 @@ describe("sparkline", () => {
 				positive: true,
 			}),
 		);
-		expect(markup).toContain("NaN");
+		expect(markup).not.toContain("NaN");
+		expect(barHeights(markup)).toEqual([3, 3]);
 	});
 
 	test("range mode floors empty-range bars instead of dividing by zero", () => {

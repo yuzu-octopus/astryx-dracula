@@ -45,15 +45,17 @@ describe("order-desk", () => {
 		}
 	});
 
-	test("out-of-range index currently throws", () => {
-		expect(() =>
-			renderToStaticMarkup(createElement(OrderDesk, deskProps({ imageIndex: 2 }))),
-		).toThrow();
+	test("out-of-range index renders the fallback accent", () => {
+		const markup = renderToStaticMarkup(createElement(OrderDesk, deskProps({ imageIndex: 2 })));
+		expect(markup).toContain("ORD-1001");
+		expect(markup).toContain("Ceremonial Matcha Latte");
+		expect(markup).not.toContain("NaN");
 	});
 
-	test("negative index currently throws", () => {
-		expect(() =>
-			renderToStaticMarkup(createElement(OrderDesk, deskProps({ imageIndex: -1 }))),
-		).toThrow();
+	test("negative index renders the fallback accent", () => {
+		const markup = renderToStaticMarkup(createElement(OrderDesk, deskProps({ imageIndex: -1 })));
+		expect(markup).toContain("ORD-1001");
+		expect(markup).toContain("Ceremonial Matcha Latte");
+		expect(markup).not.toContain("NaN");
 	});
 });

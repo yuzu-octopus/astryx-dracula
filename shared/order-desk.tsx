@@ -111,21 +111,28 @@ function columnsFor(selfHash: string, products: OrderDeskProduct[]): TableColumn
 			key: "product",
 			header: "Product",
 			width: proportional(3, { minWidth: 160 }),
-			renderCell: (item: OrderDeskRow) => (
-				<HStack gap={3} vAlign="center">
-					<ProductSwatch accent={products[item.imageIndex].accent} label={item.product} />
-					<StackItem size="fill">
-						<VStack gap={0}>
-							<Text type="body" maxLines={1}>
-								{item.product}
-							</Text>
-							<Text type="supporting" color="secondary" maxLines={1}>
-								{item.category}
-							</Text>
-						</VStack>
-					</StackItem>
-				</HStack>
-			),
+			renderCell: (item: OrderDeskRow) => {
+				// Typed boundary: `products[item.imageIndex]` may miss on
+				// consumer-controlled rows, so look it up once and fall back
+				// to the catalogue head instead of throwing inside the cell.
+				const product: OrderDeskProduct | undefined = products[item.imageIndex];
+				const accent: SceneHue = product?.accent ?? products[0].accent;
+				return (
+					<HStack gap={3} vAlign="center">
+						<ProductSwatch accent={accent} label={item.product} />
+						<StackItem size="fill">
+							<VStack gap={0}>
+								<Text type="body" maxLines={1}>
+									{item.product}
+								</Text>
+								<Text type="supporting" color="secondary" maxLines={1}>
+									{item.category}
+								</Text>
+							</VStack>
+						</StackItem>
+					</HStack>
+				);
+			},
 		},
 		{
 			key: "amount",

@@ -8,11 +8,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RevenueChart } from "./revenue-chart";
 
-function renderChart(dates: string[]): string {
+function renderChart(dates: string[], chartMax = 200): string {
 	return renderToStaticMarkup(
 		createElement(RevenueChart, {
 			data: dates.map((date, i) => ({ date, revenue: (i + 1) * 10 })),
-			chartMax: 200,
+			chartMax,
 			gridTicks: [0, 100, 200],
 			ariaLabel: "rev chart",
 			caption: "rev",
@@ -24,14 +24,29 @@ const days = (n: number): string[] => Array.from({ length: n }, (_, i) => `Jan $
 const hasTick = (markup: string, date: string): boolean => markup.includes(`>${date}<`);
 
 describe("revenue-chart ticks", () => {
-	test("empty data currently throws (xTickIndices returns [-1])", () => {
-		expect(() => renderChart([])).toThrow();
+	test("empty data renders an empty state instead of throwing", () => {
+		const markup = renderChart([]);
+		expect(markup).toContain("No data");
+		expect(markup).not.toContain("NaN");
+		expect(markup).toContain("rev");
 	});
 
-	test("single point renders with NaN coordinates", () => {
+	test("single point renders centered without NaN", () => {
 		const markup = renderChart(days(1));
 		expect(hasTick(markup, "Jan 1")).toBe(true);
-		expect(markup).toContain("NaN");
+		expect(markup).not.toContain("NaN");
+	});
+
+	test("zero chartMax renders the empty state instead of throwing", () => {
+		const markup = renderChart(days(3), 0);
+		expect(markup).toContain("No data");
+		expect(markup).not.toContain("NaN");
+	});
+
+	test("negative chartMax renders the empty state instead of throwing", () => {
+		const markup = renderChart(days(3), -100);
+		expect(markup).toContain("No data");
+		expect(markup).not.toContain("NaN");
 	});
 
 	test("two points tick both ends", () => {

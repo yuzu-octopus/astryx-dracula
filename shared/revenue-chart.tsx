@@ -102,6 +102,7 @@ function formatRevenueTick(tick: number): string {
 // crowded grid tick gives way instead, so the axis ends on a gap wider than
 // every other one rather than on the narrowest one.
 function xTickIndices(dates: string[]): number[] {
+	if (dates.length === 0) return [];
 	const last = dates.length - 1;
 	if (last < 1) return [last];
 	const step = CHART_PLOT_W / last;
@@ -145,17 +146,43 @@ export function RevenueChart({
 	ariaLabel?: string;
 	caption?: string;
 }) {
+	if (data.length === 0 || chartMax <= 0) {
+		return (
+			<VStack gap={3}>
+				<Card padding={4} style={CHART_PANEL_STYLE}>
+					<Text type="supporting" color="secondary">
+						No data
+					</Text>
+				</Card>
+				<Text type="supporting" color="secondary">
+					{caption}
+				</Text>
+				<HStack gap={2} vAlign="center">
+					<Icon icon={Square} size="xsm" style={{ color: REVENUE_LINE }} />
+					<Text type="supporting" color="secondary">
+						Revenue
+					</Text>
+				</HStack>
+			</VStack>
+		);
+	}
 	const plotH = CHART_BASELINE - CHART_PAD_TOP;
+	const single = data.length === 1;
 	const points = data.map((d, i) => ({
 		...d,
-		x: CHART_PAD_LEFT + (i / (data.length - 1)) * CHART_PLOT_W,
+		x: single
+			? CHART_PAD_LEFT + CHART_PLOT_W / 2
+			: CHART_PAD_LEFT + (i / (data.length - 1)) * CHART_PLOT_W,
 		y: CHART_BASELINE - (d.revenue / chartMax) * plotH,
 	}));
 	const dateTicks = new Set(xTickIndices(data.map((d) => d.date)));
 	const linePath = points
 		.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
 		.join(" ");
-	const areaPath = `${linePath} L${points[points.length - 1].x.toFixed(1)},${CHART_BASELINE} L${points[0].x.toFixed(1)},${CHART_BASELINE} Z`;
+	const areaPath =
+		points.length > 1
+			? `${linePath} L${points[points.length - 1].x.toFixed(1)},${CHART_BASELINE} L${points[0].x.toFixed(1)},${CHART_BASELINE} Z`
+			: "";
 	return (
 		<VStack gap={3}>
 			<Card padding={4} style={CHART_PANEL_STYLE}>
@@ -179,7 +206,7 @@ export function RevenueChart({
 							</g>
 						);
 					})}
-					<path d={areaPath} fill={REVENUE_LINE} opacity={0.25} />
+					{areaPath !== "" && <path d={areaPath} fill={REVENUE_LINE} opacity={0.25} />}
 					<path
 						d={linePath}
 						fill="none"
@@ -188,14 +215,15 @@ export function RevenueChart({
 						strokeLinejoin="round"
 						strokeLinecap="round"
 					/>
+					{single ? <circle cx={points[0].x} cy={points[0].y} r={3} fill={REVENUE_LINE} /> : null}
 					{points.map(
 						(p, i) =>
 							dateTicks.has(i) && (
 								<ChartLabel
 									key={p.date}
-									x={i === points.length - 1 ? CHART_LAST_TICK_X : p.x}
+									x={single ? p.x : i === points.length - 1 ? CHART_LAST_TICK_X : p.x}
 									y={CHART_H - 8}
-									textAnchor={i === points.length - 1 ? "end" : "middle"}
+									textAnchor={single ? "middle" : i === points.length - 1 ? "end" : "middle"}
 								>
 									{p.date}
 								</ChartLabel>

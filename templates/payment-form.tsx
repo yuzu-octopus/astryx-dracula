@@ -715,6 +715,8 @@ export default function PaymentForm() {
 														placeholder="1234 5678 9012 3456"
 														value={cardNumber}
 														onChange={setCardNumber}
+														autoComplete="cc-number"
+														inputMode="numeric"
 														status={
 															errors.cardNumber
 																? { type: "error", message: errors.cardNumber }
@@ -758,6 +760,8 @@ export default function PaymentForm() {
 															value={cvc}
 															onChange={setCvc}
 															labelTooltip="3-digit security code usually found on the back of your card. American Express cards have a 4-digit code located on the front."
+															autoComplete="cc-csc"
+															inputMode="numeric"
 															status={
 																errors.cvc ? { type: "error", message: errors.cvc } : undefined
 															}
@@ -770,6 +774,7 @@ export default function PaymentForm() {
 														placeholder="Vlad Dracul"
 														value={cardName}
 														onChange={setCardName}
+														autoComplete="cc-name"
 														status={
 															errors.cardName
 																? { type: "error", message: errors.cardName }

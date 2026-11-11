@@ -26,4 +26,17 @@ describe("formatMoney", () => {
 		expect(formatMoney(Infinity)).toBe("$Infinity");
 		expect(formatMoney(-Infinity)).toBe("$-Infinity");
 	});
+
+	test("decimals arm covers the table-tree outlier (0-decimal, grouped)", () => {
+		expect(formatMoney(320, { decimals: 0 })).toBe("$320");
+		expect(formatMoney(1800, { decimals: 0 })).toBe("$1,800");
+		expect(formatMoney(34061, { decimals: 0 })).toBe("$34,061");
+		expect(formatMoney(320.6, { decimals: 0 })).toBe("$321");
+		expect(formatMoney(-1800, { decimals: 0 })).toBe("$-1,800");
+	});
+
+	test("explicit decimals: 2 matches the default call", () => {
+		expect(formatMoney(12.5, { decimals: 2 })).toBe(formatMoney(12.5));
+		expect(formatMoney(1000, { decimals: 2 })).toBe("$1000.00");
+	});
 });

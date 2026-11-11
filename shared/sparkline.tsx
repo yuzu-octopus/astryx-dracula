@@ -67,7 +67,7 @@ export function Sparkline({
 			</svg>
 		);
 	}
-	const max = Math.max(...data.map((point) => point.value));
+	const max = Math.max(1, ...data.map((point) => point.value));
 	return (
 		<svg viewBox="0 0 300 40" width="100%" height={40} role="img" aria-label={label}>
 			{data.map((point, day) => {

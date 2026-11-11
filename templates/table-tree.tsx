@@ -63,6 +63,7 @@ import {
 	useTableTreeState,
 } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { formatMoney } from "astryx-dracula/shared/format-money";
 import {
 	BookText,
 	Boxes,
@@ -272,15 +273,6 @@ const TOTAL_ARTIFACTS = VAULT.reduce((total, entry) => total + entry.items, 0);
 const TOTAL_VALUE = VAULT.reduce((total, entry) => total + entry.value, 0);
 
 // ── Formatting ────────────────────────────────────────────────────────────────
-
-const numberFormat = new Intl.NumberFormat("en-US");
-
-const currencyFormat = new Intl.NumberFormat("en-US", {
-	style: "currency",
-	currency: "USD",
-	maximumFractionDigits: 0,
-});
-
 /*
  * `numeric: 'auto'` is what turns a single unit into "yesterday", "last week"
  * and "last month" instead of "1 day ago" — the phrasing an inventory expects.
@@ -355,7 +347,7 @@ const COLUMNS: TableColumn<VaultEntry>[] = [
 		sortable: true,
 		renderCell: (entry) => (
 			<Text type="body" hasTabularNumbers>
-				{numberFormat.format(entry.items)}
+				{entry.items.toLocaleString("en-US")}
 			</Text>
 		),
 	},
@@ -367,7 +359,7 @@ const COLUMNS: TableColumn<VaultEntry>[] = [
 		sortable: true,
 		renderCell: (entry) => (
 			<Text type="body" hasTabularNumbers>
-				{currencyFormat.format(entry.value)}
+				{formatMoney(entry.value, { decimals: 0 })}
 			</Text>
 		),
 	},
@@ -650,8 +642,8 @@ export default function TableTree() {
 							everything beneath it.
 						</Text>
 						<Text type="supporting" color="secondary" hasTabularNumbers>
-							{COLLECTION_COUNT} collections · {numberFormat.format(TOTAL_ARTIFACTS)} artifacts ·{" "}
-							{currencyFormat.format(TOTAL_VALUE)} insured
+							{COLLECTION_COUNT} collections · {TOTAL_ARTIFACTS.toLocaleString("en-US")} artifacts ·{" "}
+							{formatMoney(TOTAL_VALUE, { decimals: 0 })} insured
 						</Text>
 					</VStack>
 				</LayoutHeader>

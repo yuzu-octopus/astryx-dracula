@@ -333,10 +333,11 @@ const RAIL_ITEMS = [
 
 // One thread message. The root carries the divider above the replies, so the
 function ThreadMessage({ reply }: { reply: ThreadReply }) {
+	const userName = USERS[reply.userId]?.name ?? "Unknown";
 	return (
-		<ChatMessage sender="assistant" avatar={<Avatar name={USERS[reply.userId].name} size="md" />}>
+		<ChatMessage sender="assistant" avatar={<Avatar name={userName} size="md" />}>
 			<ChatMessageBubble
-				name={USERS[reply.userId].name}
+				name={userName}
 				metadata={
 					<ChatMessageMetadata timestamp={<Timestamp value={reply.time} format="time" />} />
 				}
@@ -380,7 +381,7 @@ function NavRow({
 
 function StreamMessageGroup({ message }: { message: StreamMessage }) {
 	const isSelf = message.userId === "you";
-	const user = USERS[message.userId];
+	const user = USERS[message.userId] ?? { name: "Unknown" };
 	const lastIndex = message.bubbles.length - 1;
 
 	return (
@@ -441,7 +442,7 @@ export default function MessagingShell() {
 		channel.name.toLowerCase().includes(normalizedQuery),
 	);
 	const visibleDms = DIRECT_MESSAGES.filter((dm) =>
-		USERS[dm.userId].name.toLowerCase().includes(normalizedQuery),
+		(USERS[dm.userId]?.name ?? "Unknown").toLowerCase().includes(normalizedQuery),
 	);
 
 	const showThreadPanel = isThreadOpen && !isThreadHidden;
@@ -550,12 +551,12 @@ export default function MessagingShell() {
 					{visibleDms.map((dm) => (
 						<NavRow
 							key={dm.id}
-							label={USERS[dm.userId].name}
+							label={USERS[dm.userId]?.name ?? "Unknown"}
 							isSelected={selectedDmId === dm.id}
 							onSelect={() => setSelectedDmId(dm.id)}
 							startContent={
 								<Avatar
-									name={USERS[dm.userId].name}
+									name={USERS[dm.userId]?.name ?? "Unknown"}
 									size="sm"
 									status={
 										<AvatarStatusDot
