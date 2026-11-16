@@ -4,8 +4,9 @@ on:
     tags: ["v*"]
   workflow_dispatch: {}
 permissions:
-  contents: read
+  contents: write # GitHub Release
   id-token: write # OIDC trusted publishing + provenance, no tokens
+  packages: write # GitHub Packages mirror
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -19,3 +20,16 @@ jobs:
         with:
           registry-url: https://registry.npmjs.org/
       - run: npm publish --provenance
+      - run: gh release create "${GITHUB_REF_NAME}" --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # GitHub Packages requires an owner-scoped name; the mirror ships
+      # as @yuzu-octopus/astryx-dracula. Runner-only rename, never committed.
+      - run: npm pkg set name=@yuzu-octopus/astryx-dracula
+      - uses: actions/setup-node@v4
+        with:
+          registry-url: https://npm.pkg.github.com/
+          scope: "@yuzu-octopus"
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
