@@ -3,19 +3,17 @@
 	"bugs": {
 		"url": "https://github.com/yuzu-octopus/astryx-dracula/issues"
 	},
-	"dependencies": {
-		"lucide-react": "1.72.0"
-	},
 	"description": "Pure Dracula brand theme for Astryx React sites. Dark-only tokens, syntax highlighting, and chart colors with prebuilt CSS.",
 	"devDependencies": {
-		"@astryxdesign/cli": "0.7.13",
-		"@astryxdesign/core": "0.7.13",
-		"@biomejs/biome": "2.6.6",
+		"@astryxdesign/cli": "0.7.16",
+		"@astryxdesign/core": "0.7.16",
+		"@biomejs/biome": "2.6.8",
 		"@types/bun": "1.4.4",
 		"@types/node": "26.6.6",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "6.3.0",
+		"lucide-react": "1.73.0",
 		"typescript": "^7.0.2",
 		"vite": "8.3.8"
 	},
