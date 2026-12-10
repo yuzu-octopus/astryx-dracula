@@ -34,7 +34,9 @@ jobs:
         with:
           registry-url: https://npm.pkg.github.com/
           scope: "@yuzu-octopus"
+      # --ignore-scripts: gates already ran above (twice); after the rename,
+      # prepublishOnly cannot resolve astryx-dracula/shared/* same-name imports.
       - if: github.ref_type == 'tag'
-        run: npm view @yuzu-octopus/astryx-dracula@"$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" >/dev/null 2>&1 || npm publish
+        run: npm view @yuzu-octopus/astryx-dracula@"$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" >/dev/null 2>&1 || npm publish --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
