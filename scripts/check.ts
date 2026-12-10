@@ -1006,6 +1006,8 @@ for (const f of lintFiles.sort()) {
 		// Surfaces
 		CC: ["ClickableCard"],
 		SC: ["SelectableCard"],
+		SCG: ["SelectableCardGroup"],
+		CommentPin: ["CommentPin"],
 		Bn: ["Banner"],
 		TL: ["TabList"],
 		TR: ["TableRow", "Table"],

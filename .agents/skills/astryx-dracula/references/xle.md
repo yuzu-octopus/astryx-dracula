@@ -44,7 +44,7 @@ names a component the template does not import.
 `GS` GridSpan · `SI` StackItem · `A2`/`A3` AppShell grid span (see note) ·
 `LH` LayoutHeader
 
-**Surfaces** — `C` Card · `CC` ClickableCard · `SC` SelectableCard ·
+**Surfaces** — `C` Card · `CC` ClickableCard · `SC` SelectableCard · `SCG` SelectableCardGroup ·
 `S` Section · `D` Divider · `B` Button · `Bd` Badge · `Bn` Banner ·
 `TL` TabList · `Tab` Tab · `TabMenu` TabMenu · `TB` Toolbar · `Tmb` ToolbarMenuItem · `T` Table ·
 `TR` TableRow · `TC` TableCell · `THC` TableHeaderCell · `UL` List ·
@@ -68,7 +68,7 @@ separator · `RC` RevenueChart · `Spl` Sparkline · `Sw` chart legend swatch ·
 `SB` the local SeverityBadge · `Outline` the shared chapter outline
 
 **Chat** — `ChC` ChatComposer · `ChL` ChatLayout · `ChM` ChatMessage ·
-`ChBu` ChatMessageBubble · `ChMeta` ChatMessageMetadata · `ChTC` ChatToolCalls · `ChML` ChatMessageList · `ChSM` ChatSystemMessage
+`ChBu` ChatMessageBubble · `ChMeta` ChatMessageMetadata · `ChTC` ChatToolCalls · `ChML` ChatMessageList · `ChSM` ChatSystemMessage · `CommentPin` CommentPin
 
 Notes on the two that used to collide:
 
