@@ -21,6 +21,7 @@ import {
 	ExternalLink,
 	EyeOff,
 	Filter,
+	GripVertical,
 	Info,
 	Menu,
 	Mic,
@@ -388,6 +389,7 @@ const lucideExports: Array<unknown> = [
 	ExternalLink,
 	EyeOff,
 	Filter,
+	GripVertical,
 	Info,
 	Menu,
 	Mic,
@@ -402,6 +404,47 @@ const lucideExports: Array<unknown> = [
 for (const [name, element] of Object.entries(draculaIconRegistry)) {
 	if (!isValidElement(element) || !lucideExports.includes(element.type)) {
 		fail(`icon ${name} is not a lucide-react export`);
+	}
+}
+
+// Every name core's IconName union requires must be registered — the type
+// enforces all of them except `drag` (optional until 0.8.0), so the gate names
+// the full set to keep `drag` from silently dropping out of the registry.
+const requiredIconNames = [
+	"close",
+	"chevronDown",
+	"chevronLeft",
+	"chevronRight",
+	"chevronsLeft",
+	"chevronsRight",
+	"check",
+	"success",
+	"error",
+	"warning",
+	"info",
+	"calendar",
+	"clock",
+	"externalLink",
+	"menu",
+	"moreHorizontal",
+	"search",
+	"upload",
+	"arrowUp",
+	"arrowDown",
+	"arrowsUpDown",
+	"funnel",
+	"eyeSlash",
+	"viewColumns",
+	"copy",
+	"checkDouble",
+	"wrench",
+	"stop",
+	"microphone",
+	"drag",
+];
+for (const name of requiredIconNames) {
+	if (!Object.hasOwn(draculaIconRegistry, name)) {
+		fail(`icon registry is missing required icon ${name}`);
 	}
 }
 
@@ -583,6 +626,27 @@ const pairs: ContrastRow[] = [
 	{
 		name: "border-em/muted",
 		fg: "--color-border-emphasized",
+		bg: "--color-background-muted",
+		floor: 3.0,
+	},
+	// border-control: same #9AA1BC pin at the same 3.0 floor. Core 0.7.18 moved the
+	// field shells and checkbox/radio edges onto this role, so it carries the same
+	// pairings border-emphasized is gated on.
+	{
+		name: "border-control/card",
+		fg: "--color-border-control",
+		bg: "--color-background-card",
+		floor: 3.0,
+	},
+	{
+		name: "border-control/popover",
+		fg: "--color-border-control",
+		bg: "--color-background-popover",
+		floor: 3.0,
+	},
+	{
+		name: "border-control/muted",
+		fg: "--color-border-control",
 		bg: "--color-background-muted",
 		floor: 3.0,
 	},

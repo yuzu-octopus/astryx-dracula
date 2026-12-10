@@ -73,7 +73,7 @@ Then use `var(--color-primary)`, `var(--dracula-purple)`, `var(--space-gap)`.
 
 ## Templates
 
-48 themed pages (`ls templates/*.tsx | wc -l`) ship in `templates/`, each with a `<id>.template.mjs` spec, published
+49 themed pages (`ls templates/*.tsx | wc -l`) ship in `templates/`, each with a `<id>.template.mjs` spec, published
 as an Astryx integration pack (`astryx.integration.mjs`). List this package in your
 `astryx.config`, then scaffold any of them:
 
@@ -81,7 +81,7 @@ as an Astryx integration pack (`astryx.integration.mjs`). List this package in y
 bunx @astryxdesign/cli template dashboard --package astryx-dracula ./src/pages/dashboard.tsx
 ```
 
-View them all live at `/astryx-dracula/#/templates` on the showcase (agent index: [AGENTS.snippet.md](AGENTS.snippet.md)). Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons, stars), no chart libraries.
+View them all live at `/astryx-dracula/#/templates` on the showcase (agent index: [AGENTS.snippet.md](AGENTS.snippet.md)). Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-geometry, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-locale, settings-locale-config, settings-rows, sparkline, sso-icons, stars), no chart libraries.
 
 Each template carries an XLE structure header naming what it renders. The gate is one-directional on purpose — a template may import a component it does not put in the header, but a header may not name a component the template does not import.
 
@@ -164,7 +164,7 @@ Before tagging a release:
 
 1. Pin versions: `@astryxdesign/core` / `@astryxdesign/cli` in `package.json` match the showcase and CI.
 2. Nothing to refresh by hand: the version badges in `templates/product-tour.tsx` + `templates/centered-hero.tsx` (rendered text _and_ XLE header) are gated against `package.json` by `bun run audit`, so bump the version and the audit tells you if you missed one.
-3. Rebuild and gate — the literal `prepublishOnly` sequence, in order: `bun audit` (Bun's builtin vulnerability scan), then `bun run theme:check`, then `bun run icons:check`, then `bun run entry:check`, then `bun run audit` (the kit gate — palette, contrast, packaging, XLE, exports, semantics; the name collision is explained in `README.md` under Scripts), then `bun check`, then `bun run fmt:check`, then `bun run lint`, then `bun run test`, then `bunx react-doctor@latest --score` (must stay 100/100). Running this pair at step-3 time and again at publish time repeats the `bun audit` builtin plus the kit gate — accepted waste, so a tree that passes step 3 always passes publish.
+3. Rebuild and gate — the literal `prepublishOnly` sequence, in order: `bun audit` (Bun's builtin vulnerability scan), then `bun run theme:check`, then `bun run icons:check`, then `bun run entry:check`, then `bun run audit` (the kit gate — palette, contrast, packaging, XLE, exports, semantics; the name collision is explained in `README.md` under Scripts), then `bun check`, then `bun run fmt:check`, then `bun run lint`, then `bun run test`, then `bunx react-doctor@0.9.23 --score` (must stay 100/100). Running this pair at step-3 time and again at publish time repeats the `bun audit` builtin plus the kit gate — accepted waste, so a tree that passes step 3 always passes publish.
 4. Counts in the docs are cited with the command that produces them, so there is nothing to refresh by hand. If you find a bare numeral, replace it with its command.
 5. `npm publish` re-runs step 3 via `prepublishOnly`, so a tree that fails cannot reach the registry. There is no publish workflow in CI — publishing is deliberately a human step.
 

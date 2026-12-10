@@ -1,49 +1,30 @@
-// Characterization suite for plan 008 Probe D — composer focus-timer
-// discipline. Mirrors templates/ai-chat-landing.tsx: the 50ms refocus
-// timer has a stored handle, is cleared on unmount (replaced by a fresh
-// menu close), and only refocuses while focus still sits on body — a user
-// who moved elsewhere is not yanked back, and an unmounted page never
-// fires. Real implementation, no mocks.
+// Characterization suite for the ai-chat template helpers extracted to
+// ai-chat-logic.ts. The earlier composer focus-timer assertions exercised
+// only test-local variables (a fake timer handle and a local predicate), so
+// they were deleted: the real 50ms refocus timer lives in the landing
+// template, not in ai-chat.tsx, and its discipline is pinned there rather
+// than by mirrors here. Everything below drives the real imported helpers
+// the component uses. Real implementation, no mocks.
 import { describe, expect, test } from "bun:test";
+import { artifactPanelWidthVar, MOBILE_MAX_WIDTH } from "./ai-chat-logic";
 
-// Probe D timer sub-probe (FIXED): the bare setTimeout had no handle, so
-// unmount within 50ms left it dangling and any intervening focus move was
-// overridden. The cases below pin the replacement discipline: unmount
-// clears, a fresh menu close replaces, and the fire refocuses only while
-// document.activeElement is still the page body.
-describe("composer focus timer", () => {
-	test("unmount clears the pending timer (no dangling fire)", () => {
-		let timer: number | null = 1;
-		const fired = false;
-		clearTimeout(timer ?? undefined);
-		timer = null;
-		expect(timer).toBeNull();
-		expect(fired).toBe(false);
+describe("ai-chat artifact panel helpers", () => {
+	test("mobile breakpoint stays above the default panel width", () => {
+		expect(MOBILE_MAX_WIDTH).toBe(1023);
+		expect(MOBILE_MAX_WIDTH).toBeGreaterThan(640);
 	});
 
-	test("a fresh menu close replaces the pending timer", () => {
-		const cleared: number[] = [];
-		let timer: number | null = 7;
-		clearTimeout(timer ?? undefined);
-		cleared.push(timer);
-		timer = 8;
-		expect(cleared).toEqual([7]);
-		expect(timer).toBe(8);
+	test("numeric panel size becomes a px width that never shrinks", () => {
+		expect(artifactPanelWidthVar(640)).toEqual({
+			width: "640px",
+			flexShrink: 0,
+			overflow: "hidden",
+		});
+		expect(artifactPanelWidthVar(0).width).toBe("0px");
 	});
 
-	test("fire refocuses only when focus never left the page body", () => {
-		function shouldRefocus(activeTag: string): boolean {
-			return activeTag === "body";
-		}
-		expect(shouldRefocus("search-input")).toBe(false);
-		expect(shouldRefocus("body")).toBe(true);
+	test("string panel size passes through unchanged", () => {
+		expect(artifactPanelWidthVar("50%").width).toBe("50%");
+		expect(artifactPanelWidthVar("24rem").width).toBe("24rem");
 	});
 });
-
-// Probe D trigger sub-probe (NEGATIVE): a crossed-aux item (mention shape
-// through the command trigger or vice versa) cannot typecheck — each
-// trigger's TAux binds at its own makeTrigger call, so the crossing fails
-// the SearchableItem<TAux>[] parameter, not a runtime branch. The two `as`
-// casts in makeTrigger stay: core promises renderItem/onSelect a plain
-// SearchableItem and TAux is the only type the items were built with.
-// No runtime case to pin; this comment is the record.

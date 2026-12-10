@@ -32,6 +32,10 @@ const NOT_COMPONENTS = new Set([
 	"SnapPaging",
 	"InteractiveRoleContext",
 	"SizeContext",
+	"reorderable",
+	"virtualization",
+	"palette",
+	"Swipe",
 ]);
 // Counted inside the async factory, not at module scope: config-module load
 // (help text, unrelated consumers, type-only reads) walks nothing. The readdir

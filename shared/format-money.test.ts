@@ -39,4 +39,27 @@ describe("formatMoney", () => {
 		expect(formatMoney(12.5, { decimals: 2 })).toBe(formatMoney(12.5));
 		expect(formatMoney(1000, { decimals: 2 })).toBe("$1000.00");
 	});
+
+	test("decimals below zero clamp to the grouped integer arm", () => {
+		expect(formatMoney(1800, { decimals: -1 })).toBe("$1,800");
+		expect(formatMoney(320.6, { decimals: -12 })).toBe("$321");
+	});
+
+	test("decimals above the toFixed ceiling clamp instead of throwing", () => {
+		expect(formatMoney(1, { decimals: 101 })).toBe(`$1.${"0".repeat(100)}`);
+		expect(formatMoney(1, { decimals: 500 })).toBe(`$1.${"0".repeat(100)}`);
+	});
+
+	test("non-integer decimals fall back to two places", () => {
+		expect(formatMoney(12.5, { decimals: 0.5 })).toBe("$12.50");
+		expect(formatMoney(12.5, { decimals: Number.NaN })).toBe("$12.50");
+		expect(formatMoney(12.5, { decimals: Infinity })).toBe("$12.50");
+	});
+
+	test("a magnitude that rounds to zero never carries a minus", () => {
+		expect(formatMoney(-0.4, { decimals: 0 })).toBe("$0");
+		expect(formatMoney(-0.001)).toBe("$0.00");
+		expect(formatMoney(-0.004)).toBe("$0.00");
+		expect(formatMoney(-0.005)).toBe("$-0.01");
+	});
 });

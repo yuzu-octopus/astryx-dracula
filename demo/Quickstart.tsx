@@ -64,7 +64,7 @@ export function Quickstart() {
 							provider.
 						</Text>
 						<CodeBlock
-							code={`import { Theme } from '@astryxdesign/core/theme';\nimport { astryxDraculaTheme } from './astryx-dracula';\nimport './theme.css';\n\n<Theme theme={astryxDraculaTheme} mode="dark">\n  <App />\n</Theme>;`}
+							code={`import "@astryxdesign/core/reset.css";\nimport "@astryxdesign/core/astryx.css";\nimport "astryx-dracula/tokens.css";\nimport "astryx-dracula/theme.css";\nimport { Theme } from '@astryxdesign/core/theme';\nimport { astryxDraculaTheme } from 'astryx-dracula';\n\n<Theme theme={astryxDraculaTheme} mode="dark">\n  <App />\n</Theme>;`}
 							language="tsx"
 							title="src/main.tsx"
 							hasLineNumbers

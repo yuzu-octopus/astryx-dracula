@@ -52,11 +52,11 @@ Stock Vite config; no layer-order statement needed — core 0.7.x and this kit's
 
 ## Layout expressions
 
-New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 48 templates (`ls templates/*.tsx | wc -l`) lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
+New page from scratch: scaffold from a template, then brand-pass. The CLI no longer ships an XLE validator or expander — `astryx layout` was removed in CLI 0.7.0 — so the XLE is a READ-ONLY structural summary carried in each template's `// XLE (...)` header, and `references/xle.md` is the only grammar reference. All 49 templates (`ls templates/*.tsx | wc -l`) lead with that header; read it first to inspect or adapt the layout at ~1/5th token cost instead of reading hundreds of lines of TSX. The header is a reading aid and a human drift check, not a machine-checked artifact: update it with the file, never alone. Scaffold with `bunx @astryxdesign/cli template <id> <path>` and read `astryx docs layout` for guidance. Never hand-write a full page before reading the closest `templates/<id>.template.mjs`; never use XLE for small edits.
 
 ## Templates
 
-48 themed pages (`ls templates/*.tsx | wc -l`) ship in `templates/`,
+49 themed pages (`ls templates/*.tsx | wc -l`) ship in `templates/`,
 each leading with its canonical structural XLE expression
 in a header comment (`// XLE (...)`).
 Also published as an Astryx integration pack (`astryx.integration.mjs`).
@@ -67,7 +67,7 @@ Live at `/astryx-dracula/#/templates` on the showcase,
 where `demo/Templates.tsx` renders each page bare inside a viewer iframe
 and keeps the `Templates / <name>` bar plus its `<Theme>` provider outside it.
 That bar, the provider, and the frame are viewer chrome, not page content:
-never copy them into a `templates/` file. Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`, the full 26 `package.json` exports keys: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-rows, sparkline, sso-icons, stars), no chart libraries; no default `React` import in 44 templates (JSX transform — 9 omit `react` entirely, the rest use named hook/type imports) — only `table-grouped` carries a default `React` import for the `React.*` namespace (`React.ReactNode`, `React.useEffect`, `React.Fragment`); every template carries its `<id>.template.mjs` spec. IDs: dashboard, table-grouped, table-page, kanban-board, settings-sidebar, settings, payment-form, login-card, file-explorer, ai-chat-landing, library, centered-hero, ai-chat, classic-gallery, contact-form, dashboard-portfolio, detail-page, documentation, documentation-design, documentation-technical, editor, form-two-column, gallery-hero, ide, login, mixed-gallery, product-detail, product-gallery, product-tour, settings-dialog, shell-nav, shell-side-nav, shell-…
+never copy them into a `templates/` file. Pack rules: templates import `@astryxdesign/core`, `lucide-react`, and the kit's own shared modules (`astryx-dracula/shared/*`, the full 29 `package.json` exports keys: auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-geometry, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-locale, settings-locale-config, settings-rows, sparkline, sso-icons, stars), no chart libraries; no default `React` import in 48 templates (JSX transform — 7 omit `react` entirely, the rest use named hook/type imports) — only `table-grouped` carries a default `React` import for the `React.*` namespace (`React.ReactNode`, `React.useEffect`, `React.Fragment`); every template carries its `<id>.template.mjs` spec. IDs: dashboard, table-grouped, table-page, kanban-board, settings-sidebar, settings, payment-form, login-card, file-explorer, ai-chat-landing, library, centered-hero, ai-chat, classic-gallery, contact-form, dashboard-portfolio, detail-page, documentation, documentation-design, documentation-technical, editor, form-two-column, gallery-hero, ide, login, mixed-gallery, product-detail, product-gallery, product-tour, settings-dialog, shell-nav, shell-side-nav, shell-…
 
 ## Brand principles
 
@@ -146,12 +146,38 @@ survived into this kit's templates, and the rule each one settled:
   core's default is `--font-weight-medium` and this kit ships only 400 and
   600), so the moment a site qualifies it already matches.
 
+### What core 0.7.17–0.7.22 added, and what this kit does with it
+
+- **`createSwipe`** (0.7.17) — swipe actions declared once at module scope
+  (`createSwipe({leading, trailing, swipeBehavior})`, typed action ids) and
+  passed as `swipe={...}` to `Item`/`ListItem` — the only rows that accept
+  it. **Pilot STOP-reported (0.7.22 evidence):** `ChatMessage`/
+  `ChatMessageBubble` declare no `swipe` prop, so messaging rows cannot take
+  swipe without restructuring them into `List`/`Item` — do not do that just
+  to force swipe support. Standing rule for any future adoption: every swipe
+  verb also ships as an identical visible, keyboard-operable action on the
+  same row; a swipe is a shortcut, never the only path.
+- **`--radius-chat`** (0.7.17) — a container-radius alias for chat surfaces.
+  The theme pins the chat and container radii to the same 5px, so no action:
+  adopting the alias changes nothing visually.
+- **`--color-border-control`** (0.7.18) — pinned `#9AA1BC` in the theme
+  (see BRAND.md for the derivation).
+- **Drag icon** (0.7.18) — registered in the icon registry; required by core
+  from 0.8, so it is already in place.
+- **Four new components** (0.7.20) — `CommentPin`, `SelectableCardGroup`,
+  `TransferList`, `TransferListSelector`. Adopted per template migrations,
+  as each template's job matches one.
+- **`DateRangeInput` presentation** (0.7.22) — core's presentation default
+  is now adaptive (a bottom sheet under coarse pointers). **Ruling: adopt
+  the core adaptive default.** Zero in-repo usages today, so this is a
+  ruling, not code: whichever template first uses `DateRangeInput` takes the
+  adaptive presentation and does not pin a presentation prop.
+
 And what this kit deliberately does NOT adopt, so nobody re-litigates it:
 `Timer` (live elapsed time would make the deterministic, clock-free fixtures
-tick — revisit at core 0.8), `Item` swipe actions (a verb reachable only by
-swipe is unreachable by keyboard and mouse — revisit at core 0.8), `Pagination
-variant="compact"` (no Pagination here — revisit at core 0.8), and
-`useTableRowExpansion panelVariant` (no row expansion here — revisit at core 0.8).
+tick — revisit at core 0.8), `Pagination variant="compact"` (no Pagination
+here — revisit at core 0.8), and `useTableRowExpansion panelVariant` (no row
+expansion here — revisit at core 0.8).
 
 ## Control semantics (binding when authoring or reviewing a template)
 
@@ -167,7 +193,7 @@ background, one at most inside a panel; and spacing comes from `Stack gap` or
 a kit layout prop, never a tuned pixel. `references/semantics.md` carries the
 detail and the citations.
 
-**The 48 templates in `templates/` are the reference implementations.** Each
+**The 49 templates in `templates/` are the reference implementations.** Each
 rule there is cited to a real file and line in this repo, so a rule with an
 exemplar can be checked and a rule without one cannot. Before writing a new
 template, read the closest existing one and copy its answer; do not invent a
@@ -286,7 +312,7 @@ count is every `fail(` call site, not a tally of distinct gates, so treat it as
 an upper bound. Be precise about their reach either way, because a reader who
 over-trusts a gate file ships a defect it never claimed to catch.
 
-**It does gate:** palette purity, 28 contrast pairs (`sed -n '/^const pairs/,/^];/p' scripts/check.ts | grep -c 'floor:'`), a lint over template source
+**It does gate:** palette purity, 30 contrast pairs (`sed -n '/^const pairs/,/^];/p' scripts/check.ts | grep -c 'floor: [0-9]'`), a lint over template source
 for three literal string rules — `variant="section"`, `weight="bold"`, and
 `<Layout>` without an explicit height — plus the zero-`!important` sweep over
 CSS sources and TSX (skipping the one line in `tokens.css` that states the rule

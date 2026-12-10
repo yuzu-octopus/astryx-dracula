@@ -12,17 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+      - run: bun install --frozen-lockfile
       - run: test "$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" = "${GITHUB_REF_NAME#v}"
       - run: bun run prepublishOnly
       - uses: actions/setup-node@v4
         with:
           registry-url: https://registry.npmjs.org/
-      - run: npm publish --provenance
-      - run: gh release create "${GITHUB_REF_NAME}" --generate-notes
+      - if: github.ref_type == 'tag'
+        run: gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: github.ref_type == 'tag'
+        run: npm view astryx-dracula@"$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" >/dev/null 2>&1 || npm publish --provenance
       # GitHub Packages requires an owner-scoped name; the mirror ships
       # as @yuzu-octopus/astryx-dracula. Runner-only rename, never committed.
       - run: npm pkg set name=@yuzu-octopus/astryx-dracula
@@ -30,6 +34,7 @@ jobs:
         with:
           registry-url: https://npm.pkg.github.com/
           scope: "@yuzu-octopus"
-      - run: npm publish
+      - if: github.ref_type == 'tag'
+        run: npm view @yuzu-octopus/astryx-dracula@"$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" >/dev/null 2>&1 || npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

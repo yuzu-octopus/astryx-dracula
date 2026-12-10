@@ -16,6 +16,15 @@ vite.config.*.timestamp-*
 !.env.example
 *.local
 
+# Secrets / credentials (never commit)
+.npmrc
+.netrc
+.envrc
+*.pem
+*.key
+*.p12
+credentials.json
+
 # OS
 .DS_Store
 Thumbs.db

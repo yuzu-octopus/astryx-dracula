@@ -17,7 +17,7 @@ Live showcase: https://yuzu-octopus.github.io/astryx-dracula/
 - WCAG contrast gates enforced in CI via `bun run audit`
 - JetBrains Mono fonts and Lucide icons, one runtime dependency (`lucide-react`)
 - Agent skill, `llms.txt`, and copy-paste quickstart for AI-assisted adoption
-- 48 themed pages in `templates/` (`ls templates/*.tsx | wc -l`), published as an Astryx integration pack and viewable live at `/astryx-dracula/#/templates`
+- 49 themed pages in `templates/` (`ls templates/*.tsx | wc -l`), published as an Astryx integration pack and viewable live at `/astryx-dracula/#/templates`
 
 ## Installation
 
@@ -53,8 +53,8 @@ theme.css         prebuilt output of bun run theme:build
 tokens.css        plain-CSS :root mirror for any stack
 icons.tsx         Lucide icon registry (runtime `lucide-react` dependency)
 fonts/            JetBrains Mono woff2 files
-templates/        48 themed pages (`ls templates/*.tsx | wc -l`), each with an XLE structure header naming what it renders — imports beyond the header are fine
-shared/           reusable modules templates compose (26 — `ls shared/ | wc -l`)
+templates/        49 themed pages (`ls templates/*.tsx | wc -l`), each with an XLE structure header naming what it renders — imports beyond the header are fine
+shared/           reusable modules templates compose (29 — `ls shared/*.ts shared/*.tsx | grep -v '\.test\.' | wc -l`, test files excluded): auth-chrome, auth-chrome-config, auth-copy, chaptered-doc, chaptered-doc-config, chart-geometry, chart-hues, chart-labels, chart-legend, chart-panel-style, data-bar, format-money, gallery-image, login-demo, metric-card, metric-delta, order-desk, revenue-chart, scene-castle, scene-frame, scene-hues, scene-tile, settings-data, settings-locale, settings-locale-config, settings-rows, sparkline, sso-icons, stars
 scripts/check.ts  palette, contrast, packaging, and XLE-header gates
 demo/             showcase source, deployed to GitHub Pages
 ```
@@ -75,7 +75,7 @@ demo/             showcase source, deployed to GitHub Pages
 | `bun run fmt:check`        | Fail if the source is not formatted                                                                                                                              |
 | `bun run lint`             | `biome check`: lint plus import order. Formatting is `bun fmt` (Biome's formatter is off)                                                                        |
 | `bun audit`                | Bun's builtin vulnerability scan — not this repo's `audit` script                                                                                                |
-| `bunx react-doctor@latest` | Component health scan (currently 100/100)                                                                                                                        |
+| `bunx react-doctor@0.9.23 --score` | Component health scan (currently 100/100)                                                                                                                        |
 
 `bun audit` is a bun builtin and `bun run audit` is the kit gate. Bun's own
 command runs first, so the two never collide, but a bare `bun audit` checks
@@ -83,6 +83,6 @@ dependencies and says nothing about the palette.
 
 ## Attribution & License
 
-- **Astryx Design System**: Created by the Astryx team at Meta Platforms, Inc. under the [MIT License](https://github.com/facebook/astryx/blob/main/LICENSE). The template files in `templates/` (48 — `ls templates/*.tsx | wc -l`) are derived from Astryx's open source page templates and adapted for the Dracula brand (pure Dracula spec retokening, recharts replaced with zero-dependency inline SVGs, heroicons mapped to Lucide, XLE/XLO structural expression headers, and responsive layout hardening.)
+- **Astryx Design System**: Created by the Astryx team at Meta Platforms, Inc. under the [MIT License](https://github.com/facebook/astryx/blob/main/LICENSE). The template files in `templates/` (49 — `ls templates/*.tsx | wc -l`) are derived from Astryx's open source page templates and adapted for the Dracula brand (pure Dracula spec retokening, recharts replaced with zero-dependency inline SVGs, heroicons mapped to Lucide, XLE/XLO structural expression headers, and responsive layout hardening.)
 - **Dracula Theme**: Color palette and specification by [Zeno Rocha and the Dracula Theme community](https://draculatheme.com).
 - **Package & Additions**: Released under the [MIT License](LICENSE).

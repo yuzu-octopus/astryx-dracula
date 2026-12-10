@@ -37,14 +37,8 @@ import { Toolbar } from "@astryxdesign/core/Toolbar";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { AtSign, ChevronRight, Copy, FileText, Paperclip, Share2, X } from "lucide-react";
 import { type CSSProperties, useState } from "react";
+import { artifactPanelWidthVar, MOBILE_MAX_WIDTH } from "./ai-chat-logic";
 
-// Below this container width the split-pane collapses to a single chat column
-// and the artifact opens as a full-screen dialog instead. Single source:
-// MOBILE_MAX_WIDTH feeds useMediaQuery below, which both gates the panel and
-// routes openArtifact — no container query, no manual width read to drift.
-// 1023 keeps tablet widths from squeezing the chat into a ~100px rail beside
-// the 640px default artifact panel.
-const MOBILE_MAX_WIDTH = 1023;
 const root: CSSProperties = {
 	// The viewer owns its chrome: the root fills the viewport and the message
 	// list plus artifact body scroll inside it (editor pattern).
@@ -75,16 +69,6 @@ const articleBody: CSSProperties = {
 	maxWidth: 720,
 	marginInline: "auto",
 };
-
-// Width for the artifact panel. Plain style object — the panel unmounts below
-// the breakpoint (see useMediaQuery in the component), so no container query
-// or <style> tag is needed to hide it.
-const artifactPanelWidthVar = (size: number | string): CSSProperties =>
-	({
-		width: typeof size === "number" ? `${size}px` : size,
-		flexShrink: 0,
-		overflow: "hidden",
-	}) as CSSProperties;
 
 // Artifact content
 

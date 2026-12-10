@@ -59,6 +59,7 @@ import {
 	X,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { displayName } from "./messaging-shell-logic";
 
 // ---------------------------------------------------------------------------
 // Styles — semantic tokens only. Layout/Stack own their padding via props,
@@ -135,17 +136,6 @@ const threadComposerStyle: CSSProperties = { padding: "var(--spacing-3)" };
 // ---------------------------------------------------------------------------
 
 type Presence = "online" | "busy" | "offline";
-
-interface User {
-	name: string;
-}
-
-const USERS: Record<string, User> = {
-	mira: { name: "Mira Chen" },
-	devon: { name: "Devon Park" },
-	sasha: { name: "Sasha Ortiz" },
-	you: { name: "Riley Quinn" },
-};
 
 interface Channel {
 	id: string;
@@ -333,7 +323,7 @@ const RAIL_ITEMS = [
 
 // One thread message. The root carries the divider above the replies, so the
 function ThreadMessage({ reply }: { reply: ThreadReply }) {
-	const userName = USERS[reply.userId]?.name ?? "Unknown";
+	const userName = displayName(reply.userId);
 	return (
 		<ChatMessage sender="assistant" avatar={<Avatar name={userName} size="md" />}>
 			<ChatMessageBubble
@@ -381,13 +371,13 @@ function NavRow({
 
 function StreamMessageGroup({ message }: { message: StreamMessage }) {
 	const isSelf = message.userId === "you";
-	const user = USERS[message.userId] ?? { name: "Unknown" };
+	const userName = displayName(message.userId);
 	const lastIndex = message.bubbles.length - 1;
 
 	return (
 		<ChatMessage
 			sender={isSelf ? "user" : "assistant"}
-			avatar={isSelf ? undefined : <Avatar name={user.name} size="md" />}
+			avatar={isSelf ? undefined : <Avatar name={userName} size="md" />}
 		>
 			{message.bubbles.map((bubble, index) => (
 				<ChatMessageBubble
@@ -401,7 +391,7 @@ function StreamMessageGroup({ message }: { message: StreamMessage }) {
 									? "last"
 									: "middle"
 					}
-					name={!isSelf && index === 0 ? user.name : undefined}
+					name={!isSelf && index === 0 ? userName : undefined}
 					metadata={
 						index === lastIndex ? (
 							<ChatMessageMetadata timestamp={<Timestamp value={message.time} format="time" />} />
@@ -442,7 +432,7 @@ export default function MessagingShell() {
 		channel.name.toLowerCase().includes(normalizedQuery),
 	);
 	const visibleDms = DIRECT_MESSAGES.filter((dm) =>
-		(USERS[dm.userId]?.name ?? "Unknown").toLowerCase().includes(normalizedQuery),
+		displayName(dm.userId).toLowerCase().includes(normalizedQuery),
 	);
 
 	const showThreadPanel = isThreadOpen && !isThreadHidden;
@@ -551,12 +541,12 @@ export default function MessagingShell() {
 					{visibleDms.map((dm) => (
 						<NavRow
 							key={dm.id}
-							label={USERS[dm.userId]?.name ?? "Unknown"}
+							label={displayName(dm.userId)}
 							isSelected={selectedDmId === dm.id}
 							onSelect={() => setSelectedDmId(dm.id)}
 							startContent={
 								<Avatar
-									name={USERS[dm.userId]?.name ?? "Unknown"}
+									name={displayName(dm.userId)}
 									size="sm"
 									status={
 										<AvatarStatusDot

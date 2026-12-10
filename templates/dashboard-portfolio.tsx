@@ -18,6 +18,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import type { PixelWidth, TableColumn } from "@astryxdesign/core/Table";
 import { pixel, proportional } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { slotX, valueToY } from "astryx-dracula/shared/chart-geometry";
 import { CHART_HUES } from "astryx-dracula/shared/chart-hues";
 import { ChartLabel } from "astryx-dracula/shared/chart-labels";
 import { CHART_PANEL_STYLE } from "astryx-dracula/shared/chart-panel-style";
@@ -530,7 +531,7 @@ const PORTFOLIO_LEFT = 52;
 const PORTFOLIO_WIDTH = 500;
 const PORTFOLIO_STEP = PORTFOLIO_WIDTH / portfolioBars.length;
 const portfolioYFor = (v: number) =>
-	PORTFOLIO_BASE - ((v - PORTFOLIO_MIN) / (PORTFOLIO_MAX - PORTFOLIO_MIN)) * PORTFOLIO_PLOT;
+	valueToY(v, PORTFOLIO_MIN, PORTFOLIO_MAX, PORTFOLIO_BASE, PORTFOLIO_PLOT);
 const PORTFOLIO_Y_TICKS = [200000, 240000, 280000, 320000];
 // The chart annotates its own last point. Reading it from the series rather
 // than restating the anchor keeps the label true when the generator's noise
@@ -568,7 +569,7 @@ function PortfolioChart() {
 						return (
 							<rect
 								key={d.label}
-								x={PORTFOLIO_LEFT + i * PORTFOLIO_STEP + 1}
+								x={slotX(i, PORTFOLIO_LEFT, PORTFOLIO_STEP) + 1}
 								y={PORTFOLIO_BASE - h}
 								width={Math.max(2, PORTFOLIO_STEP - 2)}
 								height={h}

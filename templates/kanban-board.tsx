@@ -41,10 +41,10 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { applyCommitDrag, type ColumnId, type DropTarget, slotIndex } from "./kanban-board-logic";
 
 // ============= TYPES =============
 
-type ColumnId = "todo" | "in-progress" | "in-review" | "done";
 type Priority = "high" | "medium" | "low";
 
 interface WorkItem {
@@ -66,13 +66,6 @@ interface ColumnMeta {
 	emptyTitle: string;
 	emptyDescription: string;
 	emptyIcon: typeof Inbox;
-}
-
-// Where a dragged card will land: a column and an insertion index within it
-// (measured against the cards remaining after the dragged card is removed).
-interface DropTarget {
-	column: ColumnId;
-	index: number;
 }
 
 // Live state of an in-progress pointer drag. Coordinates are in viewport space.
@@ -510,18 +503,8 @@ export default function KanbanBoard() {
 				}
 			}
 
-			let index = ids.length;
-			for (let i = 0; i < ids.length; i++) {
-				const cardEl = cardEls.current.get(ids[i]);
-				if (!cardEl) {
-					continue;
-				}
-				const cr = cardEl.getBoundingClientRect();
-				if (py < cr.top + cr.height / 2) {
-					index = i;
-					break;
-				}
-			}
+			const rects = ids.map((cardId) => cardEls.current.get(cardId)?.getBoundingClientRect());
+			const index = slotIndex(rects, py);
 			return { column: colId, index };
 		}
 		return null;
@@ -530,23 +513,7 @@ export default function KanbanBoard() {
 	// Rebuild the flat item list so the dragged card lands at the resolved slot
 	// while every other card keeps its relative order.
 	const commitDrag = (id: string, target: DropTarget) => {
-		setItems((prev) => {
-			const moved = prev.find((it) => it.id === id);
-			if (!moved) {
-				return prev;
-			}
-
-			const rest = prev.filter((it) => it.id !== id);
-			const updated: WorkItem = { ...moved, column: target.column };
-			const colItems = rest.filter((it) => it.column === target.column);
-			const anchor = colItems[target.index];
-
-			if (!anchor) {
-				return [...rest, updated];
-			}
-			const at = rest.indexOf(anchor);
-			return [...rest.slice(0, at), updated, ...rest.slice(at)];
-		});
+		setItems((prev) => applyCommitDrag(prev, id, target));
 	};
 
 	const onCardPointerDown = (e: ReactPointerEvent, id: string) => {

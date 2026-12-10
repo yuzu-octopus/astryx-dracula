@@ -9,6 +9,8 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import ChapteredDoc, { ChapterArtFrame } from "astryx-dracula/shared/chaptered-doc";
 import type { ChapterGroup } from "astryx-dracula/shared/chaptered-doc-config";
+import { slotX } from "astryx-dracula/shared/chart-geometry";
+import { CHART_HUES } from "astryx-dracula/shared/chart-hues";
 import { SceneFrame } from "astryx-dracula/shared/scene-frame";
 import {
 	Boxes,
@@ -666,29 +668,26 @@ thorough reasoning)`,
 // does not fit a linear axis. Heights are the log of each generation footprint
 // relative to V4.1-Flash; the smallest keeps a visible floor rather than
 // collapsing to zero, and the labels carry the real ratios.
-const FOOTPRINT_BARS = [
+const FOOTPRINT_BARS: BarSceneBar[] = [
 	{
-		x: 74,
-		height: 120,
 		name: "DeepSeek-V1",
 		value: "437x",
-		fill: "var(--dracula-comment)",
+		height: 120,
+		fill: CHART_HUES.muted,
 		opacity: 0.5,
 	},
 	{
-		x: 176,
-		height: 27,
 		name: "V4-Flash",
 		value: "4x",
-		fill: "var(--dracula-comment)",
+		height: 27,
+		fill: CHART_HUES.muted,
 		opacity: 0.75,
 	},
 	{
-		x: 278,
-		height: 5,
 		name: "V4.1-Flash",
 		value: "890 B",
-		fill: "var(--dracula-cyan)",
+		height: 5,
+		fill: CHART_HUES.cyan,
 		opacity: 1,
 	},
 ];
@@ -696,17 +695,53 @@ const FOOTPRINT_BARS = [
 // One axis height for every bar scene: footprint, FP4 and eval all read 176.
 const CHART_BASELINE = 176;
 
-function FootprintScene({ alt }: { alt: string }) {
+interface BarSceneBar {
+	name: string;
+	value: string;
+	height: number;
+	fill: string;
+	opacity: number;
+	labelDx?: number;
+	labelDy?: number;
+}
+
+// One bar scene for footprint, FP4, and eval: identical axis, bars, value
+// labels, name labels, and title and footer lines. Only the data, slot
+// step, bar width, and label opacities differ per scene.
+function BarScene({
+	alt,
+	bars,
+	left,
+	step,
+	barWidth,
+	title,
+	titleOpacity,
+	footer,
+	footerOpacity,
+	valueOpacity,
+}: {
+	alt: string;
+	bars: BarSceneBar[];
+	left: number;
+	step: number;
+	barWidth: number;
+	title: string;
+	titleOpacity?: number;
+	footer: string;
+	footerOpacity?: number;
+	valueOpacity?: number;
+}) {
+	const placed = bars.map((bar, slot) => ({ bar, x: slotX(slot, left, step) }));
 	return (
 		<SceneFrame label={alt}>
 			{/* Axis line, not text: comment clears the 3:1 graphical floor here. */}
-			<path d={`M40 ${CHART_BASELINE} H360`} stroke="var(--dracula-comment)" strokeOpacity={0.4} />
-			{FOOTPRINT_BARS.map((bar) => (
+			<path d={`M40 ${CHART_BASELINE} H360`} stroke={CHART_HUES.muted} strokeOpacity={0.4} />
+			{placed.map(({ bar, x }) => (
 				<g key={bar.name}>
 					<rect
-						x={bar.x}
+						x={x}
 						y={CHART_BASELINE - bar.height}
-						width="44"
+						width={barWidth}
 						height={bar.height}
 						rx="2"
 						fill={bar.fill}
@@ -717,12 +752,13 @@ function FootprintScene({ alt }: { alt: string }) {
               comment-family fills at that alpha measure 2.81-3.17:1, under
               the 4.5:1 text floor. */}
 					<text
-						x={bar.x + 22}
-						y={CHART_BASELINE - bar.height - 9}
+						x={x + barWidth / 2 + (bar.labelDx ?? 0)}
+						y={CHART_BASELINE - bar.height - 9 + (bar.labelDy ?? 0)}
 						fontFamily="var(--font-family-mono)"
 						fontSize="11"
 						textAnchor="middle"
 						fill="var(--color-text-highlight)"
+						fillOpacity={valueOpacity}
 					>
 						{bar.value}
 					</text>
@@ -738,21 +774,35 @@ function FootprintScene({ alt }: { alt: string }) {
 				fill="var(--color-text-paragraph)"
 				textAnchor="middle"
 			>
-				{FOOTPRINT_BARS.map((bar) => (
-					<text key={bar.name} x={bar.x + 22} y={CHART_BASELINE + 16}>
+				{placed.map(({ bar, x }) => (
+					<text key={bar.name} x={x + barWidth / 2} y={CHART_BASELINE + 16}>
 						{bar.name}
 					</text>
 				))}
 			</g>
 			<g fontFamily="var(--font-family-mono)" fontSize="10" fill="var(--color-text-paragraph)">
-				<text x="40" y="30">
-					Global KV cache per token, log scale
+				<text x="40" y="30" fillOpacity={titleOpacity}>
+					{title}
 				</text>
-				<text x="40" y="208">
-					about 4x below V4-Flash, 437x below V1
+				<text x="40" y="208" fillOpacity={footerOpacity}>
+					{footer}
 				</text>
 			</g>
 		</SceneFrame>
+	);
+}
+
+function FootprintScene({ alt }: { alt: string }) {
+	return (
+		<BarScene
+			alt={alt}
+			bars={FOOTPRINT_BARS}
+			left={74}
+			step={102}
+			barWidth={44}
+			title="Global KV cache per token, log scale"
+			footer="about 4x below V4-Flash, 437x below V1"
+		/>
 	);
 }
 
@@ -1256,21 +1306,19 @@ function MhcShiftScene({ alt }: { alt: string }) {
 // ─── Scene: FP4 halves the main KV ───────────────────────────────────────────
 // Two bars on a 2:1 scale: eight bits per value against four. The footer
 // carries the safety argument, a format ceiling far above anything observed.
-const FP4_BARS = [
+const FP4_BARS: BarSceneBar[] = [
 	{
 		name: "DeepSeek-V4",
 		value: "FP8",
-		x: 110,
 		height: 120,
-		fill: "var(--dracula-comment)",
+		fill: CHART_HUES.muted,
 		opacity: 0.75,
 	},
 	{
 		name: "V4.1-Flash",
 		value: "FP4 E2M1",
-		x: 230,
 		height: 60,
-		fill: "var(--dracula-green)",
+		fill: CHART_HUES.green,
 		opacity: 0.9,
 	},
 ];
@@ -1279,74 +1327,37 @@ const FP4_BARS = [
 
 function Fp4Scene({ alt }: { alt: string }) {
 	return (
-		<SceneFrame label={alt}>
-			<path d={`M40 ${CHART_BASELINE} H360`} stroke="var(--dracula-comment)" strokeOpacity={0.4} />
-			{FP4_BARS.map((bar) => (
-				<g key={bar.name}>
-					<rect
-						x={bar.x}
-						y={CHART_BASELINE - bar.height}
-						width="44"
-						height={bar.height}
-						rx="2"
-						fill={bar.fill}
-						fillOpacity={bar.opacity}
-					/>
-					<text
-						x={bar.x + 22}
-						y={CHART_BASELINE - bar.height - 9}
-						fontFamily="var(--font-family-mono)"
-						fontSize="11"
-						textAnchor="middle"
-						fill="var(--color-text-highlight)"
-						fillOpacity={0.95}
-					>
-						{bar.value}
-					</text>
-				</g>
-			))}
-			<g
-				fontFamily="var(--font-family-mono)"
-				fontSize="10"
-				fill="var(--color-text-paragraph)"
-				textAnchor="middle"
-			>
-				{FP4_BARS.map((bar) => (
-					<text key={bar.name} x={bar.x + 22} y={CHART_BASELINE + 16}>
-						{bar.name}
-					</text>
-				))}
-			</g>
-			<g fontFamily="var(--font-family-mono)" fontSize="10" fill="var(--color-text-paragraph)">
-				<text x="40" y="30" fillOpacity={0.85}>
-					Main KV storage per value
-				</text>
-				<text x="40" y="208" fillOpacity={0.7}>
-					four bits per value, same cache: ceiling 2688, largest seen about 10
-				</text>
-			</g>
-		</SceneFrame>
+		<BarScene
+			alt={alt}
+			bars={FP4_BARS}
+			left={110}
+			step={120}
+			barWidth={44}
+			title="Main KV storage per value"
+			titleOpacity={0.85}
+			footer="four bits per value, same cache: ceiling 2688, largest seen about 10"
+			footerOpacity={0.7}
+			valueOpacity={0.95}
+		/>
 	);
 }
 
 // ─── Scene: what the compression bought on DeepSWE ───────────────────────────
 // Three bars on a linear 0-80 scale: the previous generation, V4.1-Flash,
 // and the frontier reference. The caption states the reading plainly.
-const EVAL_BARS = [
+const EVAL_BARS: BarSceneBar[] = [
 	{
 		name: "V4-Flash",
 		value: "54.4%",
-		x: 70,
 		height: 95,
-		fill: "var(--dracula-comment)",
+		fill: CHART_HUES.muted,
 		opacity: 0.75,
 	},
 	{
 		name: "Opus-5",
 		value: "74.0%",
-		x: 170,
 		height: 129,
-		fill: "var(--dracula-comment)",
+		fill: CHART_HUES.muted,
 		opacity: 0.5,
 		labelDx: 24,
 		labelDy: 0,
@@ -1354,9 +1365,8 @@ const EVAL_BARS = [
 	{
 		name: "V4.1-Flash",
 		value: "74.2%",
-		x: 270,
 		height: 130,
-		fill: "var(--dracula-green)",
+		fill: CHART_HUES.green,
 		opacity: 0.9,
 	},
 ];
@@ -1365,53 +1375,18 @@ const EVAL_BARS = [
 
 function EvalScene({ alt }: { alt: string }) {
 	return (
-		<SceneFrame label={alt}>
-			<path d={`M40 ${CHART_BASELINE} H360`} stroke="var(--dracula-comment)" strokeOpacity={0.4} />
-			{EVAL_BARS.map((bar) => (
-				<g key={bar.name}>
-					<rect
-						x={bar.x}
-						y={CHART_BASELINE - bar.height}
-						width="48"
-						height={bar.height}
-						rx="2"
-						fill={bar.fill}
-						fillOpacity={bar.opacity}
-					/>
-					<text
-						x={bar.x + 24 + (bar.labelDx ?? 0)}
-						y={CHART_BASELINE - bar.height - 9 + (bar.labelDy ?? 0)}
-						fontFamily="var(--font-family-mono)"
-						fontSize="11"
-						textAnchor="middle"
-						fill="var(--color-text-highlight)"
-						fillOpacity={0.95}
-					>
-						{bar.value}
-					</text>
-				</g>
-			))}
-			<g
-				fontFamily="var(--font-family-mono)"
-				fontSize="10"
-				fill="var(--color-text-paragraph)"
-				textAnchor="middle"
-			>
-				{EVAL_BARS.map((bar) => (
-					<text key={bar.name} x={bar.x + 24} y={CHART_BASELINE + 16}>
-						{bar.name}
-					</text>
-				))}
-			</g>
-			<g fontFamily="var(--font-family-mono)" fontSize="10" fill="var(--color-text-paragraph)">
-				<text x="40" y="30" fillOpacity={0.85}>
-					DeepSWE v1.1 resolved
-				</text>
-				<text x="40" y="208" fillOpacity={0.7}>
-					74.2% beats the frontier at a quarter of the cache
-				</text>
-			</g>
-		</SceneFrame>
+		<BarScene
+			alt={alt}
+			bars={EVAL_BARS}
+			left={70}
+			step={100}
+			barWidth={48}
+			title="DeepSWE v1.1 resolved"
+			titleOpacity={0.85}
+			footer="74.2% beats the frontier at a quarter of the cache"
+			footerOpacity={0.7}
+			valueOpacity={0.95}
+		/>
 	);
 }
 

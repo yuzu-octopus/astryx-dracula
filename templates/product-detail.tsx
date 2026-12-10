@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill] > LC[p=6] > G[c={min:280} g=8] > (V[g=3] > (AR[ratio=4/5] > Scene{SceneTile}) + (G[c=3 g=2] > (AR[ratio=1] > SC > Scene{SceneTile})*6)) + (V[g=0] > V[g=8] > (V[g=3] > Hd"Midnight Ceremony Mug & Plate Set"[level=1 t=display-2] + (H[g=1] > Ic*5 + Tx"4.3 (128)") + (H[g=2] > Tx"$89.00"[t=large] + Tx"$119.00"[t=body] + Tk"Sale")) + Tx"A hand-thrown mug and plate set"[t=large] + (V[g=3] > Tx"Glaze"[t=label] + SG"Glaze" > SGI*3) + (V[g=3] > Tx"Finish"[t=label] + SG"Finish" > SGI*3) + (V[g=3] > Tx"Quantity"[t=label] + (H[g=1] > B.ghost"-" + (Ctr[w=100] > NI"1") + B.ghost"+")) + (V[g=3] > Bn + B.primary"Add to cart" + B.secondary"Buy it now") + (ColG > (Col > (Hd"Composition"[level=3] + Tx"High-fire stoneware clay…"[t=body])) + (Col > (Hd"Delivery & Returns"[level=3] + Tx"Free shipping on all ceramics orders over $75…"[t=body])) + (Col > (Hd"Dimensions"[level=3] + Tx"Mug height: 9.5 cm / 3.75 in…"[t=body]))))
+//   L[h=fill] > LC[p=6] > G[c={min:280} g=8] > (V[g=3] > (AR[ratio=4/5] > Scene{SceneTile}) + (SCG"Product images"[hidden] > (G[c=3 g=2] > (AR[ratio=1] > SC > Scene{SceneTile})*6))) + (V[g=0] > V[g=8] > (V[g=3] > Hd"Midnight Ceremony Mug & Plate Set"[level=1 t=display-2] + (H[g=1] > Ic*5 + Tx"4.3 (128)") + (H[g=2] > Tx"$89.00"[t=large] + Tx"$119.00"[t=body] + Tk"Sale")) + Tx"A hand-thrown mug and plate set"[t=large] + (V[g=3] > Tx"Glaze"[t=label] + SG"Glaze" > SGI*3) + (V[g=3] > Tx"Finish"[t=label] + SG"Finish" > SGI*3) + (V[g=3] > Tx"Quantity"[t=label] + (H[g=1] > B.ghost"-" + (Ctr[w=100] > NI"1") + B.ghost"+")) + (V[g=3] > Bn + B.primary"Add to cart" + B.secondary"Buy it now") + (ColG > (Col > (Hd"Composition"[level=3] + Tx"High-fire stoneware clay…"[t=body])) + (Col > (Hd"Delivery & Returns"[level=3] + Tx"Free shipping on all ceramics orders over $75…"[t=body])) + (Col > (Hd"Dimensions"[level=3] + Tx"Mug height: 9.5 cm / 3.75 in…"[t=body]))))
 
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Banner } from "@astryxdesign/core/Banner";
@@ -15,6 +15,7 @@ import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { SelectableCard } from "@astryxdesign/core/SelectableCard";
+import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { formatMoney } from "astryx-dracula/shared/format-money";
@@ -102,23 +103,29 @@ function ImageGallery({ selected, onSelect }: { selected: number; onSelect: (i: 
 			<AspectRatio ratio={4 / 5} style={galleryImageClip}>
 				<SceneTile label={PRODUCT.name} hue={heroHue} size="lg" />
 			</AspectRatio>
-			<Grid columns={3} gap={2}>
-				{IMAGES.map((hue, i) => (
-					<AspectRatio key={hue} ratio={1}>
-						<SelectableCard
-							label={`Product image ${i + 1}`}
-							isSelected={selected === i}
-							onChange={() => onSelect(i)}
-							variant="transparent"
-							padding={0}
-							width="100%"
-							height="100%"
-						>
-							<SceneTile label={`Product image ${i + 1}`} hue={hue} size="lg" />
-						</SelectableCard>
-					</AspectRatio>
-				))}
-			</Grid>
+			<SelectableCardGroup
+				label="Product images"
+				isLabelHidden
+				value={String(selected)}
+				onChange={(value) => onSelect(Number(value))}
+			>
+				<Grid columns={3} gap={2}>
+					{IMAGES.map((hue, i) => (
+						<AspectRatio key={hue} ratio={1}>
+							<SelectableCard
+								label={`Product image ${i + 1}`}
+								value={String(i)}
+								variant="transparent"
+								padding={0}
+								width="100%"
+								height="100%"
+							>
+								<SceneTile label={`Product image ${i + 1}`} hue={hue} size="lg" />
+							</SelectableCard>
+						</AspectRatio>
+					))}
+				</Grid>
+			</SelectableCardGroup>
 		</VStack>
 	);
 }

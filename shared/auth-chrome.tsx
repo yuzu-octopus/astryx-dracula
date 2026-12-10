@@ -38,10 +38,11 @@ export function LoginBrand() {
 
 // Shared password-login core: the centered header, credential fields, primary
 // CTA, signup line and terms line every password page in the family carries.
-// The three pages differed only in what sits between the CTA and the signup
-// line (nothing, or the SSO divider + provider buttons) and in their outer
-// shell — login-split's two-column grid and login-sso's step machine keep
-// their own markup and take the pieces below instead of this whole card.
+// login and login-card take this whole card. login-split keeps its
+// two-column grid shell and takes AuthLoginFields (fields + CTA) inside it.
+// login-sso's step machine shows one field per step with its own labels and
+// CTAs, so it keeps its own field markup and takes only the shared form
+// state (useLoginForm in shared/login-demo).
 export function AuthCard({
 	selfHash,
 	signupLink = AUTH_SIGNUP_LINK,

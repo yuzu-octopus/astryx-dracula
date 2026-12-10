@@ -9,6 +9,14 @@
 
 import { Selector } from "@astryxdesign/core/Selector";
 import { CURRENCIES, TIMEZONES } from "astryx-dracula/shared/settings-data";
+import {
+	beginLocaleDraft,
+	commitLocaleDraft,
+	discardLocaleDraft,
+	editLocaleDraft,
+	type LocaleDraft,
+	type LocaleValues,
+} from "astryx-dracula/shared/settings-locale-config";
 import { ExpandableRow } from "astryx-dracula/shared/settings-rows";
 import { type CSSProperties, useState } from "react";
 
@@ -51,23 +59,47 @@ export function LocaleSection({
 	style?: CSSProperties;
 }) {
 	const { currency, setCurrency, timezone, setTimezone } = locale;
+	const [draft, setDraft] = useState<LocaleDraft | null>(null);
+	const editDraft = (patch: Partial<LocaleValues>) => {
+		setDraft((prev) => {
+			const base = prev?.isActive ? prev : beginLocaleDraft({ currency, timezone });
+			return editLocaleDraft(base, patch);
+		});
+	};
+	const handleEdit = (row: string) => {
+		setDraft(beginLocaleDraft({ currency, timezone }));
+		onEdit(row);
+	};
+	const handleSave = () => {
+		const committed = draft ? commitLocaleDraft(draft) : null;
+		if (committed) {
+			setCurrency(committed.currency);
+			setTimezone(committed.timezone);
+		}
+		setDraft(null);
+		onSave();
+	};
+	const handleCancel = () => {
+		setDraft((prev) => (prev ? discardLocaleDraft(prev) : prev));
+		onCancel();
+	};
 	return (
 		<>
 			<ExpandableRow
 				label="Preferred currency"
 				value={CURRENCIES.find((c) => c.value === currency)?.label ?? currency}
 				isExpanded={expandedRow === "currency"}
-				onEdit={() => onEdit("currency")}
-				onCancel={onCancel}
-				onSave={onSave}
+				onEdit={() => handleEdit("currency")}
+				onCancel={handleCancel}
+				onSave={handleSave}
 				style={style}
 			>
 				<Selector
 					label="Currency"
 					isLabelHidden
 					size="lg"
-					value={currency}
-					onChange={setCurrency}
+					value={draft?.current.currency ?? currency}
+					onChange={(value) => editDraft({ currency: value })}
 					options={CURRENCIES}
 				/>
 			</ExpandableRow>
@@ -75,17 +107,17 @@ export function LocaleSection({
 				label="Time zone"
 				value={TIMEZONES.find((t) => t.value === timezone)?.label ?? timezone}
 				isExpanded={expandedRow === "timezone"}
-				onEdit={() => onEdit("timezone")}
-				onCancel={onCancel}
-				onSave={onSave}
+				onEdit={() => handleEdit("timezone")}
+				onCancel={handleCancel}
+				onSave={handleSave}
 				style={style}
 			>
 				<Selector
 					label="Time zone"
 					isLabelHidden
 					size="lg"
-					value={timezone}
-					onChange={setTimezone}
+					value={draft?.current.timezone ?? timezone}
+					onChange={(value) => editDraft({ timezone: value })}
 					options={TIMEZONES}
 				/>
 			</ExpandableRow>

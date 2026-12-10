@@ -20,7 +20,7 @@ import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { ProductSwatch, RevenueChart } from "astryx-dracula/shared/revenue-chart";
-import type { SceneHue } from "astryx-dracula/shared/scene-hues";
+import { SCENE_HUES, type SceneHue } from "astryx-dracula/shared/scene-hues";
 import { Download, Filter, Plus } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -116,7 +116,7 @@ function columnsFor(selfHash: string, products: OrderDeskProduct[]): TableColumn
 				// consumer-controlled rows, so look it up once and fall back
 				// to the catalogue head instead of throwing inside the cell.
 				const product: OrderDeskProduct | undefined = products[item.imageIndex];
-				const accent: SceneHue = product?.accent ?? products[0].accent;
+				const accent: SceneHue = product?.accent ?? products[0]?.accent ?? SCENE_HUES.muted;
 				return (
 					<HStack gap={3} vAlign="center">
 						<ProductSwatch accent={accent} label={item.product} />

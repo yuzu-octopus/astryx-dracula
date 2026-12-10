@@ -118,4 +118,4 @@ XLO suits multi-line prompts and outlines, XLE suits one-liners.
 
 ## Template headers
 
-All 45 templates carry their canonical structural XLE in a header comment (`// XLE (...)`). When reading or modifying any template, read the header comment first to grasp the entire component tree at ~1/5th the token cost. It is a reading aid and a drift check, not a validated artifact: for structural changes, update the header and the file together, and never the header alone. Inverse pointer: structural edits start from the header XLE — see the Templates section in `SKILL.md`.
+All 49 templates (`ls templates/*.tsx | wc -l`) carry their canonical structural XLE in a header comment (`// XLE (...)`). When reading or modifying any template, read the header comment first to grasp the entire component tree at ~1/5th the token cost. It is a reading aid and a drift check, not a validated artifact: for structural changes, update the header and the file together, and never the header alone. Inverse pointer: structural edits start from the header XLE — see the Templates section in `SKILL.md`.

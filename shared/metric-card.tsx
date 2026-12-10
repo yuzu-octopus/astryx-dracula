@@ -26,13 +26,19 @@ export function MetricCard({
 	label: string;
 	value: string;
 	change: string;
-	/** Defaults to "no leading minus means positive". */
+	/** When unset, a leading "+" is positive; a leading hyphen-minus or U+2212 minus sign, or no sign at all, is negative. */
 	positive?: boolean;
 	caption?: string;
 	/** Rendered as a thirty-day trend sparkline when provided. */
 	sparkline?: SparkPoint[];
 }) {
-	const isPositive = positive ?? !change.startsWith("-");
+	// Strip the leading sign before deciding: "+" is positive, hyphen-minus
+	// and the U+2212 minus sign are negative, and no sign char (including an
+	// empty change) is not positive either.
+	const trimmed = change.trimStart();
+	const hasPlusSign = trimmed.startsWith("+");
+	const hasMinusSign = trimmed.startsWith("-") || trimmed.startsWith("−");
+	const isPositive = positive ?? (hasPlusSign && !hasMinusSign);
 	return (
 		<Card>
 			<VStack gap={2}>
@@ -48,9 +54,9 @@ export function MetricCard({
 				<Text type="supporting" color="secondary">
 					{caption}
 				</Text>
-				{sparkline && (
+				{sparkline?.length ? (
 					<Sparkline data={sparkline} label={`${label} thirty-day trend`} positive={isPositive} />
-				)}
+				) : null}
 			</VStack>
 		</Card>
 	);

@@ -1,52 +1,13 @@
-// Characterization suite for plan 008 — kanban slot math.
-// Mirrors templates/kanban-board.tsx commitDrag (:525-543) and the
-// computeTarget midpoint loop (:506-517) verbatim: both are unexported
-// (closures inside the component), so this file pins the algorithm
-// character-for-character until plan 008 exports the real helpers and
-// binds this suite to them. No mocks; no rendering.
+// Characterization suite — kanban slot math, bound to the real helpers
+// templates/kanban-board.tsx uses (applyCommitDrag and slotIndex in
+// ./kanban-board-logic). No mocks; no rendering.
 import { describe, expect, test } from "bun:test";
-
-type ColumnId = "todo" | "in-progress" | "in-review" | "done";
+import { applyCommitDrag, type ColumnId, slotIndex } from "./kanban-board-logic";
 
 interface WorkItem {
 	id: string;
 	column: ColumnId;
 	title: string;
-}
-
-interface DropTarget {
-	column: ColumnId;
-	index: number;
-}
-
-// Verbatim mirror of commitDrag's setItems updater.
-function applyCommitDrag(prev: WorkItem[], id: string, target: DropTarget): WorkItem[] {
-	const moved = prev.find((it) => it.id === id);
-	if (!moved) {
-		return prev;
-	}
-	const rest = prev.filter((it) => it.id !== id);
-	const updated: WorkItem = { ...moved, column: target.column };
-	const colItems = rest.filter((it) => it.column === target.column);
-	const anchor = colItems[target.index];
-	if (!anchor) {
-		return [...rest, updated];
-	}
-	const at = rest.indexOf(anchor);
-	return [...rest.slice(0, at), updated, ...rest.slice(at)];
-}
-
-// Verbatim mirror of computeTarget's midpoint scan (rects stand in for
-// getBoundingClientRect results; the dragged card is already excluded).
-function slotIndex(rects: Array<{ top: number; height: number }>, py: number): number {
-	let index = rects.length;
-	for (let i = 0; i < rects.length; i++) {
-		if (py < rects[i].top + rects[i].height / 2) {
-			index = i;
-			break;
-		}
-	}
-	return index;
 }
 
 const item = (id: string, column: ColumnId, title = id): WorkItem => ({ id, column, title });
@@ -139,32 +100,20 @@ describe("kanban computeTarget midpoint scan", () => {
 	test("empty column resolves to slot 0", () => {
 		expect(slotIndex([], 50)).toBe(0);
 	});
+
+	test("undefined rect is skipped but keeps its index", () => {
+		const withGap = [{ top: 0, height: 80 }, undefined, { top: 200, height: 80 }];
+		expect(slotIndex(withGap, 50)).toBe(2);
+		expect(slotIndex(withGap, 239)).toBe(2);
+		expect(slotIndex(withGap, 240)).toBe(3);
+	});
 });
 
-// Probe A verdict (FIXED): a pointercancel mid-drag left the ghost slot,
-// userSelect=none, and the window listeners behind because teardown only
-// listened for pointerup. The cancel path below mirrors the component: it
-// runs the same teardown as pointerup and clears drag state without
-// committing the pending target.
+/* Pointercancel teardown lives in the onCardPointerDown closure in
+   kanban-board.tsx (window listeners + setDrag) with no pure helper to
+   bind here, so no local simulation is kept; only the real commit path
+   below is asserted. */
 describe("kanban pointercancel teardown", () => {
-	test("cancel clears drag state and never commits the pending target", () => {
-		let drag: { target: DropTarget } | null = { target: { column: "todo", index: 1 } };
-		const committed: DropTarget | null = null;
-		const listeners: Record<string, boolean> = {
-			pointermove: true,
-			pointerup: true,
-			pointercancel: true,
-		};
-		// onCancel: teardown + clear, no commit.
-		delete listeners.pointermove;
-		delete listeners.pointerup;
-		delete listeners.pointercancel;
-		drag = null;
-		expect(drag).toBeNull();
-		expect(committed).toBeNull();
-		expect(Object.keys(listeners).length).toBe(0);
-	});
-
 	test("pointerup still commits the pending target (normal flow unchanged)", () => {
 		const prev = [item("a", "todo"), item("b", "todo")];
 		const out = applyCommitDrag(prev, "a", { column: "todo", index: 1 });

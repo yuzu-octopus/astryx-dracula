@@ -9,10 +9,17 @@ import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { SiteShell } from "./Chrome";
-import { BareTemplate, TemplateDetail, TemplatesIndex } from "./Templates";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { TEMPLATE_IDS } from "./templateRegistry";
 
 const Bento = lazy(() => import("./Bento").then((m) => ({ default: m.Bento })));
+const TemplatesIndex = lazy(() =>
+	import("./Templates").then((m) => ({ default: m.TemplatesIndex })),
+);
+const TemplateDetail = lazy(() =>
+	import("./Templates").then((m) => ({ default: m.TemplateDetail })),
+);
+const BareTemplate = lazy(() => import("./Templates").then((m) => ({ default: m.BareTemplate })));
 
 function useHash(): string {
 	const [hash, setHash] = useState(window.location.hash);
@@ -34,29 +41,42 @@ function Router() {
 	const hash = useHash();
 	if (bare != null) {
 		return (
-			<Suspense fallback={null}>
-				{TEMPLATE_IDS.includes(bare) ? <BareTemplate id={bare} /> : <TemplatesIndex />}
-			</Suspense>
+			<ErrorBoundary key={`${hash}:${bare}`}>
+				<Suspense fallback={null}>
+					{TEMPLATE_IDS.includes(bare) ? <BareTemplate id={bare} /> : <TemplatesIndex />}
+				</Suspense>
+			</ErrorBoundary>
 		);
 	}
 	// The bento is a showcase page, so it gets the site chrome like every other
 	// one -- the nav is how a visitor finds the rest of the kit.
 	if (hash === "#/bento") {
 		return (
-			<Suspense fallback={null}>
-				<SiteShell ctaHref="#/templates" isWide>
-					<Bento />
-				</SiteShell>
-			</Suspense>
+			<ErrorBoundary key={`${hash}:${bare}`}>
+				<Suspense fallback={null}>
+					<SiteShell ctaHref="#/templates" isWide>
+						<Bento />
+					</SiteShell>
+				</Suspense>
+			</ErrorBoundary>
 		);
 	}
-	if (hash === "#/templates") return <TemplatesIndex />;
-	const match = hash.match(/^#\/templates\/([\w-]+)$/);
+	if (hash === "#/templates")
+		return (
+			<ErrorBoundary key={`${hash}:${bare}`}>
+				<Suspense fallback={null}>
+					<TemplatesIndex />
+				</Suspense>
+			</ErrorBoundary>
+		);
+	const match = hash.match(/^#\/templates\/([\w-]+)\/?$/);
 	if (match) {
 		return (
-			<Suspense fallback={null}>
-				<TemplateDetail id={match[1]} />
-			</Suspense>
+			<ErrorBoundary key={`${hash}:${bare}`}>
+				<Suspense fallback={null}>
+					<TemplateDetail id={match[1]} />
+				</Suspense>
+			</ErrorBoundary>
 		);
 	}
 	return <App />;

@@ -54,6 +54,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
 import { type CSSProperties, useId, useMemo, useRef, useState } from "react";
+import { errorsByStep as computeErrorsByStep, PLANS, parseEmails } from "./form-wizard-logic";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -80,30 +81,6 @@ const ROLE_LABELS: Record<string, string> = {
 	guest: "Guest",
 };
 
-const PLANS = [
-	{
-		id: "starter",
-		label: "Starter",
-		pricePerSeat: 0,
-		seatLimit: 5,
-		description: "Up to 5 members, 3 projects, community support.",
-	},
-	{
-		id: "growth",
-		label: "Growth",
-		pricePerSeat: 24,
-		seatLimit: 250,
-		description: "Unlimited projects, integrations, and standard support.",
-	},
-	{
-		id: "scale",
-		label: "Scale",
-		pricePerSeat: 48,
-		seatLimit: 2000,
-		description: "Advanced controls, a 99.9% SLA, and a dedicated CSM.",
-	},
-];
-
 const ADDONS = [
 	{
 		id: "sso",
@@ -124,13 +101,6 @@ const ADDONS = [
 		description: "Four-hour response target, 24/5.",
 	},
 ];
-
-// Reserved slugs the backend would reject; checked client-side so the person
-// finds out while typing rather than after pressing Create.
-const TAKEN_SLUGS = ["admin", "app", "api", "grimoire", "support"];
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 const DEFAULT_INVITES = [
 	"amara.diallo@moonhollow.dev",
@@ -160,14 +130,6 @@ const footerZone: CSSProperties = { flexBasis: 0 };
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const money = (n: number) => (n === 0 ? "$0" : `$${n.toLocaleString()}`);
-
-/** Split a textarea of addresses on newlines and commas, dropping blanks. */
-function parseEmails(raw: string): string[] {
-	return raw
-		.split(/[\n,]/)
-		.map((line) => line.trim())
-		.filter(Boolean);
-}
 
 export default function FormWizardPage() {
 	// Field wraps controls that have no label of their own; it needs an id to
@@ -225,12 +187,7 @@ export default function FormWizardPage() {
 	const [isCreated, setIsCreated] = useState(false);
 
 	const emails = useMemo(() => parseEmails(invites), [invites]);
-	const invalidEmails = useMemo(
-		() => emails.filter((email) => !EMAIL_PATTERN.test(email)),
-		[emails],
-	);
 	const plan = PLANS.find((p) => p.id === planId) ?? PLANS[0];
-	const inviteCount = emails.length;
 	const selectedAddons = useMemo(() => {
 		const chosen = new Set(addons);
 		return ADDONS.filter((a) => chosen.has(a.id));
@@ -241,43 +198,18 @@ export default function FormWizardPage() {
 	// One rule set, read by the Next button, the Stepper tint, the review step's
 	// issue list and the disabled submit. Keyed by step index, so a step's
 	// validity is a lookup and the first key is the first field on the page.
-	const errorsByStep = useMemo<Array<Record<string, string>>>(() => {
-		const workspace: Record<string, string> = {};
-		if (!name.trim()) {
-			workspace.name = "Enter a name for the workspace.";
-		}
-		if (!slug.trim()) {
-			workspace.slug = "Enter a URL for the workspace.";
-		} else if (!SLUG_PATTERN.test(slug)) {
-			workspace.slug =
-				"Use lowercase letters, numbers, and hyphens, starting and ending with a letter or number.";
-		} else if (TAKEN_SLUGS.includes(slug)) {
-			workspace.slug = `grimoire.app/${slug} is already taken.`;
-		}
-
-		const team: Record<string, string> = {};
-		if (invalidEmails.length > 0) {
-			team.invites = `Not a valid email address: ${invalidEmails.join(", ")}`;
-		}
-
-		const planStep: Record<string, string> = {};
-		if (seats < 1) {
-			planStep.seats = "A workspace needs at least one seat.";
-		} else if (seats > plan.seatLimit) {
-			planStep.seats = `${plan.label} tops out at ${plan.seatLimit} seats. Choose a larger plan or reduce the seat count.`;
-		} else if (seats < inviteCount + 1) {
-			planStep.seats = `You are inviting ${inviteCount} ${
-				inviteCount === 1 ? "person" : "people"
-			} plus yourself, so you need at least ${inviteCount + 1} seats.`;
-		}
-
-		const review: Record<string, string> = {};
-		if (!acceptedTerms) {
-			review.terms = "Accept the terms to create the workspace.";
-		}
-
-		return [workspace, team, planStep, review];
-	}, [name, slug, invalidEmails, seats, plan, inviteCount, acceptedTerms]);
+	const errorsByStep = useMemo<Array<Record<string, string>>>(
+		() =>
+			computeErrorsByStep({
+				name,
+				slug,
+				invites,
+				planId,
+				seats,
+				acceptedTerms,
+			}),
+		[name, slug, invites, planId, seats, acceptedTerms],
+	);
 
 	/** Errors to render for a step: only once the person has tried to leave it. */
 	const shownErrors = (index: number): Record<string, string> =>

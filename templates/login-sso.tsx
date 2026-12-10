@@ -27,14 +27,14 @@ import {
 	AUTH_TERMS_PRIVACY,
 	AUTH_TERMS_SERVICE,
 } from "astryx-dracula/shared/auth-copy";
-import { demoLogin } from "astryx-dracula/shared/login-demo";
+import { useLoginForm } from "astryx-dracula/shared/login-demo";
 // ============= ICONS (verified lucide-react exports) =============
 // ShieldCheck ← ShieldCheckIcon.
 import { ShieldCheck } from "lucide-react";
 //   Step-conditional h1: the email and SSO-confirm steps each render their own
 //   h1 (email entry vs provider confirm); the password fallback reuses the
 //   family heading, so exactly one h1 shows per step.
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 type SSOProvider = {
 	name: string;
@@ -64,10 +64,8 @@ type Step = "email" | "sso-confirm" | "password-fallback";
 
 export default function LoginSso() {
 	const [step, setStep] = useState<Step>("email");
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-	const [error, setError] = useState<string | null>(null);
-	const [isLoading, startTransition] = useTransition();
+	const { email, password, error, isLoading, setEmail, setPassword, setError, runDemoLogin } =
+		useLoginForm();
 
 	const provider = getProvider(email);
 	const emailValid = isValidEmail(email);
@@ -99,10 +97,7 @@ export default function LoginSso() {
 			return;
 		}
 		setError(null);
-		startTransition(async () => {
-			await demoLogin();
-			setError(AUTH_ERROR_MESSAGE);
-		});
+		runDemoLogin(() => setError(AUTH_ERROR_MESSAGE));
 	};
 
 	return (
@@ -135,10 +130,7 @@ export default function LoginSso() {
 									autoComplete="email"
 									placeholder={AUTH_EMAIL_PLACEHOLDER}
 									value={email}
-									onChange={(v: string) => {
-										setEmail(v);
-										setError(null);
-									}}
+									onChange={setEmail}
 									size="lg"
 									onEnter={handleContinue}
 									status={error ? { type: "error", message: error } : undefined}
@@ -205,11 +197,7 @@ export default function LoginSso() {
 									variant="primary"
 									size="lg"
 									isLoading={isLoading}
-									onClick={() => {
-										startTransition(async () => {
-											await demoLogin();
-										});
-									}}
+									onClick={() => runDemoLogin()}
 								/>
 								<Button
 									label="Use a different email"
@@ -241,10 +229,7 @@ export default function LoginSso() {
 										autoComplete="current-password"
 										value={password}
 										size="lg"
-										onChange={(v: string) => {
-											setPassword(v);
-											setError(null);
-										}}
+										onChange={setPassword}
 										onEnter={handleSignIn}
 										status={error ? { type: "error", message: error } : undefined}
 									/>

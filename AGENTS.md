@@ -116,16 +116,19 @@ vocabulary before writing a header, and update the header with the file — neve
 against. It does not list the page's blocks and it holds no XLE — the XLE lives in the `.tsx`
 header, and only there.
 
-On the "174 components" line in the generated block above: that is the number of
+On the "178 components" line in the generated block above: that is the number of
 **exported component names** the CLI enumerates, not the number of component
-directories. The package has **122** top-level directories under `src` —
+directories. The package has **127** top-level directories under `src` —
 `find node_modules/@astryxdesign/core/src -maxdepth 1 -type d | tail -n +2 | wc -l` —
-of which **16** are infrastructure that holds no component (`hooks`, `i18n`,
+of which **18** are infrastructure that holds no component (`hooks`, `i18n`,
 `internal`, `keyboard`, `motion`, `animator`, `gestures`, `privateAttributes`,
 `theme`, `utils`, `dragToSnapPoints`, `SnapPaging`, `InteractiveRoleContext`,
-`SizeContext`, `reorderable`, `virtualization` — the last two are hooks, not
-components: `createReorderable` and `useTableRowsVirtualization`), leaving **106**
-component directories. The gap to 174 is compound
+`SizeContext`, `reorderable`, `virtualization`, `Swipe`, `palette` — `reorderable`,
+`virtualization` and `Swipe` are hook factories, not components:
+`createReorderable`, `useTableRowsVirtualization` and `createSwipe`; `palette`
+is the generator API), leaving **109**
+component directories (the 0.7.20 additions `CommentPin`, `SelectableCardGroup`
+and `TransferList` included). The gap to 178 is compound,
 so the generated line is correct in its own terms and is not edited — but do not
 read it as a component count. Say which of the two you mean, and name the command.
 

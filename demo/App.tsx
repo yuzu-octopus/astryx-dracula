@@ -13,12 +13,14 @@ import {
 	Text,
 	VStack,
 } from "@astryxdesign/core";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { SiteShell } from "./Chrome";
-import { Dashboard } from "./Dashboard";
-import { Gallery } from "./Gallery";
-import { Palette } from "./Palette";
-import { Quickstart } from "./Quickstart";
+import { ErrorBoundary } from "./ErrorBoundary";
+
+const Dashboard = lazy(() => import("./Dashboard").then((m) => ({ default: m.Dashboard })));
+const Gallery = lazy(() => import("./Gallery").then((m) => ({ default: m.Gallery })));
+const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
+const Quickstart = lazy(() => import("./Quickstart").then((m) => ({ default: m.Quickstart })));
 
 const HERO_CODE = `import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
@@ -77,7 +79,7 @@ export default function App() {
 								// `status`, so this banner states its own.
 								role="status"
 								title="Theme applied"
-								description={`All ${import.meta.env.ASTRYX_COMPONENT_COUNT} Astryx components resolving Dracula tokens with zero runtime overhead.`}
+								description={`${import.meta.env.ASTRYX_COMPONENT_COUNT} Astryx component groups resolving Dracula tokens with zero runtime overhead.`}
 							/>
 						)}
 
@@ -112,28 +114,44 @@ export default function App() {
 
 			{/* PALETTE SECTION */}
 			<section id="palette">
-				<Palette />
+				<ErrorBoundary>
+					<Suspense fallback={null}>
+						<Palette />
+					</Suspense>
+				</ErrorBoundary>
 			</section>
 
 			<Divider />
 
 			{/* DASHBOARD SECTION */}
 			<section id="dashboard">
-				<Dashboard />
+				<ErrorBoundary>
+					<Suspense fallback={null}>
+						<Dashboard />
+					</Suspense>
+				</ErrorBoundary>
 			</section>
 
 			<Divider />
 
 			{/* COMPONENTS SECTION */}
 			<section id="components">
-				<Gallery />
+				<ErrorBoundary>
+					<Suspense fallback={null}>
+						<Gallery />
+					</Suspense>
+				</ErrorBoundary>
 			</section>
 
 			<Divider />
 
 			{/* QUICKSTART SECTION */}
 			<section id="quickstart">
-				<Quickstart />
+				<ErrorBoundary>
+					<Suspense fallback={null}>
+						<Quickstart />
+					</Suspense>
+				</ErrorBoundary>
 			</section>
 		</SiteShell>
 	);

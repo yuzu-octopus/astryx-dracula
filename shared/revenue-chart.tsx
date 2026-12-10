@@ -8,6 +8,13 @@ import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
+import {
+	clamp,
+	formatAxisTick,
+	pointX,
+	valueToY,
+	xTickIndices,
+} from "astryx-dracula/shared/chart-geometry";
 import { CHART_HUES } from "astryx-dracula/shared/chart-hues";
 import { CHART_LABEL_SIZE, ChartLabel } from "astryx-dracula/shared/chart-labels";
 import { CHART_PANEL_STYLE } from "astryx-dracula/shared/chart-panel-style";
@@ -89,50 +96,6 @@ interface RevenuePoint {
 	revenue: number;
 }
 
-// Axis ticks switch to thousands once the scale leaves the hundreds.
-function formatRevenueTick(tick: number): string {
-	return tick >= 1000 ? `$${tick / 1000}k` : `$${tick}`;
-}
-
-// Which points get a date tick. A fixed stride cannot answer this: `i % 3`
-// plus a forced final tick puts that final tick 0–1 slots from its neighbour
-// for two point counts in three, and one slot is `Jan 13` and `Jan 15` set
-// solid. So the stride comes from the point count, and the final point only
-// joins the axis once the pin has left it its air; when it has not, the
-// crowded grid tick gives way instead, so the axis ends on a gap wider than
-// every other one rather than on the narrowest one.
-function xTickIndices(dates: string[]): number[] {
-	if (dates.length === 0) return [];
-	const last = dates.length - 1;
-	if (last < 1) return [last];
-	const step = CHART_PLOT_W / last;
-	const width = (i: number) => dates[i].length * CHART_TICK_ADVANCE;
-	// Clear space between two ticks: `slots` apart, less the half-box each side
-	// shows. The final tick is the exception — it shows its whole box to the left
-	// of its anchor, so its pair is the one that has to clear the most.
-	const gap = (a: number, b: number) =>
-		(b - a) * step - (width(a) + width(b)) / 2 - (b === last ? CHART_TICK_PIN + width(b) / 2 : 0);
-	const stride = Math.max(1, Math.ceil(last / (CHART_MAX_X_TICKS - 1)));
-	// The grid, minus whatever the pinned final tick has crowded out. Every
-	// step of `end` down leaves the grid spacing even and gives the last pair
-	// one stride more room, so the first grid that clears is the one to keep.
-	let ticks = [0, last];
-	for (let end = Math.floor(last / stride) * stride; end >= 0; end -= stride) {
-		const grid: number[] = [];
-		for (let i = 0; i <= end; i += stride) grid.push(i);
-		if (grid[grid.length - 1] !== last) grid.push(last);
-		// Every pair, in order, so the last one can be held to the tightest of
-		// the rest instead of to the average.
-		const gaps = grid.slice(0, -1).map((t, k) => gap(t, grid[k + 1]));
-		const interior = gaps.slice(0, -1);
-		if (interior.length === 0 || gaps[gaps.length - 1] >= Math.min(...interior)) {
-			ticks = grid;
-			break;
-		}
-	}
-	return ticks;
-}
-
 export function RevenueChart({
 	data,
 	chartMax,
@@ -146,7 +109,7 @@ export function RevenueChart({
 	ariaLabel?: string;
 	caption?: string;
 }) {
-	if (data.length === 0 || chartMax <= 0) {
+	if (data.length === 0 || !Number.isFinite(chartMax) || chartMax <= 0) {
 		return (
 			<VStack gap={3}>
 				<Card padding={4} style={CHART_PANEL_STYLE}>
@@ -169,13 +132,27 @@ export function RevenueChart({
 	const plotH = CHART_BASELINE - CHART_PAD_TOP;
 	const single = data.length === 1;
 	const points = data.map((d, i) => ({
-		...d,
-		x: single
-			? CHART_PAD_LEFT + CHART_PLOT_W / 2
-			: CHART_PAD_LEFT + (i / (data.length - 1)) * CHART_PLOT_W,
-		y: CHART_BASELINE - (d.revenue / chartMax) * plotH,
+		date: d.date,
+		x: pointX(i, data.length, CHART_PAD_LEFT, CHART_PLOT_W),
+		// Non-finite revenue sits on the baseline; every point clamps into
+		// the plot so an out-of-domain value cannot draw outside the axes.
+		y: clamp(
+			valueToY(Number.isFinite(d.revenue) ? d.revenue : 0, 0, chartMax, CHART_BASELINE, plotH),
+			CHART_PAD_TOP,
+			CHART_BASELINE,
+		),
 	}));
-	const dateTicks = new Set(xTickIndices(data.map((d) => d.date)));
+	const dateTicks = new Set(
+		xTickIndices(
+			data.map((d) => d.date),
+			{
+				plotWidth: CHART_PLOT_W,
+				maxTicks: CHART_MAX_X_TICKS,
+				tickAdvance: CHART_TICK_ADVANCE,
+				pin: CHART_TICK_PIN,
+			},
+		),
+	);
 	const linePath = points
 		.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
 		.join(" ");
@@ -188,7 +165,7 @@ export function RevenueChart({
 			<Card padding={4} style={CHART_PANEL_STYLE}>
 				<svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} width="100%" role="img" aria-label={ariaLabel}>
 					{gridTicks.map((tick) => {
-						const y = CHART_BASELINE - (tick / chartMax) * plotH;
+						const y = valueToY(tick, 0, chartMax, CHART_BASELINE, plotH);
 						return (
 							<g key={tick}>
 								<line
@@ -201,7 +178,7 @@ export function RevenueChart({
 									opacity={tick === 0 ? 1 : 0.5}
 								/>
 								<ChartLabel x={CHART_PAD_LEFT - 6} y={y + 3} textAnchor="end">
-									{formatRevenueTick(tick)}
+									{formatAxisTick(tick)}
 								</ChartLabel>
 							</g>
 						);

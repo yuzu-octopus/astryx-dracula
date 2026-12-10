@@ -27,6 +27,7 @@ import {
 	ExternalLink,
 	EyeOff,
 	Filter,
+	GripVertical,
 	Info,
 	Menu,
 	Mic,
@@ -81,4 +82,5 @@ export const draculaIconRegistry: IconRegistry = {
 	wrench: <Wrench {...iconProps} />,
 	stop: <Square {...iconProps} />,
 	microphone: <Mic {...iconProps} />,
+	drag: <GripVertical {...iconProps} />,
 };

@@ -1,74 +1,16 @@
 // Characterization suite for plan 008 Probe C — editor block-prop
-// boundary guards. Mirrors templates/editor.tsx textProp / buttonVariant /
-// buttonSize / transactionItems / cardItemsProp verbatim: all are
-// module-private, so this file pins the rule set character-for-character
-// until a later plan exports the real guards and binds this suite to
-// them. Real implementation, no mocks.
+// boundary guards. Binds the real guards in ./editor-logic (shared with
+// templates/editor.tsx) instead of mirroring them. Real implementation,
+// no mocks.
 import { describe, expect, test } from "bun:test";
-
-type Transaction = {
-	id: string;
-	name: string;
-	category: string;
-	date: string;
-	amount: string;
-	isPositive?: boolean;
-};
-
-// Verbatim mirror of textProp.
-function textProp(value: unknown): string {
-	if (value === undefined || value === null || value === "") {
-		return "";
-	}
-	if (typeof value !== "string") {
-		throw new Error(`Block prop must be a string, got ${typeof value}`);
-	}
-	return value;
-}
-
-// Verbatim mirror of buttonVariant.
-function buttonVariant(value: unknown): "primary" | "secondary" | "ghost" {
-	if (value === undefined || value === null || value === "") {
-		return "primary";
-	}
-	if (value === "primary" || value === "secondary" || value === "ghost") {
-		return value;
-	}
-	throw new Error(`Block button variant is unknown: ${String(value)}`);
-}
-
-// Verbatim mirror of buttonSize.
-function buttonSize(value: unknown): "sm" | "md" | "lg" {
-	if (value === undefined || value === null || value === "") {
-		return "md";
-	}
-	if (value === "sm" || value === "md" || value === "lg") {
-		return value;
-	}
-	throw new Error(`Block button size is unknown: ${String(value)}`);
-}
-
-// Verbatim mirror of transactionItems.
-function transactionItems(value: unknown): Transaction[] {
-	if (value === undefined || value === null) {
-		return [];
-	}
-	if (!Array.isArray(value)) {
-		throw new Error("Block features items must be an array");
-	}
-	return value as Transaction[];
-}
-
-// Verbatim mirror of cardItemsProp.
-function cardItemsProp(value: unknown): Array<{ title: string; description: string }> {
-	if (value === undefined || value === null) {
-		return [];
-	}
-	if (!Array.isArray(value)) {
-		throw new Error("Block cards must be an array");
-	}
-	return value as Array<{ title: string; description: string }>;
-}
+import {
+	buttonSize,
+	buttonVariant,
+	cardItemsProp,
+	type Transaction,
+	textProp,
+	transactionItems,
+} from "./editor-logic";
 
 // Probe C verdict (FIXED): wrong-shaped props used to crash deeper
 // (Table's data.map on an object, Button rendering a silently wrong

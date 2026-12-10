@@ -14,16 +14,11 @@ import { HStack, StackItem, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Section } from "@astryxdesign/core/Section";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { TextInput } from "@astryxdesign/core/TextInput";
+import { AuthLoginFields } from "astryx-dracula/shared/auth-chrome";
 import { authPageStyle } from "astryx-dracula/shared/auth-chrome-config";
 import {
 	AUTH_BRAND_NAME,
-	AUTH_EMAIL_PLACEHOLDER,
-	AUTH_ERROR_MESSAGE,
-	AUTH_FORGOT_PASSWORD,
 	AUTH_HEADING,
-	AUTH_PASSWORD_PLACEHOLDER,
-	AUTH_PRIMARY_CTA,
 	AUTH_SIGNUP_LINK,
 	AUTH_SIGNUP_PROMPT,
 	AUTH_SSO_DIVIDER,
@@ -33,13 +28,12 @@ import {
 	AUTH_TERMS_SERVICE,
 } from "astryx-dracula/shared/auth-copy";
 
-import { demoLogin } from "astryx-dracula/shared/login-demo";
+import { useLoginForm } from "astryx-dracula/shared/login-demo";
 import { SceneCastle } from "astryx-dracula/shared/scene-castle";
 import { AppleIcon, GoogleIcon } from "astryx-dracula/shared/sso-icons";
 // ============= ICONS (verified lucide-react exports) =============
 // Moon is the castle brand mark (see login, login-card).
 import { Moon } from "lucide-react";
-import { useState, useTransition } from "react";
 
 // Cover art lives in shared/scene-castle (`rooftops` variant:
 // crescent-overlay moon over a rooftop skyline). The transparent Card clips
@@ -81,21 +75,7 @@ const LOGIN_SPLIT_CSS = `
 `;
 
 export default function LoginSplit() {
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-	const [error, setError] = useState<string | null>(null);
-	const [isLoading, startTransition] = useTransition();
-
-	const handleLogin = () => {
-		if (!email || !password) {
-			setError(AUTH_ERROR_MESSAGE);
-			return;
-		}
-		setError(null);
-		startTransition(async () => {
-			await demoLogin();
-		});
-	};
+	const { email, password, error, isLoading, setEmail, setPassword, submit } = useLoginForm();
 
 	return (
 		<Center axis="both" style={authPageStyle}>
@@ -131,54 +111,15 @@ export default function LoginSplit() {
 													</Text>
 												</VStack>
 
-												<VStack gap={2}>
-													<TextInput
-														label="Email"
-														isLabelHidden
-														type="email"
-														autoComplete="email"
-														placeholder={AUTH_EMAIL_PLACEHOLDER}
-														value={email}
-														onChange={(v: string) => {
-															setEmail(v);
-															setError(null);
-														}}
-														size="lg"
-														onEnter={handleLogin}
-														status={error ? { type: "error", message: error } : undefined}
-													/>
-													<VStack gap={1}>
-														<TextInput
-															label="Password"
-															isLabelHidden
-															placeholder={AUTH_PASSWORD_PLACEHOLDER}
-															type="password"
-															autoComplete="current-password"
-															value={password}
-															onChange={(v: string) => {
-																setPassword(v);
-																setError(null);
-															}}
-															size="lg"
-															onEnter={handleLogin}
-															status={error ? { type: "error", message: error } : undefined}
-														/>
-														{error && (
-															<VStack hAlign="end">
-																<Link href="#/templates/login-split" isStandalone>
-																	{AUTH_FORGOT_PASSWORD}
-																</Link>
-															</VStack>
-														)}
-													</VStack>
-												</VStack>
-
-												<Button
-													label={AUTH_PRIMARY_CTA}
-													variant="primary"
-													size="lg"
+												<AuthLoginFields
+													email={email}
+													password={password}
+													error={error}
+													selfHash="#/templates/login-split"
 													isLoading={isLoading}
-													onClick={handleLogin}
+													onEmailChange={setEmail}
+													onPasswordChange={setPassword}
+													onSubmit={submit}
 												/>
 
 												<Divider label={AUTH_SSO_DIVIDER} />

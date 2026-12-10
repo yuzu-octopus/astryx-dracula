@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill] > (LP[w=320 p=0 divider] > V[g=4] > (S.transparent[p=4] > V[g=4] > (TI"Page title" + Hd"Page Editor"[level=1 t=display-2]) + Tbar) + (V[g=4] > (V[g=0] > (TL > Tab"Blocks"! + Tab"Properties") + D) + (S.transparent[p=4] > (V[g=2] > (V[g=1] > Hd"Add Block"[level=3] + UL) + (V[g=1] > Hd"Layers"[level=3] + UL)) + (V[g=4] > TI"Heading" + TA"Description")))) + (LC[p=8] > V[g=4] > SC*3) ;; Dlg[variant=fullscreen p=0] > L[h=fill] > (LH[divider] > (H[g=3 j=between a=center] > Hd"Customize"[level=3] + IB"Close")) + (LC[p=0] > (V[g=4] > (V[g=0] > (TL > Tab"Blocks"! + Tab"Properties") + D) + (S.transparent[p=4] > (V[g=2] > (V[g=1] > Hd"Add Block"[level=3] + UL) + (V[g=1] > Hd"Layers"[level=3] + UL)) + (V[g=4] > TI"Heading" + TA"Description")))))
+//   L[h=fill] > (LP[w=320 p=0 divider] > V[g=4] > (S.transparent[p=4] > V[g=4] > (TI"Page title" + Hd"Page Editor"[level=1 t=display-2]) + Tbar) + (V[g=4] > (V[g=0] > (TL > Tab"Blocks"! + Tab"Properties") + D) + (S.transparent[p=4] > (V[g=2] > (V[g=1] > Hd"Add Block"[level=3] + UL) + (V[g=1] > Hd"Layers"[level=3] + UL)) + (V[g=4] > TI"Heading" + TA"Description")))) + (LC[p=8] > V[g=4] > SCG"Blocks"[vertical hidden] > SC*3) ;; Dlg[variant=fullscreen p=0] > L[h=fill] > (LH[divider] > (H[g=3 j=between a=center] > Hd"Customize"[level=3] + IB"Close")) + (LC[p=0] > (V[g=4] > (V[g=0] > (TL > Tab"Blocks"! + Tab"Properties") + D) + (S.transparent[p=4] > (V[g=2] > (V[g=1] > Hd"Add Block"[level=3] + UL) + (V[g=1] > Hd"Layers"[level=3] + UL)) + (V[g=4] > TI"Heading" + TA"Description")))))
 
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
@@ -23,6 +23,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { SelectableCard } from "@astryxdesign/core/SelectableCard";
+import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import type { TableColumn } from "@astryxdesign/core/Table";
@@ -66,6 +67,14 @@ import {
 	useCallback,
 	useState,
 } from "react";
+import {
+	buttonSize,
+	buttonVariant,
+	cardItemsProp,
+	type Transaction,
+	textProp,
+	transactionItems,
+} from "./editor-logic";
 
 type BlockType = "hero" | "text" | "image" | "button" | "cards" | "features" | "cta";
 
@@ -88,15 +97,6 @@ const BLOCK_META: Record<BlockType, { label: string; icon: IconComponent }> = {
 	cards: { label: "Cards", icon: Columns },
 	features: { label: "Features", icon: Sparkles },
 	cta: { label: "CTA", icon: Megaphone },
-};
-
-type Transaction = {
-	id: string;
-	name: string;
-	category: string;
-	date: string;
-	amount: string;
-	isPositive?: boolean;
 };
 
 const CATEGORY_ICONS: Record<string, IconComponent> = {
@@ -456,69 +456,11 @@ function PropertiesForm({
 // Block Preview
 // ---------------------------------------------------------------------------
 
-// Probe C (FIXED): these guards narrow the branch-head casts below. A
-// wrong-shaped prop throws a visible Error at the boundary instead of
-// crashing deeper (Table's data.map) or rendering a silently wrong union
-// member (Button variant/size). Valid inputs render identically.
-function textProp(value: unknown): string {
-	if (value === undefined || value === null || value === "") {
-		return "";
-	}
-	if (typeof value !== "string") {
-		throw new Error(`Block prop must be a string, got ${typeof value}`);
-	}
-	return value;
-}
+// Block-prop boundary guards (textProp / buttonVariant / buttonSize /
+// transactionItems / cardItemsProp) live in ./editor-logic so the
+// boundary suite binds the real guards instead of mirroring them.
 
-function buttonVariant(value: unknown): "primary" | "secondary" | "ghost" {
-	if (value === undefined || value === null || value === "") {
-		return "primary";
-	}
-	if (value === "primary" || value === "secondary" || value === "ghost") {
-		return value;
-	}
-	throw new Error(`Block button variant is unknown: ${String(value)}`);
-}
-
-function buttonSize(value: unknown): "sm" | "md" | "lg" {
-	if (value === undefined || value === null || value === "") {
-		return "md";
-	}
-	if (value === "sm" || value === "md" || value === "lg") {
-		return value;
-	}
-	throw new Error(`Block button size is unknown: ${String(value)}`);
-}
-
-function transactionItems(value: unknown): Transaction[] {
-	if (value === undefined || value === null) {
-		return [];
-	}
-	if (!Array.isArray(value)) {
-		throw new Error("Block features items must be an array");
-	}
-	return value as Transaction[];
-}
-
-function cardItemsProp(value: unknown): Array<{ title: string; description: string }> {
-	if (value === undefined || value === null) {
-		return [];
-	}
-	if (!Array.isArray(value)) {
-		throw new Error("Block cards must be an array");
-	}
-	return value as Array<{ title: string; description: string }>;
-}
-
-function BlockPreview({
-	block,
-	isSelected,
-	onSelect,
-}: {
-	block: Block;
-	isSelected: boolean;
-	onSelect: () => void;
-}) {
+function BlockPreview({ block }: { block: Block }) {
 	const { type, props } = block;
 
 	// One SelectableCard wrapper for every block; only the inner content
@@ -650,7 +592,7 @@ function BlockPreview({
 	}
 
 	return (
-		<SelectableCard padding={4} label={block.label} isSelected={isSelected} onChange={onSelect}>
+		<SelectableCard padding={4} label={block.label} value={block.id}>
 			{content}
 		</SelectableCard>
 	);
@@ -963,14 +905,17 @@ export default function PageEditor() {
 					<LayoutContent padding={8}>
 						<VStack gap={4} style={canvasStyle(VIEWPORT_MAX[viewport])}>
 							{blocks.length > 0 ? (
-								blocks.map((block) => (
-									<BlockPreview
-										key={block.id}
-										block={block}
-										isSelected={block.id === selectedId}
-										onSelect={() => selectBlock(block.id)}
-									/>
-								))
+								<SelectableCardGroup
+									label="Blocks"
+									isLabelHidden
+									orientation="vertical"
+									value={selectedId}
+									onChange={selectBlock}
+								>
+									{blocks.map((block) => (
+										<BlockPreview key={block.id} block={block} />
+									))}
+								</SelectableCardGroup>
 							) : (
 								<EmptyState
 									title="No blocks yet"

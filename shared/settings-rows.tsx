@@ -79,10 +79,12 @@ export function InfoRowItem({
 					</Text>
 				</VStack>
 				{action &&
-					(actionKind === "destination" && href ? (
-						<Link href={href} style={actionNoWrap}>
-							{action}
-						</Link>
+					(actionKind === "destination" ? (
+						href ? (
+							<Link href={href} style={actionNoWrap}>
+								{action}
+							</Link>
+						) : null
 					) : (
 						<Button
 							label={action}

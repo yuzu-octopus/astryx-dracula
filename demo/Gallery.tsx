@@ -4,19 +4,38 @@ import {
 	Button,
 	Card,
 	Code,
+	CommentPin,
 	Grid,
 	Heading,
 	HStack,
 	Kbd,
 	Link,
 	ProgressBar,
+	SelectableCard,
+	SelectableCardGroup,
 	StatusDot,
 	Text,
+	TransferList,
+	TransferListSelector,
 	VStack,
 } from "@astryxdesign/core";
+import { useState } from "react";
 import { DataBar } from "../shared/data-bar";
 
 export function Gallery() {
+	const [plan, setPlan] = useState<string | null>("pro");
+	const [fields, setFields] = useState<string[]>(["name"]);
+	const [visibleFields, setVisibleFields] = useState<string[]>(["title"]);
+	const transferOptions = [
+		{ value: "name", label: "Name" },
+		{ value: "email", label: "Email" },
+		{ value: "role", label: "Role" },
+	];
+	const columnOptions = [
+		{ value: "title", label: "Title" },
+		{ value: "owner", label: "Owner" },
+		{ value: "due", label: "Due date" },
+	];
 	return (
 		<VStack gap={6}>
 			<VStack gap={1}>
@@ -193,6 +212,94 @@ export function Gallery() {
 							<Badge label="Zero runtime" variant="green" />
 						</HStack>
 					</Card>
+				</VStack>
+			</Card>
+
+			{/* Annotation pins and selectable cards */}
+			<Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
+				<Card padding={4}>
+					<VStack gap={4}>
+						<VStack gap={0.5}>
+							<Heading level={3}>Annotation Pins</Heading>
+							<Text type="supporting" color="secondary">
+								Comment threads anchored to a place
+							</Text>
+						</VStack>
+						<HStack gap={2} vAlign="center">
+							<CommentPin
+								label="3 threads, 2 unread"
+								participants={[
+									{ id: "ada", name: "Ada Lovelace" },
+									{ id: "grace", name: "Grace Hopper" },
+								]}
+								threadCount={3}
+								unreadCount={2}
+								isHighlighted
+							/>
+							<CommentPin
+								label="1 thread from Ada Lovelace"
+								participants={[{ id: "ada", name: "Ada Lovelace" }]}
+							/>
+						</HStack>
+					</VStack>
+				</Card>
+
+				<Card padding={4}>
+					<VStack gap={4}>
+						<VStack gap={0.5}>
+							<Heading level={3}>Selectable Cards</Heading>
+							<Text type="supporting" color="secondary">
+								One choice, radio semantics
+							</Text>
+						</VStack>
+						<SelectableCardGroup label="Plan" value={plan} onChange={setPlan}>
+							<SelectableCard value="basic" label="Basic">
+								Basic
+							</SelectableCard>
+							<SelectableCard value="pro" label="Pro">
+								Pro
+							</SelectableCard>
+						</SelectableCardGroup>
+					</VStack>
+				</Card>
+			</Grid>
+
+			{/* Transfer lists */}
+			<Card padding={4}>
+				<VStack gap={4}>
+					<VStack gap={0.5}>
+						<Heading level={3}>Transfer List</Heading>
+						<Text type="supporting" color="secondary">
+							Choose which fields travel with the record
+						</Text>
+					</VStack>
+					<TransferList
+						label="Fields"
+						options={transferOptions}
+						value={fields}
+						onChange={setFields}
+						hasSearch
+						hasClear
+						hasSelectAll
+					/>
+				</VStack>
+			</Card>
+
+			<Card padding={4}>
+				<VStack gap={4}>
+					<VStack gap={0.5}>
+						<Heading level={3}>Transfer List Selector</Heading>
+						<Text type="supporting" color="secondary">
+							The same choice behind a selector popover
+						</Text>
+					</VStack>
+					<TransferListSelector
+						label="Visible columns"
+						options={columnOptions}
+						value={visibleFields}
+						onChange={setVisibleFields}
+						hasSearch
+					/>
 				</VStack>
 			</Card>
 		</VStack>

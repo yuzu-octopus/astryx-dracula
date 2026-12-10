@@ -199,6 +199,7 @@ const tokens: Record<string, TokenValue> = {
 	// consumer — only Toast.tsx paints it and its one control is a Button, which
 	// reads --color-border, not -emphasized. Recorded at the site, not certified.
 	"--color-border-emphasized": pin("#9AA1BC"),
+	"--color-border-control": pin("#9AA1BC"),
 	// Astryx semantics from Dracula accents (text roles AA-verified)
 	"--color-accent": pin(DRA.purple),
 	"--color-success": pin(DRA.green),

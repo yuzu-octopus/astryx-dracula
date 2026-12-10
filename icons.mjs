@@ -19,6 +19,7 @@ import {
   ExternalLink,
   EyeOff,
   Filter,
+  GripVertical,
   Info,
   Menu,
   Mic,
@@ -121,6 +122,9 @@ var draculaIconRegistry = {
     ...iconProps
   }),
   microphone: /* @__PURE__ */ jsx(Mic, {
+    ...iconProps
+  }),
+  drag: /* @__PURE__ */ jsx(GripVertical, {
     ...iconProps
   })
 };

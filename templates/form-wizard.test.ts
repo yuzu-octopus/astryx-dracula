@@ -1,84 +1,9 @@
 // Characterization suite for plan 008 follow-ups — form-wizard
-// validation matrix. Mirrors templates/form-wizard.tsx errorsByStep
-// (:244-280) plus its derivation helpers (:164-170, :227-238) verbatim:
-// all are unexported (inside the component or module-private), so this
-// file pins the rule set character-for-character until a later plan
-// exports the real validators and binds this suite to them. Real
-// implementation, no mocks.
+// validation matrix, bound to the pure helpers in
+// templates/form-wizard-logic.ts (errorsByStep, parseEmails), which the
+// component imports. Real implementation, no mocks.
 import { describe, expect, test } from "bun:test";
-
-const TAKEN_SLUGS = ["admin", "app", "api", "grimoire", "support"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
-
-const PLANS = [
-	{ id: "starter", label: "Starter", pricePerSeat: 0, seatLimit: 5 },
-	{ id: "growth", label: "Growth", pricePerSeat: 24, seatLimit: 250 },
-	{ id: "scale", label: "Scale", pricePerSeat: 48, seatLimit: 2000 },
-];
-
-// Verbatim mirror of parseEmails.
-function parseEmails(raw: string): string[] {
-	return raw
-		.split(/[\n,]/)
-		.map((line) => line.trim())
-		.filter(Boolean);
-}
-
-interface WizardFields {
-	name: string;
-	slug: string;
-	invites: string;
-	planId: string;
-	seats: number;
-	acceptedTerms: boolean;
-}
-
-// Verbatim mirror of the errorsByStep derivation (emails/invalidEmails/
-// plan/inviteCount inlined from :227-238 so the suite computes what the
-// component computes).
-function errorsByStep(fields: WizardFields): Record<string, string>[] {
-	const emails = parseEmails(fields.invites);
-	const invalidEmails = emails.filter((email) => !EMAIL_PATTERN.test(email));
-	const plan = PLANS.find((p) => p.id === fields.planId) ?? PLANS[0];
-	const inviteCount = emails.length;
-
-	const workspace: Record<string, string> = {};
-	if (!fields.name.trim()) {
-		workspace.name = "Enter a name for the workspace.";
-	}
-	if (!fields.slug.trim()) {
-		workspace.slug = "Enter a URL for the workspace.";
-	} else if (!SLUG_PATTERN.test(fields.slug)) {
-		workspace.slug =
-			"Use lowercase letters, numbers, and hyphens, starting and ending with a letter or number.";
-	} else if (TAKEN_SLUGS.includes(fields.slug)) {
-		workspace.slug = `grimoire.app/${fields.slug} is already taken.`;
-	}
-
-	const team: Record<string, string> = {};
-	if (invalidEmails.length > 0) {
-		team.invites = `Not a valid email address: ${invalidEmails.join(", ")}`;
-	}
-
-	const planStep: Record<string, string> = {};
-	if (fields.seats < 1) {
-		planStep.seats = "A workspace needs at least one seat.";
-	} else if (fields.seats > plan.seatLimit) {
-		planStep.seats = `${plan.label} tops out at ${plan.seatLimit} seats. Choose a larger plan or reduce the seat count.`;
-	} else if (fields.seats < inviteCount + 1) {
-		planStep.seats = `You are inviting ${inviteCount} ${
-			inviteCount === 1 ? "person" : "people"
-		} plus yourself, so you need at least ${inviteCount + 1} seats.`;
-	}
-
-	const review: Record<string, string> = {};
-	if (!fields.acceptedTerms) {
-		review.terms = "Accept the terms to create the workspace.";
-	}
-
-	return [workspace, team, planStep, review];
-}
+import { errorsByStep, parseEmails, TAKEN_SLUGS, type WizardFields } from "./form-wizard-logic";
 
 const valid: WizardFields = {
 	name: "Moonhollow Press",

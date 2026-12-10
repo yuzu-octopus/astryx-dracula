@@ -23,6 +23,26 @@ function renderChart(dates: string[], chartMax = 200): string {
 const days = (n: number): string[] => Array.from({ length: n }, (_, i) => `Jan ${i + 1}`);
 const hasTick = (markup: string, date: string): boolean => markup.includes(`>${date}<`);
 
+function pathPoints(markup: string): Array<{ x: number; y: number }> {
+	const d = markup.match(/ d="((?:M|L)[^"]+)"/)?.[1] ?? "";
+	return Array.from(d.matchAll(/[ML]([\d.]+),([\d.]+)/g)).map((m) => ({
+		x: Number(m[1]),
+		y: Number(m[2]),
+	}));
+}
+
+function renderPoints(revenues: number[], chartMax = 200): string {
+	return renderToStaticMarkup(
+		createElement(RevenueChart, {
+			data: revenues.map((revenue, i) => ({ date: `Jan ${i + 1}`, revenue })),
+			chartMax,
+			gridTicks: [0, 200],
+			ariaLabel: "rev chart",
+			caption: "rev",
+		}),
+	);
+}
+
 describe("revenue-chart ticks", () => {
 	test("empty data renders an empty state instead of throwing", () => {
 		const markup = renderChart([]);
@@ -80,5 +100,33 @@ describe("revenue-chart ticks", () => {
 		}
 		expect(hasTick(markup, "Jan 2")).toBe(false);
 		expect(hasTick(markup, "Jan 9")).toBe(false);
+	});
+
+	test("NaN chartMax renders the empty state", () => {
+		const markup = renderPoints([10, 20, 30], Number.NaN);
+		expect(markup).toContain("No data");
+		expect(markup).not.toContain("NaN");
+	});
+
+	test("revenue above chartMax clamps to the top of the plot area", () => {
+		const markup = renderPoints([9999, 100]);
+		const points = pathPoints(markup);
+		expect(points.length).toBeGreaterThan(0);
+		expect(points.reduce((low, p) => Math.min(low, p.y), Infinity)).toBe(12);
+		expect(markup).not.toContain("NaN");
+	});
+
+	test("negative revenue clamps to the baseline", () => {
+		const markup = renderPoints([-50, 100]);
+		const points = pathPoints(markup);
+		expect(points.some((p) => p.y === 164)).toBe(true);
+		expect(points.every((p) => p.y <= 164)).toBe(true);
+		expect(markup).not.toContain("NaN");
+	});
+
+	test("non-finite revenue sits on the baseline without NaN", () => {
+		const markup = renderPoints([Number.NaN]);
+		expect(markup).not.toContain("NaN");
+		expect(markup).toContain('cy="164"');
 	});
 });

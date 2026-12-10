@@ -64,6 +64,17 @@ import {
 	X,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import {
+	type GroupByField,
+	getGroupLabel,
+	groupTasks,
+	mergeExpanded,
+	PRIORITY_LABEL,
+	STATUS_LABEL,
+	type TaskPriority,
+	type TaskRow,
+	type TaskStatus,
+} from "./table-grouped-logic";
 
 // Plain inline styles using Astryx design-token CSS variables (declared at
 // :root by `@astryxdesign/core/astryx.css`). No StyleX compiler required.
@@ -80,24 +91,6 @@ const groupHeaderCell: React.CSSProperties = {
 // block computes to 0 (CSS 2.1 10.5), so the document would keep the scroll
 // instead of the content pane. Same shape as dashboard.tsx.
 const pageStyle: React.CSSProperties = { height: "100dvh" };
-
-// Types
-type TaskStatus = "in_progress" | "todo" | "backlog" | "done";
-type TaskPriority = "urgent" | "high" | "medium" | "low" | "none";
-
-interface TaskRow extends Record<string, unknown> {
-	id: string;
-	taskId: string;
-	title: string;
-	subtitle: string;
-	status: TaskStatus;
-	priority: TaskPriority;
-	project: string;
-	tags: string[];
-	created: string;
-	updated: string;
-	assignee: string;
-}
 
 const STATUS_DOT_VARIANT: Record<TaskStatus, "success" | "neutral" | "warning" | "info"> = {
 	in_progress: "info",
@@ -508,15 +501,6 @@ const allTasks: TaskRow[] = [
 	},
 ];
 
-const STATUS_LABEL: Record<TaskStatus, string> = {
-	in_progress: "In Progress",
-	todo: "Todo",
-	backlog: "Backlog",
-	done: "Done",
-};
-
-type GroupByField = "status" | "priority" | "project" | "assignee" | "none";
-
 const GROUP_BY_OPTIONS: { value: GroupByField; label: string }[] = [
 	{ value: "none", label: "None" },
 	{ value: "status", label: "Status" },
@@ -524,36 +508,6 @@ const GROUP_BY_OPTIONS: { value: GroupByField; label: string }[] = [
 	{ value: "project", label: "Project" },
 	{ value: "assignee", label: "Assignee" },
 ];
-
-function groupTasks(tasks: TaskRow[], groupBy: GroupByField): Map<string, TaskRow[]> {
-	if (groupBy === "none") {
-		return new Map([["All", tasks]]);
-	}
-	const map = new Map<string, TaskRow[]>();
-	for (const task of tasks) {
-		const key = String(task[groupBy]) || "None";
-		let group = map.get(key);
-		if (!group) {
-			group = [];
-			map.set(key, group);
-		}
-		group.push(task);
-	}
-	return map;
-}
-
-function getGroupLabel(groupBy: GroupByField, key: string): string {
-	if (groupBy === "status") {
-		return STATUS_LABEL[key as TaskStatus] ?? key;
-	}
-	if (groupBy === "priority") {
-		// Group headers say "No priority" for the unprioritized bucket while the
-		// inspector keeps the "None" filter vocabulary — same key, different
-		// surface, so the shared label map is overridden only here.
-		return { ...PRIORITY_LABEL, none: "No priority" }[key as TaskPriority] ?? key;
-	}
-	return key;
-}
 
 // Real widths, because `resolveColumnWidths` derives the table's aggregate
 // min-width from exactly these numbers: every `pixel()` here also sets
@@ -646,14 +600,6 @@ const fieldDefs = [
 	{ key: "assignee", type: "string", label: "Assignee" },
 	{ key: "project", type: "string", label: "Project" },
 ] as const;
-
-const PRIORITY_LABEL: Record<TaskPriority, string> = {
-	urgent: "Urgent",
-	high: "High",
-	medium: "Medium",
-	low: "Low",
-	none: "None",
-};
 
 function TaskDetailPanel({
 	task,
@@ -798,17 +744,7 @@ export default function TableGrouped() {
 	const seenGroupsRef = React.useRef(new Set<string>());
 	React.useEffect(() => {
 		const seen = new Set(seenGroupsRef.current);
-		setExpandedGroups((prev) => {
-			const next = new Set<string>();
-			// Deliberate-collapse-all: prev empty but seen non-empty — new keys stay shut.
-			const collapseAll = prev.size === 0 && seen.size > 0;
-			for (const key of grouped.keys()) {
-				if (prev.has(key) || (!seen.has(key) && !collapseAll)) {
-					next.add(key);
-				}
-			}
-			return next;
-		});
+		setExpandedGroups((prev) => mergeExpanded(prev, seen, grouped.keys()));
 		for (const key of grouped.keys()) {
 			seenGroupsRef.current.add(key);
 		}

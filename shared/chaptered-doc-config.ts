@@ -65,8 +65,9 @@ export const outlinePanel: CSSProperties = {
 	// stale the first time anyone edits above them, and these three did.
 };
 
-// Derived once per page so the Outline receives a stable array identity
-// and does not re-register its scroll spy on every render.
+// Pure: the caller memoises this with useMemo keyed on its chapters array,
+// so the Outline receives a stable array identity and does not re-register
+// its scroll spy on every render.
 export function buildOutlineByChapter(chapters: DocChapter[]): Record<string, OutlineItem[]> {
 	return Object.fromEntries(
 		chapters.map((chapter) => [
@@ -81,6 +82,9 @@ export function buildOutlineByChapter(chapters: DocChapter[]): Record<string, Ou
 }
 
 export function scrollToSection(id: string) {
+	if (typeof document === "undefined") {
+		return;
+	}
 	const target = document.getElementById(id);
 	if (target != null) {
 		target.scrollIntoView({ behavior: "smooth", block: "start" });

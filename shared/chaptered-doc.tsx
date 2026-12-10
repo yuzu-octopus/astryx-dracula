@@ -38,7 +38,7 @@ import {
 	sectionId,
 } from "astryx-dracula/shared/chaptered-doc-config";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 function ChapterRail({
 	groups,
@@ -191,26 +191,60 @@ export default function ChapteredDoc({
 	art: (chapterId: string) => ReactNode;
 	footer?: ReactNode;
 }) {
-	const chapters = groups.flatMap((group) => group.chapters);
-	const [outlineByChapter] = useState(() => buildOutlineByChapter(chapters));
+	const chapters = useMemo(() => groups.flatMap((group) => group.chapters), [groups]);
+	const outlineByChapter = useMemo(() => buildOutlineByChapter(chapters), [chapters]);
 	const [chapterId, setChapterId] = useState(defaultChapter);
+	const resolvedDefault = chapters.find((entry) => entry.id === defaultChapter) ?? chapters[0];
 	const [activeSection, setActiveSection] = useState(
-		outlineByChapter[defaultChapter]?.[0]?.id ?? "",
+		() => outlineByChapter[resolvedDefault?.id ?? ""]?.[0]?.id ?? "",
 	);
 
 	// Responsive contract: below 1024px the outline stops being a column, since
 	// a narrow viewport has nothing to outline against.
 	const isNarrow = useMediaQuery("(max-width: 1024px)");
 
+	if (chapters.length === 0) {
+		return (
+			<AppShell height="auto" contentPadding={0} mobileNav={{ hasToggle: false }}>
+				<Layout
+					height="auto"
+					contentWidth={960}
+					content={
+						<LayoutContent isScrollable={false} padding={8}>
+							<VStack gap={2}>
+								<Heading level={1} type="display-2">
+									No chapters
+								</Heading>
+								<Text type="body" color="secondary" display="block">
+									This document has no chapters to display.
+								</Text>
+							</VStack>
+						</LayoutContent>
+					}
+				/>
+			</AppShell>
+		);
+	}
+
 	const chapter = chapters.find((entry) => entry.id === chapterId) ?? chapters[0];
 	const outlineItems = outlineByChapter[chapter.id] ?? [];
+	// activeSection is mount-only state: if groups arrive empty→nonempty or
+	// the active section is removed, it can name no section in the current
+	// chapter and the narrow Selector would show an unmatched value.
+	// Derive the effective value at render (falling back to the chapter's
+	// first section) while keeping state for genuine user/scroll-spy picks.
+	const effectiveActiveSection = outlineItems.some((item) => item.id === activeSection)
+		? activeSection
+		: (outlineItems[0]?.id ?? "");
 
 	const openChapter = (id: string) => {
 		setChapterId(id);
 		setActiveSection(outlineByChapter[id]?.[0]?.id ?? "");
 		// A chapter reads as a new page, so the document goes back to the top
 		// instead of keeping the previous chapter's scroll offset.
-		window.scrollTo({ top: 0 });
+		if (typeof window !== "undefined") {
+			window.scrollTo({ top: 0 });
+		}
 	};
 
 	return (
@@ -273,7 +307,7 @@ export default function ChapteredDoc({
 											value: item.id,
 											label: item.label,
 										}))}
-										value={activeSection}
+										value={effectiveActiveSection}
 										onChange={(id: string) => {
 											setActiveSection(id);
 											scrollToSection(id);

@@ -50,6 +50,8 @@ describe("order-desk", () => {
 		expect(markup).toContain("ORD-1001");
 		expect(markup).toContain("Ceremonial Matcha Latte");
 		expect(markup).not.toContain("NaN");
+		// Fallback is the catalogue head accent, painted as the swatch stroke.
+		expect(markup).toContain(`stroke="${PRODUCTS[0].accent}"`);
 	});
 
 	test("negative index renders the fallback accent", () => {
@@ -57,5 +59,16 @@ describe("order-desk", () => {
 		expect(markup).toContain("ORD-1001");
 		expect(markup).toContain("Ceremonial Matcha Latte");
 		expect(markup).not.toContain("NaN");
+		expect(markup).toContain(`stroke="${PRODUCTS[0].accent}"`);
+	});
+
+	test("empty products renders the row without throwing", () => {
+		const props = { ...deskProps({ imageIndex: 0 }), products: [] as OrderDeskProduct[] };
+		const markup = renderToStaticMarkup(createElement(OrderDesk, props));
+		expect(markup).toContain("ORD-1001");
+		expect(markup).toContain("Ceremonial Matcha Latte");
+		expect(markup).not.toContain("NaN");
+		// No catalogue head to fall back to, so the muted scene hue is used.
+		expect(markup).toContain('stroke="var(--dracula-comment)"');
 	});
 });

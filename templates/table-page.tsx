@@ -2,7 +2,7 @@
 // XLE (canonical structure of the tree below; the CLI had no XLE validator
 // after `astryx layout` was removed in 0.7.0, so this is a reading aid and a
 // human drift check — update it with the file, never alone):
-//   L[h=fill] > (LH[divider p=6] > H[g=2 a=center] > (SI[fill] > Hd"Familiars"[level=1 t=display-2]) + IB"Filter"[variant=ghost] + IB"Download"[variant=ghost] + B.primary"Add") + (LC[p=3] > V[g=4] > PS"Search familiars…" + (T[hover density=balanced dv=rows] > (TR > THC"Name" + THC"Biography" + THC"Age") + (TR > TC*3)*38))
+//   L[h=fill] > (LH[divider p=6] > H[g=2 a=center] > (SI[fill] > Hd"Familiars"[level=1 t=display-2]) + IB"Filter"[variant=ghost] + IB"Download"[variant=ghost] + B.primary"Add") + (LC[p=3] > V[g=4] > (H[g=2] > SI[fill] > PS"Search familiars…" + SE{TransferListSelector}"Columns"[commit=staged]) + (T[hover density=balanced dv=rows] > (TR > THC"Name" + THC"Biography" + THC"Age") + (TR > TC*3)*38))
 
 /**
  * Familiars — the full roster of the crypt's companions, with a PowerSearch field filter bar above one dense table. (Frame/responsive/container: see XLE header above.)
@@ -25,6 +25,8 @@ import { PowerSearch, usePowerSearchConfig } from "@astryxdesign/core/PowerSearc
 import type { TableColumn } from "@astryxdesign/core/Table";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import type { TransferListOption } from "@astryxdesign/core/TransferList";
+import { TransferListSelector } from "@astryxdesign/core/TransferList";
 import { Download, Filter, Plus } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
@@ -359,6 +361,15 @@ const columns: TableColumn<FamiliarRow>[] = [
 	},
 ];
 
+const columnOptions: TransferListOption[] = columns.map((column, index) => ({
+	value: column.key,
+	label: typeof column.header === "string" ? column.header : column.key,
+	// Pin the first column so the table can never end up with zero columns.
+	...(index === 0
+		? { isTransferDisabled: true, disabledMessage: "The Name column is always visible" }
+		: {}),
+}));
+
 // A definite ancestor for `Layout height="fill"`. 100dvh, not minHeight: '100%':
 // a percentage min-height against an indefinite containing block computes to 0
 // (CSS 2.1 10.5), so the document would keep the scroll instead of the content
@@ -368,10 +379,18 @@ const pageStyle: CSSProperties = { height: "100dvh" };
 export default function TablePage() {
 	const [filters, setFilters] = useState<PowerSearchFilter[]>([]);
 	const { config, applyFilters } = usePowerSearchConfig(fieldDefs, "Familiars");
+	const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(() =>
+		columns.map((column) => column.key),
+	);
 
 	const filtered = useMemo(() => {
 		return applyFilters(filters, allFamiliars);
 	}, [filters, applyFilters]);
+
+	const visibleColumns = useMemo(
+		() => columns.filter((column) => visibleColumnKeys.includes(column.key)),
+		[visibleColumnKeys],
+	);
 
 	return (
 		<Layout
@@ -410,18 +429,35 @@ export default function TablePage() {
 			content={
 				<LayoutContent padding={3}>
 					<VStack gap={4}>
-						<PowerSearch
-							config={config}
-							filters={filters}
-							onChange={(newFilters) => {
-								setFilters([...newFilters]);
-							}}
-							placeholder="Search familiars…"
-							resultCount={filtered.length}
-						/>
+						<HStack gap={2} vAlign="center">
+							<StackItem size="fill">
+								<PowerSearch
+									config={config}
+									filters={filters}
+									onChange={(newFilters) => {
+										setFilters([...newFilters]);
+									}}
+									placeholder="Search familiars…"
+									resultCount={filtered.length}
+								/>
+							</StackItem>
+							<TransferListSelector
+								label="Visible columns"
+								isLabelHidden
+								triggerLabel="Columns"
+								options={columnOptions}
+								value={visibleColumnKeys}
+								onChange={setVisibleColumnKeys}
+								commitBehavior="staged"
+								width="min(38rem, calc(100vw - 2 * var(--space-3) - 2 * var(--space-viewport)))"
+								selectedLabel="Visible columns"
+								availableLabel="Hidden columns"
+								hasSelectAll
+							/>
+						</HStack>
 						<Table<FamiliarRow>
 							data={filtered}
-							columns={columns}
+							columns={visibleColumns}
 							idKey="id"
 							density="balanced"
 							dividers="rows"

@@ -84,10 +84,14 @@ export function DataBar({
 	// taken: summing a negative into `total` inflates every other segment's
 	// share and can push the bar past 100%. An empty or all-zero bar falls
 	// through to the track fill below.
-	const total = segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0);
+	// A non-finite value is not a magnitude either: NaN would poison the
+	// total, Infinity would claim the whole bar. Both count as no segment.
+	const cleanValue = (segment: DataBarSegment) =>
+		Number.isFinite(segment.value) ? Math.max(0, segment.value) : 0;
+	const total = segments.reduce((sum, segment) => sum + cleanValue(segment), 0);
 	const visible = segments
 		.map((segment) => {
-			if (segment.value <= 0) return null;
+			if (!Number.isFinite(segment.value) || segment.value <= 0) return null;
 			return {
 				id: segment.id,
 				color: segment.color,
