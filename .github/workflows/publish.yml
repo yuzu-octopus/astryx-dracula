@@ -11,14 +11,14 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: test "$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" = "${GITHUB_REF_NAME#v}"
       - run: bun run prepublishOnly
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           registry-url: https://registry.npmjs.org/
       - if: github.ref_type == 'tag'
@@ -30,7 +30,7 @@ jobs:
       # GitHub Packages requires an owner-scoped name; the mirror ships
       # as @yuzu-octopus/astryx-dracula. Runner-only rename, never committed.
       - run: npm pkg set name=@yuzu-octopus/astryx-dracula
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           registry-url: https://npm.pkg.github.com/
           scope: "@yuzu-octopus"
