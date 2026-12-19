@@ -71,9 +71,9 @@ demo/             showcase source, deployed to GitHub Pages
 | `bun run entry:check`      | Fail if `astryx-dracula.js` is not importable by plain Node ESM                                                                                                  |
 | `bun run fonts:sync`       | Copy `fonts/*.woff2` into `public/fonts/` (runs first inside `audit`)                                                                                            |
 | `bun run build`            | Typecheck plus showcase build                                                                                                                                    |
-| `bun run fmt`              | Format the source (`bun fmt`; style in `bunfig.toml`)                                                                                                            |
-| `bun run fmt:check`        | Fail if the source is not formatted                                                                                                                              |
-| `bun run lint`             | `biome check`: lint plus import order. Formatting is `bun fmt` (Biome's formatter is off)                                                                        |
+| `bun fmt`                    | Format the source (Bun builtin; code extensions only, style in `bunfig.toml`)                                                                                  |
+| `bun fmt --check`            | Fail if the source is not formatted                                                                                                                              |
+| `bun lint --max-warnings=0`  | Lint (Bun 1.5 builtin, rules in `bunfig.toml` `[lint]`; warnings fail the gate)                                                                                 |
 | `bun audit`                | Bun's builtin vulnerability scan — not this repo's `audit` script                                                                                                |
 | `bunx react-doctor@0.9.23 --score` | Component health scan (currently 100/100)                                                                                                                        |
 

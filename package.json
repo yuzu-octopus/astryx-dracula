@@ -5,18 +5,17 @@
 	},
 	"description": "Pure Dracula brand theme for Astryx React sites. Dark-only tokens, syntax highlighting, and chart colors with prebuilt CSS.",
 	"devDependencies": {
-		"@astryxdesign/cli": "0.7.22",
-		"@astryxdesign/core": "0.7.22",
-		"@biomejs/biome": "2.6.10",
-		"@types/bun": "1.4.5",
-		"@types/node": "26.6.11",
-		"@types/react": "^19.3.3",
+		"@astryxdesign/cli": "0.7.29",
+		"@astryxdesign/core": "0.7.29",
+		"@types/bun": "1.5.0",
+		"@types/node": "26.6.12",
+		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "6.3.1",
-		"lucide-react": "1.89.0",
+		"lucide-react": "1.94.0",
 		"react-doctor": "0.9.23",
-		"typescript": "^7.0.2",
-		"vite": "8.4.2"
+		"typescript": "^7.1.2",
+		"vite": "8.4.4"
 	},
 	"exports": {
 		"./shared/auth-chrome": "./shared/auth-chrome.tsx",
@@ -112,10 +111,7 @@
 		"theme:check": "bun run icons:check && bunx astryx theme build astryx-theme.ts -o theme.css --icons-specifier ./icons.mjs --check --json | bun -e 'const r = JSON.parse(await Bun.stdin.text()); if (r.type !== \"theme.build.check\") { console.error(\"theme:check: unexpected CLI response \" + JSON.stringify(r).slice(0, 200)); process.exit(1); } const stale = r.data.stale; for (const s of stale) console.error(\"stale: \" + s.path + \" (\" + s.reason + \")\"); if (stale.length) process.exit(1); const entry = await import(\"./astryx-dracula.js\"); if (!entry.astryxDraculaTheme || !entry.draculaIconRegistry) { console.error(\"astryx-dracula.js is missing its theme or icon registry export\"); process.exit(1); } console.log(\"theme outputs up to date; astryx-dracula.js (hand-maintained) loads and exports\");' && bun run entry:check",
 		"icons:check": "NODE_ENV=production bun build icons.tsx --outfile .tmp-icons.mjs --format esm --external react --external lucide-react; s=$?; cmp -s .tmp-icons.mjs icons.mjs; c=$?; rm -f .tmp-icons.mjs; [ $s -eq 0 ] && [ $c -eq 0 ] || { echo 'stale: icons.mjs (rerun bun run icons:build)'; exit 1; }",
 		"entry:check": "node -e \"const{pathToFileURL}=require('url');const{resolve}=require('path');import(pathToFileURL(resolve('astryx-dracula.js')).href).then(m=>{if(!m.astryxDraculaTheme||!m.draculaIconRegistry){console.error('astryx-dracula.js is missing its theme or icon registry export');process.exit(1)}console.log('astryx-dracula.js loads under plain Node ESM')}).catch(e=>{console.error('astryx-dracula.js is not importable by Node ESM: '+e.message);process.exit(1)})\"",
-		"prepublishOnly": "bun audit && bun run theme:check && bun run entry:check && bun run audit && bun check && bun run fmt:check && bun run lint && bun run test && react-doctor --score",
-		"fmt": "bun fmt '**/*.{ts,tsx,mjs,js,jsx,json,css}'",
-		"fmt:check": "bun fmt --check '**/*.{ts,tsx,mjs,js,jsx,json,css}'",
-		"lint": "biome check",
+		"prepublishOnly": "bun audit && bun run theme:check && bun run entry:check && bun run audit && bun check && bun fmt --check --no-script '**/*.{ts,tsx,mjs,js,jsx,json,css}' && bun lint --max-warnings=0 --no-script && bun run test && react-doctor --score",
 		"test": "bun test shared/ templates/"
 	},
 	"sideEffects": [

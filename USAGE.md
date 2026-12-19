@@ -172,18 +172,19 @@ Before tagging a release:
 
 One tool per job, so nothing formats the same bytes twice:
 
-- **`bun`** installs, runs scripts, typechecks (`bun check`) and formats (`bun fmt`). The format style
-  lives in `bunfig.toml` — tabs, 100 columns, semicolons, double quotes.
-- **Biome** still runs, but as the **linter** only (`bun run lint`); its formatter is off in
-  `biome.json`. The lint rules are the part worth keeping: unused imports, non-null assertions,
-  `!important`, import organisation.
-- **Markdown is not formatted by either tool.** `bun fmt` restructures markdown — emphasis marks,
-  list spacing, blockquote reflow — which is churn prose never had, so the `fmt` scripts name the
+- **`bun`** installs, runs scripts, typechecks (`bun check`), formats (`bun fmt`) and lints
+  (`bun lint`, stable since Bun 1.5.0). The format style lives in `bunfig.toml` `[fmt]` — tabs,
+  100 columns, semicolons, double quotes. Lint rules live in the same file (`[lint]`): Bun's
+  defaults (unused imports, non-null assertions, `!important`, import organisation among them),
+  run with `--max-warnings=0` so warnings fail the gate.
+- **Markdown is not formatted.** `bun fmt` restructures markdown — emphasis marks,
+  list spacing, blockquote reflow — which is churn prose never had, so the fmt gate names the
   code extensions explicitly.
 - **The generated outputs are never formatted.** `theme.css`, `astryx-dracula.js`, the `.d.ts`
   files and `icons.mjs` are build products, compared byte-for-byte against a fresh build by
   `theme:check` and `icons:check`. A formatter that touches them breaks the freshness gate, so
   they are listed in `.gitignore` (they stay tracked, and npm's `files` array still ships them).
-- **`bun build` needs `NODE_ENV=production`.** Bun 1.4.4 defaults the bundler to the
-  _development_ JSX runtime, so an unbundled build emitted `jsxDEV` and would have shipped
-  React's dev build inside the package. `icons:build` sets it.
+- **`bun build` needed `NODE_ENV=production` on Bun ≤1.4.4.** Its bundler defaulted to the
+  development JSX runtime, so an unbundled build emitted `jsxDEV` and would have shipped
+  React's dev build inside the package. `icons:build` sets it; verified unnecessary on Bun
+  1.5.0 (zero `jsxDEV` without it), and the guard stays.

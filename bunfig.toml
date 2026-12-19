@@ -1,8 +1,7 @@
 [fmt]
-# The repo's format style, owned by bun's formatter since 1.4. The old owner was
-# Biome; Biome still runs, and `bun run lint` is `biome check` — lint plus import
-# order — but its formatter is off in biome.json, so the two never fight over the
-# same bytes.
+# The repo's format style, owned by `bun fmt` (Biome removed; `bun lint` below
+# owns linting). One tool per fact: [fmt] formats, [lint] lints, `bun check`
+# type-checks.
 #
 #   printWidth 100  — matches the width Biome was configured with
 #   useTabs        — the repo is tab-indented
@@ -13,3 +12,10 @@ printWidth = 100
 useTabs = true
 semi = true
 singleQuote = false
+
+[lint]
+# typeAware = true   # also run the rules that need types
+
+[lint.rules]
+# "no-console" = "warn"
+# "eqeqeq" = ["error", "smart"]
